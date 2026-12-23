@@ -246,8 +246,8 @@ hashes of the questions, the grading and the tools, and they match the files at 
 private history.
 
 Because of this, **commit hashes in the documents can't be looked up here**, for example `e67d6b3` (the version that was tested) or
-`1929609` (a practice run). Some files also name papers that aren't published, such as `PROGRESS.md`, `ACTIVITY_LOG.md`,
-`CLAUDE.md` and `docs/PLAN.pdf`.
+`1929609` (a practice run). Some files also name papers that aren't published, such as `PROGRESS.md`, `ACTIVITY_LOG.md`
+and `docs/PLAN.pdf`.
 
 ## How it was built
 
