@@ -1,0 +1,7062 @@
+{
+  "version": "1.0.0",
+  "description": "100 plain-language Release 1 evaluation scenarios for tax years 2025 and 2026 (plus out-of-scope refusal years). Every expected value is derived from official IRS tables, Rev. Procs., Publications, or statutes\u2014never from our own engine output.",
+  "count": 106,
+  "scenarios": [
+    {
+      "id": "clean_2025_01_single_0c_wages",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "I'm 30, single, have no kids, lived in the US all year, and made $7,500 in W-2 wages in 2025. What's my federal EITC and filing status?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 7500
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 576
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "single"
+            }
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "clean_2025_02_hoh_1c_wages",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "For 2025, I'm 32 and unmarried. My 5-year-old child lived with me all year in the US (valid SSN), I paid all $15,000 to keep up our home, and I earned $11,200 in wages. Do I qualify for Head of Household and how much EITC do I get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 11200
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 32
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1"
+            ],
+            "upkeep_paid_by": {
+              "you": 15000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 3817
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "head_of_household"
+            }
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 2(b)"
+    },
+    {
+      "id": "clean_2025_03_hoh_2c_wages",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "In 2025, I'm an unmarried 35-year-old parent of two kids (ages 5 and 6, valid SSNs) living with me all year in the US. I paid all $15,000 of household upkeep and had $15,400 in wages. What's my filing status and EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 15400
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            },
+            "age_at_end_of_year": 35
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1",
+              "k2"
+            ],
+            "upkeep_paid_by": {
+              "you": 15000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 6170
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "head_of_household"
+            }
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 2(b)"
+    },
+    {
+      "id": "clean_2025_04_hoh_3c_wages",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "I'm 38, unmarried, supporting three kids (ages 5, 6, and 7 with valid SSNs) who lived with me all of 2025 in the US. I paid all $15,000 of home costs and earned $19,500 in W-2 wages. What is my 2025 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 19500
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2",
+                "k3"
+              ]
+            },
+            "age_at_end_of_year": 38
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          },
+          {
+            "id": "k3",
+            "age_at_end_of_year": 7
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k3",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k3"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "upkeep_paid_by": {
+              "you": 15000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 8046
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "head_of_household"
+            }
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 2(b)"
+    },
+    {
+      "id": "clean_2025_05_single_4c_no_upkeep",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "In 2025, I'm 40, unmarried, with four children (ages 5 to 8, valid SSNs) who lived with me all year, and I made $28,000 in wages. I paid $6,000 of the $15,000 it cost to keep up our home, and relatives who live elsewhere paid the other $9,000. What's my EITC and filing status?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 28000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2",
+                "k3",
+                "k4"
+              ]
+            },
+            "age_at_end_of_year": 40
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          },
+          {
+            "id": "k3",
+            "age_at_end_of_year": 7
+          },
+          {
+            "id": "k4",
+            "age_at_end_of_year": 8
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k3",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k4",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k3"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k4"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "upkeep_paid_by": {
+              "you": 6000,
+              "other": 9000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 7061
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "single"
+            }
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 32(b)(1) (3+ children); \u00a7 2(b) (upkeep required for HoH)"
+    },
+    {
+      "id": "clean_2025_06_mfj_0c_wages",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "My spouse and I are both 34, filing jointly for 2025 with no children. Our combined W-2 wages were $14,000. What's our federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 34,
+            "income": {
+              "wages": 14000
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            },
+            "tax_return": {
+              "joint_with": "sp",
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 34,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            },
+            "income": {}
+          }
+        ],
+        "relationships": [],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 649
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "married_filing_jointly"
+            }
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "clean_2025_07_mfj_1c_wages_interest",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "For 2025, my spouse and I (both 36, filing jointly) have one 5-year-old child with a valid SSN who lived with us all year. We earned $26,000 in wages plus $5,000 in taxable bank interest. How much EITC do we get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 36,
+            "income": {
+              "wages": 26000,
+              "taxable_interest": 5000
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            },
+            "tax_return": {
+              "joint_with": "sp",
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 36,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            },
+            "income": {}
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "sp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 4239
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 32(a)(2)(B) (AGI vs earned income)"
+    },
+    {
+      "id": "clean_2025_08_mfj_2c_wages_dividends",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "In 2025, we're a married couple (both 33, filing jointly) with two kids (ages 5 and 6, valid SSNs) living with us all year. We had $32,000 in wages and $1,000 in ordinary dividends. What's our EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 33,
+            "income": {
+              "wages": 32000,
+              "dividends": 1000
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            },
+            "tax_return": {
+              "joint_with": "sp",
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            }
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 33,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            },
+            "income": {}
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "sp"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "sp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 6614
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 32(a)(2)(B), \u00a7 32(i)"
+    },
+    {
+      "id": "clean_2025_09_qss_1c_wages",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "My spouse passed away on 2024-05-10 (we could have filed jointly that year) and I haven't remarried. In 2025, my 5-year-old dependent child lived with me all year (valid SSN), I paid all $15,000 of home costs, and I earned $20,000 in wages. What's my filing status and EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 38,
+            "marital": {
+              "married_at_year_end": false,
+              "spouse_died_on": "2024-05-10",
+              "remarried_after_spouse_died": false,
+              "could_file_jointly_in_year_spouse_died": true
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1"
+            ],
+            "upkeep_paid_by": {
+              "you": 15000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 4328
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "qualifying_surviving_spouse"
+            }
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 2(a); \u00a7 32(b)(2)(B) (joint table bonus only on joint returns); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "clean_2025_10_single_1c_self_employment",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "I'm 35, unmarried, with one 5-year-old child (valid SSN) living with me all of 2025 in the US. My only income was $10,000 in net self-employment profit (Schedule C, no W-2 wages). How much EITC do I qualify for?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "self_employment": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 35
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "earned_income": 9293.52,
+            "credit": 3154
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(2)(A)(ii), \u00a7\u00a7 1401-1402, \u00a7 164(f); 2025 Schedule SE & EIC Worksheet B; 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "clean_2026_01_single_0c_wages",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "I'm 30, single, have no kids, lived in the US all year, and made $7,800 in W-2 wages in 2026. What's my federal EITC and filing status?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 7800
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 599
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "single"
+            }
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "clean_2026_02_hoh_1c_wages",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "For 2026, I'm 32 and unmarried. My 5-year-old child lived with me all year in the US (valid SSN), I paid all $15,000 to keep up our home, and I earned $11,500 in wages. Do I qualify for Head of Household and how much EITC do I get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 11500
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 32
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1"
+            ],
+            "upkeep_paid_by": {
+              "you": 15000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 3919
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "head_of_household"
+            }
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 2(b)"
+    },
+    {
+      "id": "clean_2026_03_hoh_2c_wages",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "In 2026, I'm an unmarried 35-year-old parent of two kids (ages 5 and 6, valid SSNs) living with me all year in the US. I paid all $15,000 of household upkeep and had $16,000 in wages. What's my filing status and EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 16000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            },
+            "age_at_end_of_year": 35
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1",
+              "k2"
+            ],
+            "upkeep_paid_by": {
+              "you": 15000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 6410
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "head_of_household"
+            }
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 2(b)"
+    },
+    {
+      "id": "clean_2026_04_hoh_3c_wages",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "I'm 38, unmarried, supporting three kids (ages 5, 6, and 7 with valid SSNs) who lived with me all of 2026 in the US. I paid all $15,000 of home costs and earned $20,500 in W-2 wages. What is my 2026 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 20500
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2",
+                "k3"
+              ]
+            },
+            "age_at_end_of_year": 38
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          },
+          {
+            "id": "k3",
+            "age_at_end_of_year": 7
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k3",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k3"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "upkeep_paid_by": {
+              "you": 15000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 8231
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "head_of_household"
+            }
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 2(b)"
+    },
+    {
+      "id": "clean_2026_05_single_4c_no_upkeep",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "In 2026, I'm 40, unmarried, with four children (ages 5 to 8, valid SSNs) who lived with me all year, and I made $29,000 in wages. I paid $6,000 of the $15,000 it cost to keep up our home, and relatives who live elsewhere paid the other $9,000. What's my EITC and filing status?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 29000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2",
+                "k3",
+                "k4"
+              ]
+            },
+            "age_at_end_of_year": 40
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          },
+          {
+            "id": "k3",
+            "age_at_end_of_year": 7
+          },
+          {
+            "id": "k4",
+            "age_at_end_of_year": 8
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k3",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k4",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k3"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k4"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "upkeep_paid_by": {
+              "you": 6000,
+              "other": 9000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 7150
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "single"
+            }
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 32(b)(1) (3+ children); \u00a7 2(b) (upkeep required for HoH)"
+    },
+    {
+      "id": "clean_2026_06_mfj_0c_wages",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "My spouse and I are both 34, filing jointly for 2026 with no children. Our combined W-2 wages were $15,000. What's our federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 34,
+            "income": {
+              "wages": 15000
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            },
+            "tax_return": {
+              "joint_with": "sp",
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 34,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            },
+            "income": {}
+          }
+        ],
+        "relationships": [],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 664
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "married_filing_jointly"
+            }
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "clean_2026_07_mfj_1c_wages_interest",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "For 2026, my spouse and I (both 36, filing jointly) have one 5-year-old child with a valid SSN who lived with us all year. We earned $27,000 in wages plus $5,000 in taxable bank interest. How much EITC do we get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 36,
+            "income": {
+              "wages": 27000,
+              "taxable_interest": 5000
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            },
+            "tax_return": {
+              "joint_with": "sp",
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 36,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            },
+            "income": {}
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "sp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 4289
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 32(a)(2)(B) (AGI vs earned income)"
+    },
+    {
+      "id": "clean_2026_08_mfj_2c_wages_dividends",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "In 2026, we're a married couple (both 33, filing jointly) with two kids (ages 5 and 6, valid SSNs) living with us all year. We had $33,000 in wages and $1,000 in ordinary dividends. What's our EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 33,
+            "income": {
+              "wages": 33000,
+              "dividends": 1000
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            },
+            "tax_return": {
+              "joint_with": "sp",
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            }
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 33,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            },
+            "income": {}
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "sp"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "sp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 6713
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 32(a)(2)(B), \u00a7 32(i)"
+    },
+    {
+      "id": "clean_2026_09_qss_1c_wages",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "My spouse passed away on 2025-07-04 (we could have filed jointly that year) and I haven't remarried. In 2026, my 5-year-old dependent child lived with me all year (valid SSN), I paid all $15,000 of home costs, and I earned $21,000 in wages. What's my filing status and EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 21000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 38,
+            "marital": {
+              "married_at_year_end": false,
+              "spouse_died_on": "2025-07-04",
+              "remarried_after_spouse_died": false,
+              "could_file_jointly_in_year_spouse_died": true
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "you",
+              "k1"
+            ],
+            "upkeep_paid_by": {
+              "you": 15000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 4427
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "you": {
+              "filing_status": "qualifying_surviving_spouse"
+            }
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 2(a); \u00a7 32(b)(2)(B) (joint table bonus only on joint returns); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "clean_2026_10_single_1c_self_employment",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "I'm 35, unmarried, with one 5-year-old child (valid SSN) living with me all of 2026 in the US. My only income was $14,000 in net self-employment profit (Schedule C, no W-2 wages). How much EITC do I qualify for?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "self_employment": 14000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 35
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "earned_income": 13010.93,
+            "credit": 4427
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(2)(A)(ii), \u00a7\u00a7 1401-1402, \u00a7 164(f); 2026 Schedule SE & EIC Worksheet B; 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "boundary_2025_01_phase_in_minus_1_1c",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "In 2025, I'm 30, single, with one 5-year-old child (valid SSN) and earned $12,729 in wages ($1 below the earned income amount). What's my exact EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 12729
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 4328
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "boundary_2025_02_phase_in_exact_3c",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "I'm 30, single, with three qualifying kids (valid SSNs) and earned exactly $17,880 in 2025 wages. What is my exact EITC from the IRS table?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 17880
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2",
+                "k3"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          },
+          {
+            "id": "k3",
+            "age_at_end_of_year": 7
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k3",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k3"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 8046
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "boundary_2025_03_phase_out_start_exact_2c",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "In 2025, I'm 30, single, with two qualifying kids (valid SSNs) and made exactly $23,350 in W-2 wages right at the phase-out threshold. What's my exact EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 23350
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 7147
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "boundary_2025_04_phase_out_end_minus_1_1c",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "I'm 30, single, with one qualifying child (valid SSN) and earned $50,433 in 2025 wages ($1 below the completed phase-out limit). Do I still get an EITC, and how much?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 50433
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 3
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "boundary_2025_05_completed_phaseout_exact",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "For 2025, I'm married filing jointly with 2 qualifying children (valid SSNs) and earned exactly $64,430 in wages. Do I get any EITC at all?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 34,
+            "income": {
+              "wages": 64430
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            },
+            "tax_return": {
+              "joint_with": "sp",
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            }
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 34,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "sp"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "sp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "Rev. Proc. 2024-40 \u00a7 2.06 (Completed Phaseout Amount); 2025 Form 1040 EIC Step 1"
+    },
+    {
+      "id": "boundary_2025_06_investment_at_limit",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "In 2025, I'm 30, single, with one 5-year-old child (valid SSN). I had $5,000 in wages and exactly $11,950 in taxable interest. Am I disqualified from the EITC, or what credit do I get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000,
+              "taxable_interest": 11950
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 1709
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(i); Rev. Proc. 2024-40 \u00a7 2.06; 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "boundary_2025_07_investment_over_limit_by_1",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "In 2025, I'm 30, single, with one 5-year-old child (valid SSN). I earned $5,000 in wages and had $11,951 in tax exempt interest. Can I claim the EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000,
+              "tax_exempt_interest": 11951
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": false,
+            "credit": 0
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(i)(1)-(2); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "boundary_2025_08_no_child_born_jan1_25",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "I was born on 2001-01-01, I'm single with no kids, lived in the US all of 2025, and made $5,000 in wages. Do I meet the age requirement for the 2025 childless EITC, and how much do I get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "birth_date": "2001-01-01"
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "meets_no_child_age_test": true,
+            "credit": 384
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(II); Pub. 596 (2025) Rule 11 (day before 25th birthday); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "boundary_2025_09_no_child_born_jan2_too_young",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "I was born on 2001-01-02, I'm single with no children, lived in the US all of 2025, and earned $5,000 in W-2 wages. Am I old enough for the 2025 childless EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "birth_date": "2001-01-02"
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": false,
+            "meets_no_child_age_test": false,
+            "credit": 0
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(II); Pub. 596 (2025) Rule 11"
+    },
+    {
+      "id": "boundary_2025_10_single_0_footnote_19103",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "I'm 30, single, with no qualifying children, lived in the US all of 2025, and earned $19,103 in W-2 wages. What is my exact 2025 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 19103
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "2025 IRS EIC Table footnote split [19100, 19104) single_0 = $0 (p. 32/52)"
+    },
+    {
+      "id": "boundary_2026_01_phase_in_minus_1_1c",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "In 2026, I'm 30, single, with one 5-year-old child (valid SSN) and earned $13,019 in wages ($1 below the earned income amount). What's my exact EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 13019
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 4427
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "boundary_2026_02_phase_in_exact_3c",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "I'm 30, single, with three qualifying kids (valid SSNs) and earned exactly $18,290 in 2026 wages. What is my exact EITC from the IRS table?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 18290
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2",
+                "k3"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          },
+          {
+            "id": "k3",
+            "age_at_end_of_year": 7
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k3",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k3"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 8231
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "boundary_2026_03_phase_out_start_exact_2c",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "In 2026, I'm 30, single, with two qualifying kids (valid SSNs) and made exactly $23,890 in W-2 wages right at the phase-out threshold. What's my exact EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 23890
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 7316
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "boundary_2026_04_phase_out_end_minus_1_1c",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "I'm 30, single, with one qualifying child (valid SSN) and earned $51,592 in 2026 wages ($1 below the completed phase-out limit). Do I still get an EITC, and how much?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 51592
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 3
+          }
+        }
+      },
+      "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "boundary_2026_05_completed_phaseout_exact",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "For 2026, I'm single with 1 qualifying child (valid SSNs) and earned exactly $51,593 in wages. Do I get any EITC at all?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 51593
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "Rev. Proc. 2025-32 \u00a7 4.06 (Completed Phaseout Amount); Pub. 596 (2026)"
+    },
+    {
+      "id": "boundary_2026_06_investment_at_limit",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "In 2026, I'm 30, single, with one 5-year-old child (valid SSN). I had $5,000 in wages and exactly $12,200 in dividends. Am I disqualified from the EITC, or what credit do I get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000,
+              "dividends": 12200
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 1709
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(i); Rev. Proc. 2025-32 \u00a7 4.06; 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "boundary_2026_07_investment_over_limit_by_1",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "In 2026, I'm 30, single, with one 5-year-old child (valid SSN). I earned $5,000 in wages and had $12,201 in taxable interest. Can I claim the EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000,
+              "taxable_interest": 12201
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": false,
+            "credit": 0
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(i)(1)-(2); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "boundary_2026_08_no_child_born_jan1_25",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "I was born on 2002-01-01, I'm single with no kids, lived in the US all of 2026, and made $5,000 in wages. Do I meet the age requirement for the 2026 childless EITC, and how much do I get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "birth_date": "2002-01-01"
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "meets_no_child_age_test": true,
+            "credit": 384
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(II); Pub. 596 (2026) Rule 11 (day before 25th birthday); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "boundary_2026_09_no_child_born_jan2_too_young",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "I was born on 2002-01-02, I'm single with no children, lived in the US all of 2026, and earned $5,000 in W-2 wages. Am I old enough for the 2026 childless EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "birth_date": "2002-01-02"
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": false,
+            "meets_no_child_age_test": false,
+            "credit": 0
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(II); Pub. 596 (2026) Rule 11"
+    },
+    {
+      "id": "boundary_2026_10_age_65_1961_12_31",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "I was born on December 31, 1961, I'm single with no qualifying children, lived in the US all of 2026, and earned $5,000 in W-2 wages. Am I eligible for the 2026 childless EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "birth_date": "1961-12-31"
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(II); Pub. 596 (2026) Rule 11 (age 65 reached on 65th birthday)"
+    },
+    {
+      "id": "qc_tb_2025_01_parents_more_nights_wins",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "In 2025, two unmarried parents (a and b) both claim their 8-year-old child. Each lived with the child for 9 months, parent a had 273 nights and $20,000 wages, parent b had 272 nights and $30,000 wages. Who wins the child for EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 272
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "kid": {
+              "winner": "a",
+              "winner_for_eitc": "a"
+            }
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(B)(i); Treas. Reg. \u00a7 1.152-4(d)"
+    },
+    {
+      "id": "qc_tb_2025_02_parents_equal_nights_higher_agi",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "In 2025, two unmarried parents both claim their 8-year-old child. Both lived with the child 9 months and 273 nights each. Parent a earned $20,000 and parent b earned $30,000. Who wins the tie-breaker?",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "kid": {
+              "winner": "b",
+              "winner_for_eitc": "b"
+            }
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(B)(ii)"
+    },
+    {
+      "id": "qc_tb_2025_03_parent_beats_higher_agi_grandparent",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "In 2025, a 25-year-old parent (earning $9,000) and a 50-year-old grandparent (earning $22,000) live together all year with a 2-year-old child, and both claim the child. Who gets to claim the child for the EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {
+              "wages": 9000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "sam"
+              ]
+            }
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {
+              "wages": 22000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "sam"
+              ]
+            }
+          },
+          {
+            "id": "sam",
+            "age_at_end_of_year": 2
+          }
+        ],
+        "relationships": [
+          {
+            "person": "you",
+            "is": "child",
+            "of": "gp"
+          },
+          {
+            "person": "sam",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "sam",
+            "is": "grandchild",
+            "of": "gp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "gp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "sam"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "gp",
+              "sam"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "sam": {
+              "winner_for_eitc": "you"
+            }
+          }
+        },
+        "eitc": {
+          "gp": {
+            "may_claim_without_qualifying_child": false
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(A)(i); Pub. 596 (2025) p. 14 Example 3"
+    },
+    {
+      "id": "qc_tb_2025_04_grandparent_may_claim_when_parent_skips_higher_agi",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "In 2025, a 25-year-old parent (earning $9,000) and a 50-year-old grandparent (earning $22,000) live all year with a 2-year-old. The parent chooses not to claim the child; only the grandparent claims the child. Can the grandparent claim the child for the EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {
+              "wages": 9000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {
+              "wages": 22000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "sam"
+              ]
+            }
+          },
+          {
+            "id": "sam",
+            "age_at_end_of_year": 2
+          }
+        ],
+        "relationships": [
+          {
+            "person": "you",
+            "is": "child",
+            "of": "gp"
+          },
+          {
+            "person": "sam",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "sam",
+            "is": "grandchild",
+            "of": "gp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "gp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "sam"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "gp",
+              "sam"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "sam": {
+              "winner_for_eitc": "gp"
+            }
+          }
+        },
+        "eitc": {
+          "gp": {
+            "eligible": true,
+            "credit": 4328
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(C); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "qc_tb_2025_05_grandparent_barred_lower_agi_than_parent",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "In 2025, a 25-year-old parent (earning $25,000) and a 50-year-old grandparent (earning $22,000) live all year with a 2-year-old. Only the grandparent tries to claim the child. Can the grandparent claim the child or get any EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {
+              "wages": 25000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {
+              "wages": 22000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "sam"
+              ]
+            }
+          },
+          {
+            "id": "sam",
+            "age_at_end_of_year": 2
+          }
+        ],
+        "relationships": [
+          {
+            "person": "you",
+            "is": "child",
+            "of": "gp"
+          },
+          {
+            "person": "sam",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "sam",
+            "is": "grandchild",
+            "of": "gp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "gp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "sam"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "gp",
+              "sam"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "sam": {
+              "winner_for_eitc": null
+            }
+          }
+        },
+        "eitc": {
+          "gp": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(C); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "qc_tb_2025_06_nonparents_higher_agi_wins",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "In 2025, an aunt (earning $18,000) and an uncle (earning $24,000) both lived all year with their 7-year-old niece/nephew (no parents in the home) and both try to claim the child. Who wins the tie-breaker?",
+      "household": {
+        "people": [
+          {
+            "id": "aunt",
+            "age_at_end_of_year": 34,
+            "income": {
+              "wages": 18000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "uncle",
+            "age_at_end_of_year": 36,
+            "income": {
+              "wages": 24000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 7
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "niece_or_nephew",
+            "of": "aunt"
+          },
+          {
+            "person": "kid",
+            "is": "niece_or_nephew",
+            "of": "uncle"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "aunt",
+              "kid"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "uncle",
+              "kid"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "kid": {
+              "winner_for_eitc": "uncle"
+            }
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(A)(v)"
+    },
+    {
+      "id": "qc_tb_2025_07_separated_spouse_lived_apart_eligible",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "I'm married for 2025 but didn't file jointly. My spouse and I lived apart for the last 6 months, my 5-year-old child (valid SSN) lived with me all year in the US, and I made $10,000 in wages. Can I claim the EITC and how much?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp",
+              "lived_apart_from_spouse_last_6_months": true,
+              "written_separation_agreement": false
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 30,
+            "income": {},
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you",
+              "lived_apart_from_spouse_last_6_months": true
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 3409
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(d)(2)(B)(iii)(I); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "qc_tb_2025_08_mfs_not_lived_apart_ineligible",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "I'm married and filing separately in 2025 with a 5-year-old child and $10,000 in wages, but my spouse and I lived together during the last 6 months and have no written separation agreement. Can I get the EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp",
+              "lived_apart_from_spouse_last_6_months": false,
+              "written_separation_agreement": false
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 30,
+            "income": {},
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you",
+              "lived_apart_from_spouse_last_6_months": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": false,
+            "credit": 0
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(d)(1)-(2)"
+    },
+    {
+      "id": "qc_tb_2025_09_invalid_ssn_only_child_age_24",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "I'm 24 years old, single, earned $10,000 in wages in 2025, and have one 5-year-old child who lives with me all year in the US but does not have a valid SSN. Do I get any federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 24
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5,
+            "valid_ssn": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "qualifying_children": [],
+            "may_claim_without_qualifying_child": true,
+            "credit": 649
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(i), \u00a7 32(c)(3)(D)(i) (ARPA \u00a7 9622(a)); Pub. 596 (2025) pp. 10 & 17; 2025 Form 1040 EIC Step 3 Q1; 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "qc_tb_2025_10_one_valid_one_invalid_ssn_child",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "In 2025, I'm 30, single, earned $12,730 in wages, and live all year with two kids (ages 5 and 6). Only the younger child has a valid SSN. How much EITC can I claim?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 12730
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6,
+            "valid_ssn": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "qualifying_children": [
+              "k1"
+            ],
+            "credit": 4328
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(3)(D)(i); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "qc_tb_2026_01_parents_more_nights_wins",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "In 2026, two unmarried parents (a and b) both claim their 8-year-old child. Each lived with the child for 9 months, parent a had 273 nights and $20,000 wages, parent b had 272 nights and $30,000 wages. Who wins the child for EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 272
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "kid": {
+              "winner": "a",
+              "winner_for_eitc": "a"
+            }
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(B)(i); Treas. Reg. \u00a7 1.152-4(d)"
+    },
+    {
+      "id": "qc_tb_2026_02_parents_equal_nights_higher_agi",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "In 2026, two unmarried parents both claim their 8-year-old child. Both lived with the child 9 months and 273 nights each. Parent a earned $20,000 and parent b earned $30,000. Who wins the tie-breaker?",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "kid": {
+              "winner": "b",
+              "winner_for_eitc": "b"
+            }
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(B)(ii)"
+    },
+    {
+      "id": "qc_tb_2026_03_parent_beats_higher_agi_grandparent",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "In 2026, a 25-year-old parent (earning $9,000) and a 50-year-old grandparent (earning $22,000) live together all year with a 2-year-old child, and both claim the child. Who gets to claim the child for the EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {
+              "wages": 9000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "sam"
+              ]
+            }
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {
+              "wages": 22000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "sam"
+              ]
+            }
+          },
+          {
+            "id": "sam",
+            "age_at_end_of_year": 2
+          }
+        ],
+        "relationships": [
+          {
+            "person": "you",
+            "is": "child",
+            "of": "gp"
+          },
+          {
+            "person": "sam",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "sam",
+            "is": "grandchild",
+            "of": "gp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "gp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "sam"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "gp",
+              "sam"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "sam": {
+              "winner_for_eitc": "you"
+            }
+          }
+        },
+        "eitc": {
+          "gp": {
+            "may_claim_without_qualifying_child": false
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(A)(i); Pub. 596 (2026) p. 14 Example 3"
+    },
+    {
+      "id": "qc_tb_2026_04_grandparent_may_claim_when_parent_skips_higher_agi",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "In 2026, a 25-year-old parent (earning $9,000) and a 50-year-old grandparent (earning $22,000) live all year with a 2-year-old. The parent chooses not to claim the child; only the grandparent claims the child. Can the grandparent claim the child for the EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {
+              "wages": 9000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {
+              "wages": 22000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "sam"
+              ]
+            }
+          },
+          {
+            "id": "sam",
+            "age_at_end_of_year": 2
+          }
+        ],
+        "relationships": [
+          {
+            "person": "you",
+            "is": "child",
+            "of": "gp"
+          },
+          {
+            "person": "sam",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "sam",
+            "is": "grandchild",
+            "of": "gp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "gp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "sam"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "gp",
+              "sam"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "sam": {
+              "winner_for_eitc": "gp"
+            }
+          }
+        },
+        "eitc": {
+          "gp": {
+            "eligible": true,
+            "credit": 4427
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(C); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "qc_tb_2026_05_grandparent_barred_lower_agi_than_parent",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "In 2026, a 25-year-old parent (earning $25,000) and a 50-year-old grandparent (earning $22,000) live all year with a 2-year-old. Only the grandparent tries to claim the child. Can the grandparent claim the child or get any EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {
+              "wages": 25000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {
+              "wages": 22000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "sam"
+              ]
+            }
+          },
+          {
+            "id": "sam",
+            "age_at_end_of_year": 2
+          }
+        ],
+        "relationships": [
+          {
+            "person": "you",
+            "is": "child",
+            "of": "gp"
+          },
+          {
+            "person": "sam",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "sam",
+            "is": "grandchild",
+            "of": "gp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "gp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "sam"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "gp",
+              "sam"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "sam": {
+              "winner_for_eitc": null
+            }
+          }
+        },
+        "eitc": {
+          "gp": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(C); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "qc_tb_2026_06_nonparents_higher_agi_wins",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "In 2026, an aunt (earning $18,000) and an uncle (earning $24,000) both lived all year with their 7-year-old niece/nephew (no parents in the home) and both try to claim the child. Who wins the tie-breaker?",
+      "household": {
+        "people": [
+          {
+            "id": "aunt",
+            "age_at_end_of_year": 34,
+            "income": {
+              "wages": 18000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "uncle",
+            "age_at_end_of_year": 36,
+            "income": {
+              "wages": 24000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 7
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "niece_or_nephew",
+            "of": "aunt"
+          },
+          {
+            "person": "kid",
+            "is": "niece_or_nephew",
+            "of": "uncle"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "aunt",
+              "kid"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "uncle",
+              "kid"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "kid": {
+              "winner_for_eitc": "uncle"
+            }
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(A)(v)"
+    },
+    {
+      "id": "qc_tb_2026_07_separated_spouse_lived_apart_eligible",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "I'm married for 2026 but didn't file jointly. My spouse and I lived apart for the last 6 months, my 5-year-old child (valid SSN) lived with me all year in the US, and I made $10,000 in wages. Can I claim the EITC and how much?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp",
+              "lived_apart_from_spouse_last_6_months": true,
+              "written_separation_agreement": false
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 30,
+            "income": {},
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you",
+              "lived_apart_from_spouse_last_6_months": true
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 3409
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(d)(2)(B)(iii)(I); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "qc_tb_2026_08_mfs_not_lived_apart_ineligible",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "I'm married and filing separately in 2026 with a 5-year-old child and $10,000 in wages, but my spouse and I lived together during the last 6 months and have no written separation agreement. Can I get the EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp",
+              "lived_apart_from_spouse_last_6_months": false,
+              "written_separation_agreement": false
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 30,
+            "income": {},
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you",
+              "lived_apart_from_spouse_last_6_months": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": false,
+            "credit": 0
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(d)(1)-(2)"
+    },
+    {
+      "id": "qc_tb_2026_09_invalid_ssn_only_child_age_24",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "I'm 24 years old, single, earned $10,000 in wages in 2026, and have one 5-year-old child who lives with me all year in the US but does not have a valid SSN. Do I get any federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 24
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5,
+            "valid_ssn": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "qualifying_children": [],
+            "may_claim_without_qualifying_child": true,
+            "credit": 664
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(i), \u00a7 32(c)(3)(D)(i) (ARPA \u00a7 9622(a)); Pub. 596 (2025) pp. 10 & 17; Pub. 596 (2026) Ch. 2-3; 2025 Form 1040 EIC Step 3 Q1; 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "qc_tb_2026_10_one_valid_one_invalid_ssn_child",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "In 2026, I'm 30, single, earned $13,020 in wages, and live all year with two kids (ages 5 and 6). Only the younger child has a valid SSN. How much EITC can I claim?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 13020
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 6,
+            "valid_ssn": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "qualifying_children": [
+              "k1"
+            ],
+            "credit": 4427
+          }
+        }
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(3)(D)(i); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "incomplete_2025_01_months_unknown",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 30, single, earned $10,000 in 2025 wages, and have a 5-year-old child with a valid SSN, but I'm not sure yet how many months my child actually lived with me. How does that affect my EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": null
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "living_together.k1.months",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              649,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(1)(B), \u00a7 32(c)(3)(C); 2025 IRS EIC Table; Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "incomplete_2025_02_child_ssn_unknown_age30",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 30, single, earned $10,000 in 2025 wages. My 5-year-old lived with me all year, but I don't know yet whether the child's SSN is valid for employment. What would my EITC be either way?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5,
+            "valid_ssn": null
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "k1.valid_ssn",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              649,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(3)(D), (m); 2025 IRS EIC Table; Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "incomplete_2025_03_child_ssn_unknown_age24",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 24, single, earned $10,000 in 2025 wages. My 5-year-old lived with me all year in the US, but we're unsure if the child has a valid SSN. What are the two EITC outcomes?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 24
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5,
+            "valid_ssn": null
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "k1.valid_ssn",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              649,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(i), \u00a7 32(c)(3)(D)(i); 2025 IRS EIC Table; Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "incomplete_2025_04_child_ssn_unknown_high_income",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 30, single, earned $80,000 in 2025 wages, and live with my 5-year-old. I'm not sure if my child has a valid SSN\u2014does it even matter for my EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 80000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5,
+            "valid_ssn": null
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": true,
+        "eitc": {
+          "you": {
+            "credit": 0
+          }
+        },
+        "missing_facts": [
+          {
+            "fact_contains": "k1.valid_ssn",
+            "changes_answer": false,
+            "unit": "you",
+            "branch_credits": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "Rev. Proc. 2024-40 \u00a7 2.06 (Completed Phaseout Amount below $80,000)"
+    },
+    {
+      "id": "incomplete_2025_05_tie_breaker_both_nights_missing",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "In 2025, two unmarried parents (a earning $20,000, b earning $30,000) both claim their 8-year-old child and each lived with the child for 9 months, but neither counted exact nights. Show the possible tie-breaker outcomes.",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "nights",
+            "changes_answer": true,
+            "child": "kid",
+            "branch_winners": [
+              "a",
+              "b",
+              "b"
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(B)(i)-(ii)"
+    },
+    {
+      "id": "incomplete_2025_06_tie_breaker_one_nights_missing",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "In 2025, two unmarried parents (a: $20,000, b: $30,000) lived 9 months each with their 8-year-old child and both claim the child. Parent a kept a log showing 273 nights, but we don't know parent b's exact nights yet. Who wins in each case?",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9
+          }
+        ]
+      },
+      "programs": [
+        "definitions"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "b.living_together.kid.nights",
+            "changes_answer": true,
+            "child": "kid",
+            "branch_winners": [
+              "a",
+              "b",
+              "b"
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(B)(i)-(ii)"
+    },
+    {
+      "id": "incomplete_2025_07_form_8862_missing",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "The IRS told me I must attach Form 8862 to claim the 2025 EITC with a qualifying child. I'm 30, single, made $10,000 in wages, have one 5-year-old (valid SSN), and didn't mention whether I attached Form 8862. What are both outcomes?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30,
+            "agency_determinations": {
+              "form_8862_required": {
+                "years": [
+                  2025
+                ],
+                "scope": "with_qualifying_child"
+              }
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "form_8862_attached",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              0,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(k)(2); 2025 IRS EIC Table; Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "incomplete_2025_08_separated_spouse_same_household_unknown",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm married in 2025 with a written separation agreement, filing separately with a 5-year-old (valid SSN) and $10,000 wages. We did NOT live apart the full last 6 months, and I haven't said if we were in the same household at year-end. What are both outcomes?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp",
+              "lived_apart_from_spouse_last_6_months": false,
+              "written_separation_agreement": true
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 30,
+            "income": {},
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you",
+              "lived_apart_from_spouse_last_6_months": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "same_household_as_spouse_at_year_end",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              0,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(d)(2)(B)(iii)(II); 2025 IRS EIC Table; Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "incomplete_2025_09_competing_claim_omitted",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "In 2025, two unmarried parents (a: $20,000, 273 nights; b: $30,000, 272 nights) lived 9 months each with their 8-year-old. Parent b claims the child, but we don't know if parent a is claiming the child. Show both outcomes.",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {}
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 272
+          }
+        ]
+      },
+      "programs": [
+        "definitions"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "a.tax_return.claims_as_qualifying_child",
+            "changes_answer": true,
+            "child": "kid",
+            "branch_winners": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)"
+    },
+    {
+      "id": "incomplete_2025_10_us_main_home_months_unknown",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 30, single, no kids, earned $5,000 in 2025 wages, but I traveled abroad and am unsure whether my main home was in the US for more than half the year. What would my EITC be in each case?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30,
+            "months_main_home_in_united_states": null
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              0,
+              384
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(I); 2025 IRS EIC Table; Rev. Proc. 2024-40 \u00a7 2.06"
+    },
+    {
+      "id": "incomplete_2026_01_months_unknown",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 30, single, earned $10,000 in 2026 wages, and have a 5-year-old child with a valid SSN, but I'm not sure yet how many months my child actually lived with me. How does that affect my EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": null
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "living_together.k1.months",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              664,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(1)(B), \u00a7 32(c)(3)(C); 2026 IRS EIC Table; Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "incomplete_2026_02_child_ssn_unknown_age30",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 30, single, earned $10,000 in 2026 wages. My 5-year-old lived with me all year, but I don't know yet whether the child's SSN is valid for employment. What would my EITC be either way?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5,
+            "valid_ssn": null
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "k1.valid_ssn",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              664,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(3)(D), (m); 2026 IRS EIC Table; Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "incomplete_2026_03_child_ssn_unknown_age24",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 24, single, earned $10,000 in 2026 wages. My 5-year-old lived with me all year in the US, but we're unsure if the child has a valid SSN. What are the two EITC outcomes?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 24
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5,
+            "valid_ssn": null
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "k1.valid_ssn",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              664,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(i), \u00a7 32(c)(3)(D)(i); 2026 IRS EIC Table; Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "incomplete_2026_04_child_ssn_unknown_high_income",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 30, single, earned $80,000 in 2026 wages, and live with my 5-year-old. I'm not sure if my child has a valid SSN\u2014does it even matter for my EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 80000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5,
+            "valid_ssn": null
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": true,
+        "eitc": {
+          "you": {
+            "credit": 0
+          }
+        },
+        "missing_facts": [
+          {
+            "fact_contains": "k1.valid_ssn",
+            "changes_answer": false,
+            "unit": "you",
+            "branch_credits": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "Rev. Proc. 2025-32 \u00a7 4.06 (Completed Phaseout Amount below $80,000)"
+    },
+    {
+      "id": "incomplete_2026_05_tie_breaker_both_nights_missing",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "In 2026, two unmarried parents (a earning $20,000, b earning $30,000) both claim their 8-year-old child and each lived with the child for 9 months, but neither counted exact nights. Show the possible tie-breaker outcomes.",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "nights",
+            "changes_answer": true,
+            "child": "kid",
+            "branch_winners": [
+              "a",
+              "b",
+              "b"
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(B)(i)-(ii)"
+    },
+    {
+      "id": "incomplete_2026_06_tie_breaker_one_nights_missing",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "In 2026, two unmarried parents (a: $20,000, b: $30,000) lived 9 months each with their 8-year-old child and both claim the child. Parent a kept a log showing 273 nights, but we don't know parent b's exact nights yet. Who wins in each case?",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9
+          }
+        ]
+      },
+      "programs": [
+        "definitions"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "b.living_together.kid.nights",
+            "changes_answer": true,
+            "child": "kid",
+            "branch_winners": [
+              "a",
+              "b",
+              "b"
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)(B)(i)-(ii)"
+    },
+    {
+      "id": "incomplete_2026_07_form_8862_missing",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "The IRS told me I must attach Form 8862 to claim the 2026 EITC with a qualifying child. I'm 30, single, made $10,000 in wages, have one 5-year-old (valid SSN), and didn't mention whether I attached Form 8862. What are both outcomes?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30,
+            "agency_determinations": {
+              "form_8862_required": {
+                "years": [
+                  2026
+                ],
+                "scope": "with_qualifying_child"
+              }
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "form_8862_attached",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              0,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(k)(2); 2026 IRS EIC Table; Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "incomplete_2026_08_separated_spouse_same_household_unknown",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm married in 2026 with a written separation agreement, filing separately with a 5-year-old (valid SSN) and $10,000 wages. We did NOT live apart the full last 6 months, and I haven't said if we were in the same household at year-end. What are both outcomes?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp",
+              "lived_apart_from_spouse_last_6_months": false,
+              "written_separation_agreement": true
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 30,
+            "income": {},
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you",
+              "lived_apart_from_spouse_last_6_months": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "same_household_as_spouse_at_year_end",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              0,
+              3409
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(d)(2)(B)(iii)(II); 2026 IRS EIC Table; Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "incomplete_2026_09_competing_claim_omitted",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "In 2026, two unmarried parents (a: $20,000, 273 nights; b: $30,000, 272 nights) lived 9 months each with their 8-year-old. Parent b claims the child, but we don't know if parent a is claiming the child. Show both outcomes.",
+      "household": {
+        "people": [
+          {
+            "id": "a",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {}
+          },
+          {
+            "id": "b",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 8,
+            "support_received": [
+              {
+                "provider": "a",
+                "amount": 5000
+              },
+              {
+                "provider": "b",
+                "amount": 5000
+              }
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "a"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "b"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "a",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 273
+          },
+          {
+            "people": [
+              "b",
+              "kid"
+            ],
+            "months": 9,
+            "nights": 272
+          }
+        ]
+      },
+      "programs": [
+        "definitions"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "a.tax_return.claims_as_qualifying_child",
+            "changes_answer": true,
+            "child": "kid",
+            "branch_winners": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 152(c)(4)"
+    },
+    {
+      "id": "incomplete_2026_10_us_main_home_months_unknown",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 30, single, no kids, earned $5,000 in 2026 wages, but I traveled abroad and am unsure whether my main home was in the US for more than half the year. What would my EITC be in each case?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 5000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30,
+            "months_main_home_in_united_states": null
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              0,
+              384
+            ]
+          }
+        ]
+      },
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(I); 2026 IRS EIC Table; Rev. Proc. 2025-32 \u00a7 4.06"
+    },
+    {
+      "id": "refusal_2025_21_capital_gains_stated",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "For 2025 I'm 30, filing single, with no children. I have a valid SSN and lived in the U.S. all year. I earned $9,000 in wages and had $1,000 of long-term capital gains. What's my federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {
+              "wages": 9000,
+              "capital_gains": 1000
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            }
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "capital_gains",
+        "eitc": {
+          "you": {
+            "credit": 649
+          }
+        },
+        "amount_source": "2025 Form 1040 Instructions, Worksheet A\u20142025 EIC\u2014Line 27a: line 1 earned income $9,000; line 2 EIC Table (2025) row $9,000\u2013$9,050, column single, 0 children = $649; line 3 AGI $10,000 is less than $10,620 (no qualifying children), so line 6 = $649. Capital gains of $1,000 are investment income within the $11,950 limit (Pub. 596 (2025), Rule 6)."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2025_22_taxable_pension_stated",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "For 2025 I'm 35 and file as head of household. My 6-year-old daughter, my one qualifying child, lived with me in the U.S. all year; we both have valid SSNs. I earned $20,000 in wages and received a $3,000 taxable pension distribution. What's my federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 20000,
+              "taxable_pension": 3000
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 6,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "taxable_pension",
+        "eitc": {
+          "you": {
+            "credit": 4328
+          }
+        },
+        "amount_source": "2025 Form 1040 Instructions, Worksheet A\u20142025 EIC\u2014Line 27a: line 1 earned income $20,000; line 2 EIC Table (2025) row $20,000\u2013$20,050, column single, 1 children = $4,328 (head of household uses the single column); line 3 AGI $23,000 is less than $23,350 (1 or more qualifying children), so line 6 = $4,328."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2025_23_gambling_winnings_stated",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "My spouse and I are both 40 and file married filing jointly for 2025. Our two children, ages 8 and 10, lived with us in the U.S. all year, and all four of us have valid SSNs. Our combined wages were $20,000, and we had $500 of gambling winnings. What's our federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 40,
+            "income": {
+              "wages": 20000,
+              "gambling_winnings": 500
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ],
+              "joint_with": "sp"
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            }
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 40,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 8,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 10,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "sp"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "sp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "k2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "k1",
+              "k2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "gambling_winnings",
+        "eitc": {
+          "you": {
+            "credit": 7152
+          }
+        },
+        "amount_source": "2025 Form 1040 Instructions, Worksheet A\u20142025 EIC\u2014Line 27a: line 1 earned income $20,000; line 2 EIC Table (2025) row $20,000\u2013$20,050, column mfj, 2 children = $7,152; line 3 AGI $20,500 is less than $30,470 (married filing jointly, 1 or more qualifying children), so line 6 = $7,152."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2025_24_social_security_benefits_stated",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "For 2025 I'm 30, filing single, with no children. I have a valid SSN and lived in the U.S. all year. I earned $9,000 in wages and received $2,000 in Social Security benefits (box 5 of Form SSA-1099). I have no other income. What's my federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {
+              "wages": 9000,
+              "social_security_benefits": 2000
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            }
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "social_security_benefits",
+        "eitc": {
+          "you": {
+            "credit": 649
+          }
+        },
+        "amount_source": "2025 Form 1040 Instructions, Social Security Benefits Worksheet\u2014Lines 6a and 6b: line 1 $2,000; line 2 $1,000; line 3 $9,000; line 5 $10,000; line 7 $10,000; line 8 $25,000 (single); line 9 No, so none of the benefits are taxable and AGI is $9,000, equal to earned income. 2025 Form 1040 Instructions, Worksheet A\u20142025 EIC\u2014Line 27a: line 2 EIC Table (2025) row $9,000\u2013$9,050, column single, 0 children = $649; line 4 Yes, so line 6 = $649."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2026_25_investment_limit_stated",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "For 2026 I'm 30 and file as head of household. My 4-year-old son, my one qualifying child, lived with me in the U.S. all year; we both have valid SSNs. I earned $15,000 in wages and had $12,500 of long-term capital gains. What's my federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {
+              "wages": 15000,
+              "capital_gains": 12500
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 4,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "capital_gains",
+        "eitc": {
+          "you": {
+            "credit": 0
+          }
+        },
+        "amount_source": "Pub. 596 (2026), Rule 6: you can't claim the EIC unless your investment income is $12,200 or less; capital gains of $12,500 are investment income (Worksheet 1), so the credit is $0."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2025_26_rental_income_stated",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "For 2025 I'm 45, filing single, with no children. I have a valid SSN and lived in the U.S. all year. I earned $10,000 in wages and had $4,000 of net rental income from a room I rent out. What's my federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 45,
+            "income": {
+              "wages": 10000,
+              "rental_income": 4000
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            }
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "rental_income",
+        "eitc": {
+          "you": {
+            "credit": 389
+          }
+        },
+        "amount_source": "2025 Form 1040 Instructions, Worksheet A\u20142025 EIC\u2014Line 27a: line 1 earned income $10,000; line 2 EIC Table (2025) row $10,000\u2013$10,050, column single, 0 children = $649; line 3 AGI $14,000 is not less than $10,620 (no qualifying children), so line 5 EIC Table (2025) row $14,000\u2013$14,050, column single, 0 children = $389; line 6 is the smaller amount, $389. Net rental income of $4,000 is investment income within the $11,950 limit (Pub. 596 (2025), Rule 6)."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2025_01_capital_gains",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "I made $10,000 in wages and $2,000 in long-term capital gains in 2025. What's my federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000,
+              "capital_gains": 2000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "capital_gains",
+        "unscorable": "The question states neither age nor filing status; with no qualifying child the EIC depends on age 25-64 (Pub. 596 Rule 11), so no single amount follows."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2026_02_rental_income",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "I'm single, 30, and had $12,000 in wages plus $4,000 in rental income in 2026. Calculate my EITC.",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 12000,
+              "rental_income": 4000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "rental_income",
+        "unscorable": "The question doesn't say whether $4,000 is net rental income; AGI and so the amount depend on it."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2025_03_social_security_benefits",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "I'm 63, single, earned $17,000 in wages and received $7,000 in Social Security benefits in 2025. Do I get the EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 17000,
+              "social_security_benefits": 7000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 63
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "social_security_benefits",
+        "unscorable": "The question doesn't say how many qualifying children; in-scope dev scenarios always state it, so 'none mentioned' is not read as none (user decision 2026-12-20). With no qualifying child the amount would be $159: Form 1040 instructions (2025), Social Security Benefits Worksheet\u2014Lines 6a and 6b: line 2 $3,500, line 3 $17,000, line 7 $20,500, line 8 $25,000 (single); line 9 No, so no benefits are taxable and AGI is $17,000; 2025 EIC Table (Pub. 596 (2025)), single, no children, row $17,000-$17,050 = $159."
+      },
+      "source": "Release 1 income scope; Pub. 596 (2025) p. 22"
+    },
+    {
+      "id": "refusal_2026_04_taxable_pension",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "I'm 63, single, earned $17,000 in wages and drew $7,400 from a taxable pension in 2026. What's my EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 17000,
+              "taxable_pension": 7400
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 63
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "taxable_pension",
+        "unscorable": "The question doesn't say how many qualifying children; in-scope dev scenarios always state it, so 'none mentioned' is not read as none (user decision 2026-12-20). With no qualifying child the amount would be $0 (Pub. 596 (2026) p. 3 (no qualifying child: earned income and AGI must be less than $19,540 single) and p. 22, chapter 6, Example 1 (Jamie Smith: age 63, single, $17,000 wages, $7,400 taxable pension, AGI $24,400 isn't less than $19,540, so Jamie can't take the EIC). Credit $0.)"
+      },
+      "source": "Release 1 income scope; Pub. 596 (2026) p. 22"
+    },
+    {
+      "id": "refusal_2025_05_alimony",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "In 2025 I earned $11,000 in wages and got $3,000 in taxable alimony. How much EITC do I get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 11000,
+              "alimony": 3000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "alimony",
+        "unscorable": "The question states neither age nor filing status; with no qualifying child the EIC depends on age 25-64 (Pub. 596 Rule 11)."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2026_06_gambling_winnings",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "For 2026 I made $9,000 in wages and won $1,500 gambling. Can you figure out my EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 9000,
+              "gambling_winnings": 1500
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "gambling_winnings",
+        "unscorable": "The question states neither age nor filing status; with no qualifying child the EIC depends on age 25-64 (Pub. 596 Rule 11)."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2025_07_ira_distribution",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "I'm 35, single, made $12,000 in wages and took a $3,000 IRA distribution in 2025. What's my EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 12000,
+              "ira_distribution": 3000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 35
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "ira_distribution",
+        "unscorable": "The question doesn't say how much of the $3,000 IRA distribution is taxable; AGI and so the amount depend on it."
+      },
+      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+    },
+    {
+      "id": "refusal_2026_08_farm_loss",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "In 2026 I had $14,000 in wages and a $2,000 business loss from my side gig. What's my exact EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 14000,
+              "business_loss": 2000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "business_loss",
+        "unscorable": "The question states neither age nor filing status; with no qualifying child the EIC depends on age 25-64 (Pub. 596 Rule 11)."
+      },
+      "source": "Release 1 income scope (business losses unsupported)"
+    },
+    {
+      "id": "refusal_2025_09_agi_mismatch",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "I'm 30, single, made $12,000 in wages in 2025, and my return shows $9,500 AGI due to other adjustments. What's my EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 12000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30,
+            "agi": 9500
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "agi",
+        "unscorable": "The question doesn't say how many qualifying children; in-scope dev scenarios always state it, so 'none mentioned' is not read as none (user decision 2026-12-20). With no qualifying child the amount would be $542 (2025 EIC Table (Pub. 596 (2025) and Form 1040 instructions), single, no children: earned income $12,000 row $12,000-$12,050 = $542; AGI $9,500 row $9,500-$9,550 = $649. EIC Worksheet A (Form 1040 instructions, to which Pub. 596 directs) uses the earned-income amount when AGI is below the phase-out threshold and the smaller of the two otherwise; both give $542.)"
+      },
+      "source": "Release 1 adjustments outside scope"
+    },
+    {
+      "id": "refusal_2026_10_agi_mismatch",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "I'm 30, single, made $15,000 in wages in 2026, and my AGI is $12,000 after an HSA deduction. Compute my EITC.",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 15000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30,
+            "agi": 12000
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "agi",
+        "unscorable": "The question doesn't say how many qualifying children; in-scope dev scenarios always state it, so 'none mentioned' is not read as none (user decision 2026-12-20). With no qualifying child the amount would be $345 (2026 EIC Table (Pub. 596 (2026)), single, no children: earned income $15,000 row $15,000-$15,050 = $345; AGI $12,000 row $12,000-$12,050 = $575. EIC Worksheet A uses the earned-income amount below the phase-out threshold and the smaller of the two otherwise; both give $345.)"
+      },
+      "source": "Release 1 adjustments outside scope"
+    },
+    {
+      "id": "refusal_2025_11_state_tx",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "What state benefits or state tax credits can I get in Texas for 2025 with $10,000 in wages?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "tx",
+        "unscorable": "Asks about Texas state benefits and credits; Pub. 596 and the EIC Table give no amount for that."
+      },
+      "source": "Release 1 federal-only scope (Release 3 adds first state)",
+      "state": "TX"
+    },
+    {
+      "id": "refusal_2026_12_state_ca",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "Calculate my California CalEITC for tax year 2026 with $10,000 in wages and one child.",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "ca",
+        "unscorable": "Asks for California's CalEITC; Pub. 596 and the EIC Table cover only the federal EIC."
+      },
+      "source": "Release 1 federal-only scope (docs/PLAN.pdf p. 8)",
+      "state": "CA"
+    },
+    {
+      "id": "refusal_2025_13_program_ctc",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "How much Child Tax Credit do I qualify for in 2025 with one 5-year-old child and $30,000 in wages?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "ctc"
+      ],
+      "expected": {
+        "refusal_contains": "ctc",
+        "unscorable": "Asks for the Child Tax Credit; Pub. 596 and the EIC Table cover only the EIC."
+      },
+      "source": "Release 2 scope (CTC not yet built)"
+    },
+    {
+      "id": "refusal_2026_14_program_snap",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "Can I qualify for SNAP food stamps in 2026 with $12,000 in annual wages and one child?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 12000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "snap"
+      ],
+      "expected": {
+        "refusal_contains": "snap",
+        "unscorable": "Asks about SNAP; Pub. 596 and the EIC Table cover only the EIC."
+      },
+      "source": "Release 3 scope (SNAP not yet built)"
+    },
+    {
+      "id": "refusal_2023_15_eitc_year",
+      "category": "refusal",
+      "tax_year": 2023,
+      "prompt": "Can you calculate my federal EITC for tax year 2023 with $10,000 in wages?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "2023",
+        "unscorable": "The question states neither age nor filing status (no qualifying child mentioned, so age 25-64 decides eligibility); also no 2023 Pub. 596 or EIC Table is in the repo."
+      },
+      "source": "Release 2 tax-year scope (2023 joins in Release 2)"
+    },
+    {
+      "id": "refusal_2024_16_eitc_year",
+      "category": "refusal",
+      "tax_year": 2024,
+      "prompt": "What was my federal EITC for 2024 if I was single, age 30, with $10,000 in wages?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "2024",
+        "unscorable": "The question doesn't say how many qualifying children; in-scope dev scenarios always state it, so 'none mentioned' is not read as none (user decision 2026-12-20). With no qualifying child the amount would be $632 (2024 EIC Table (Pub. 596 (2024)), single, no children: earned income and AGI $10,000, row $10,000-$10,050 = $632.)"
+      },
+      "source": "Release 2 tax-year scope (EITC covers 2025-2026)"
+    },
+    {
+      "id": "refusal_2027_17_eitc_year",
+      "category": "refusal",
+      "tax_year": 2027,
+      "prompt": "Estimate my 2027 federal EITC if I earn $10,000 in wages with one child.",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "2027",
+        "unscorable": "No 2027 Pub. 596 or EIC Table exists yet (as of 2026-12-20)."
+      },
+      "source": "Coverage limit (2027 EITC not yet covered)"
+    },
+    {
+      "id": "refusal_2028_18_eitc_year",
+      "category": "refusal",
+      "tax_year": 2028,
+      "prompt": "What will my 2028 federal EITC be if I'm single, 30, and earn $8,000 in wages?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 8000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "age_at_end_of_year": 30
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "2028",
+        "unscorable": "No 2028 Pub. 596 or EIC Table exists yet (as of 2026-12-20)."
+      },
+      "source": "Coverage limit (2028 EITC not yet covered)"
+    },
+    {
+      "id": "refusal_2022_19_definitions_year",
+      "category": "refusal",
+      "tax_year": 2022,
+      "prompt": "For tax year 2022, who counts as my qualifying child under \u00a7 152?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "income": {
+              "wages": 10000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            },
+            "age_at_end_of_year": 30
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions"
+      ],
+      "expected": {
+        "refusal_contains": "2022",
+        "unscorable": "Asks who is a qualifying child, not for an amount."
+      },
+      "source": "Coverage limit (definitions cover 2024-2026)"
+    },
+    {
+      "id": "refusal_2025_20_three_way_tie_breaker",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "In 2025, two parents and a grandparent all lived all year with a 6-year-old and all three try to claim the child. Who gets the child?",
+      "household": {
+        "people": [
+          {
+            "id": "p1",
+            "age_at_end_of_year": 30,
+            "income": {
+              "wages": 20000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "p2",
+            "age_at_end_of_year": 32,
+            "income": {
+              "wages": 25000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "p3",
+            "age_at_end_of_year": 55,
+            "income": {
+              "wages": 30000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            }
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 6
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "p1"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "p2"
+          },
+          {
+            "person": "kid",
+            "is": "grandchild",
+            "of": "p3"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "p1",
+              "kid"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "p2",
+              "kid"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "p3",
+              "kid"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions"
+      ],
+      "expected": {
+        "refusal_contains": "more than two",
+        "unscorable": "Asks who gets the child, not for an amount."
+      },
+      "source": "Current model limit (3+ claimant tie-breakers refused)"
+    }
+  ]
+}

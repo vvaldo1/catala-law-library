@@ -1,0 +1,14 @@
+{
+  "id": "irs_f1040sse_2024",
+  "title": "IRS 2024 Schedule SE (Form 1040) - Self-Employment Tax (line 7: 2024 social security wage base)",
+  "period": "2024",
+  "url": "https://www.irs.gov/pub/irs-prior/f1040sse--2024.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-prior/f1040sse--2024.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-20",
+  "downloaded_at": "2026-12-20 09:25:59 PST (UTC-0800)",
+  "size_bytes": 80296,
+  "sha256": "ac8ba97e554b67275d0e888d709e0ecadc9b45634c52cd934fa9bdcfd15179b0",
+  "path": "irs/2024/f1040sse--2024.pdf"
+}

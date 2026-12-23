@@ -1,0 +1,552 @@
+{
+  "tax_year": 2026,
+  "source": {
+    "id": "irs_p596_2026",
+    "title": "IRS Publication 596 (2026) - Earned Income Credit",
+    "url": "https://www.irs.gov/pub/irs-prior/p596--2026.pdf",
+    "download_date": "2026-12-20",
+    "sha256": "e3834ba44254b49098e7d42a21b4df464aa4091e077274e0c03b35bff1cdb262"
+  },
+  "count": 13,
+  "note": "Pub 596 (2026) has the same 44 worked examples as Pub 596 (2025) (zero added, zero removed). This fixture covers all examples whose dollar amounts, limits, dates, or years changed for 2026, plus the two suspected stale tie-breaker examples (6 and 7) and the p. 28 EIC Table header example.",
+  "constructed_facts": "Each 'constructed' lists the household facts Pub 596 does not state. Every other fact is stated in the example, follows from its stated dates, or comes from the example it builds on.",
+  "examples": [
+    {
+      "id": "p596_2026_p05_agi_limit",
+      "page": 5,
+      "title": "Example—AGI is more than limit",
+      "statute": "26 U.S.C. § 32(a), (b), (j)",
+      "category": "income_limit",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 53000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.credit": 0},
+      "alternative": {
+        "household": {
+          "people": [
+            {
+              "id": "you",
+              "age_at_end_of_year": 30,
+              "income": {"wages": 53000},
+              "marital": {"married_at_year_end": true, "spouse": "sp"},
+              "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": ["kid"]}
+            },
+            {
+              "id": "sp",
+              "income": {},
+              "age_at_end_of_year": 30,
+              "marital": {"married_at_year_end": true, "spouse": "you"}
+            },
+            {"id": "kid", "age_at_end_of_year": 5}
+          ],
+          "relationships": [
+            {"person": "kid", "is": "child", "of": "you"},
+            {"person": "kid", "is": "child", "of": "sp"}
+          ],
+          "living_together": [
+            {"people": ["you", "kid"], "months": 12},
+            {"people": ["sp", "kid"], "months": 12},
+            {"people": ["you", "sp"], "months": 12}
+          ]
+        },
+        "expected": {"eitc.you.eligible": true},
+        "constructed": [
+          "people[you].age_at_end_of_year",
+          "people[you].income.wages",
+          "people[sp].age_at_end_of_year",
+          "people[kid].age_at_end_of_year",
+          "living_together[you+kid].months",
+          "living_together[sp+kid].months",
+          "living_together[you+sp].months",
+          "people[sp].income"
+        ],
+        "note": "Pub 596 (2026): if married filing jointly 'you might be able to claim the EIC because your AGI is less than $58,863'."
+      },
+      "note": "Pub 596 (2026) updated single limit to $51,593 and MFJ limit to $58,863; AGI $53,000 is entered as wages."
+    },
+    {
+      "id": "p596_2026_p14_tie_ex3_both_claim",
+      "page": 14,
+      "title": "Example 3—two persons claim same child",
+      "statute": "26 U.S.C. § 152(c)(4)(A)(i)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 22000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {"id": "sam", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year"],
+      "expected": {
+        "definitions.qualifying_child_claims.sam.winner_for_eitc": "you",
+        "eitc.gp.may_claim_without_qualifying_child": false
+      },
+      "note": "Pub 596 (2026) updated the no-child AGI limit in this example from $19,104 to $19,540."
+    },
+    {
+      "id": "p596_2026_p15_tie_ex6_grandparent_high_income",
+      "page": 15,
+      "title": "Example 6—grandparent with too much earned income to claim EIC",
+      "statute": "26 U.S.C. § 152(c)(4)(A)(i), § 32(b)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 50000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {"id": "sam", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year", "people[you].tax_return.claims_as_qualifying_child"],
+      "expected": {"eitc.gp.credit": 0},
+      "label": "suspected IRS example error",
+      "label_reason": "Pub 596 (2026) says $50,000 of earned income is too high for the parent to claim the EIC with one qualifying child. For 2026 the completed phaseout amount with one child (not joint) is $51,593 (Rev. Proc. 2025-32 § 4.06), and the 2026 EIC Table row $50,000-$50,050, single, one child, shows $251. The $50,000 figure was right for 2024 ($49,084 limit) and was carried unchanged into 2025 and 2026.",
+      "note": "Here only the grandparent claims Sam, to test Pub 596's conclusion that the grandparent's earned income is too high."
+    },
+    {
+      "id": "p596_2026_p15_tie_ex7_parent_high_income",
+      "page": 15,
+      "title": "Example 7—parent with too much earned income to claim EIC",
+      "statute": "26 U.S.C. § 152(c)(4)(C)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 50000, "taxable_interest": 500},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 22000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {"id": "sam", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year", "people[you].income.taxable_interest"],
+      "expected": {
+        "eitc.you.credit": 0,
+        "definitions.qualifying_child_claims.sam.may_claim_if_others_do_not_for_eitc.gp": false
+      },
+      "label": "suspected IRS example error",
+      "label_reason": "Pub 596 (2026) says $50,000 of earned income and $50,500 AGI are too high for the parent to claim the EIC with one qualifying child. That was right for 2025 ($50,434 limit), but for 2026 the limit rose to $51,593 (Rev. Proc. 2025-32 § 4.06), and the 2026 EIC Table row $50,500-$50,550, single, one child, shows $171.",
+      "note": "AGI $50,500 with $50,000 earned: the other $500 is entered as taxable interest."
+    },
+    {
+      "id": "p596_2026_p17_no_qc_death_ex2_spouse_birthday_eve",
+      "page": 17,
+      "title": "Example 2—spouse born Feb 14, 2001, died Feb 13 vs Feb 12, 2026",
+      "statute": "26 U.S.C. § 32(c)(1)(A)(ii)(II)",
+      "category": "no_qc_age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 23,
+            "income": {"wages": 10000},
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": []}
+          },
+          {
+            "id": "sp",
+            "income": {},
+            "birth_date": "2001-02-14",
+            "died_on": "2026-02-13",
+            "marital": {"married_at_year_end": true, "spouse": "you"}
+          }
+        ],
+        "living_together": [{"people": ["you", "sp"], "months": 2}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "living_together[you+sp].months",
+        "people[sp].income"
+      ],
+      "expected": {"eitc.you.meets_no_child_age_test": true},
+      "alternative": {
+        "household": {
+          "people": [
+            {
+              "id": "you",
+              "age_at_end_of_year": 23,
+              "income": {"wages": 10000},
+              "marital": {"married_at_year_end": true, "spouse": "sp"},
+              "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": []}
+            },
+            {
+              "id": "sp",
+              "income": {},
+              "birth_date": "2001-02-14",
+              "died_on": "2026-02-12",
+              "marital": {"married_at_year_end": true, "spouse": "you"}
+            }
+          ],
+          "living_together": [{"people": ["you", "sp"], "months": 2}]
+        },
+        "expected": {"eitc.you.meets_no_child_age_test": false},
+        "constructed": [
+          "people[you].age_at_end_of_year",
+          "people[you].income.wages",
+          "living_together[you+sp].months",
+          "people[sp].income"
+        ],
+        "note": "Spouse died February 12, 2026: not considered age 25."
+      },
+      "note": "You are under 25 (constructed), so the spouse's age decides the test."
+    },
+    {
+      "id": "p596_2026_p21_form8862_ex1_2026",
+      "page": 21,
+      "title": "Example 1—Form 8862 required for 2026",
+      "statute": "26 U.S.C. § 32(k)(2)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {"form_8862_required": {"years": [2026], "scope": "with_qualifying_child"}}
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.form_8862_required": true, "eitc.you.credit": null},
+      "expected_missing_facts": ["you.tax_return.form_8862_attached"],
+      "alternative": {
+        "household": {
+          "people": [
+            {
+              "id": "you",
+              "age_at_end_of_year": 30,
+              "income": {"wages": 15000},
+              "tax_return": {"claims_as_qualifying_child": []},
+              "agency_determinations": {"form_8862_required": {"years": [2026], "scope": "with_qualifying_child"}}
+            }
+          ]
+        },
+        "expected": {"eitc.you.form_8862_required": false},
+        "constructed": ["people[you].age_at_end_of_year", "people[you].income.wages"],
+        "note": "Claiming without a qualifying child: Form 8862 not needed."
+      },
+      "note": "EIC with a qualifying child denied December 2026: Form 8862 needed for 2026 with a qualifying child."
+    },
+    {
+      "id": "p596_2026_p22_form8862_ex2_2027",
+      "page": 21,
+      "title": "Example 2—Form 8862 required for 2027",
+      "statute": "26 U.S.C. § 32(k)(2)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {"form_8862_required": {"years": [2027], "scope": "with_qualifying_child"}}
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.form_8862_required": false},
+      "expected_other_years": {"2027": {"eitc.you.form_8862_required": true}},
+      "note": "Notice received February 2027: no Form 8862 for 2026; required for 2027 with a qualifying child."
+    },
+    {
+      "id": "p596_2026_p22_ban_ex3_2yr_2026_2027",
+      "page": 22,
+      "title": "Example 3—cannot claim EIC for 2 years (2026-2027)",
+      "statute": "26 U.S.C. § 32(k)(1)(B)(ii)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {
+              "eitc_disallowance": {"reason": "reckless_or_intentional_disregard", "years": [2026, 2027]},
+              "form_8862_required": {"years": [2028], "scope": "any_claim"}
+            }
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.disallowed_under_32k": true, "eitc.you.credit": 0},
+      "expected_other_years": {"2027": {"eitc.you.credit": 0}, "2028": {"eitc.you.form_8862_required": true}},
+      "note": "Ban years as IRS determined: 2026 and 2027; Form 8862 for 2028."
+    },
+    {
+      "id": "p596_2026_p22_ban_ex4_2yr_2027_2028",
+      "page": 22,
+      "title": "Example 4—cannot claim EIC for 2 years (2027-2028)",
+      "statute": "26 U.S.C. § 32(k)(1)(B)(ii)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {
+              "eitc_disallowance": {"reason": "reckless_or_intentional_disregard", "years": [2027, 2028]},
+              "form_8862_required": {"years": [2029], "scope": "any_claim"}
+            }
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.disallowed_under_32k": false},
+      "expected_other_years": {
+        "2027": {"eitc.you.credit": 0},
+        "2028": {"eitc.you.credit": 0},
+        "2029": {"eitc.you.form_8862_required": true}
+      },
+      "note": "Denied after 2026 return was filed: no ban for 2026; ban for 2027 and 2028; Form 8862 for 2029."
+    },
+    {
+      "id": "p596_2026_p22_ban_ex5_10yr_fraud",
+      "page": 22,
+      "title": "Example 5—cannot claim EIC for 10 years (fraud, 2026-2035)",
+      "statute": "26 U.S.C. § 32(k)(1)(B)(i)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {
+              "eitc_disallowance": {"reason": "fraud", "years": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035]},
+              "form_8862_required": {"years": [2036], "scope": "any_claim"}
+            }
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.disallowed_under_32k": true, "eitc.you.credit": 0},
+      "note": "Fraud: no EIC for 2026 through 2035; Form 8862 for 2036."
+    },
+    {
+      "id": "p596_2026_p22_detailed_ex1_jamie_smith",
+      "page": 22,
+      "title": "Detailed Example 1—Jamie Smith",
+      "statute": "26 U.S.C. § 32(a), (b), (j)",
+      "category": "detailed_worked_example",
+      "household": {
+        "people": [
+          {
+            "id": "jamie",
+            "age_at_end_of_year": 63,
+            "income": {
+              "wages": 17000,
+              "social_security_benefits": 7000,
+              "taxable_pension": 7400
+            },
+            "tax_return": {"claims_as_qualifying_child": []}
+          }
+        ]
+      },
+      "constructed": [],
+      "expected": {},
+      "expected_refusal_mentions": ["social_security_benefits", "taxable_pension"],
+      "note": "Pub 596 (2026) updated the no-child limit from $19,104 to $19,540; AGI $24,400 still exceeds it. Social security benefits and taxable pension are outside Release 1, so the expected result is a refusal naming them."
+    },
+    {
+      "id": "p596_2026_p23_detailed_ex2_cameron_jordan_grey",
+      "page": 23,
+      "title": "Detailed Example 2—Cameron and Jordan Grey",
+      "statute": "26 U.S.C. § 32(a), (b), (c), (f), (i)",
+      "category": "detailed_worked_example",
+      "household": {
+        "people": [
+          {
+            "id": "cameron",
+            "age_at_end_of_year": 35,
+            "income": {"wages": 15000, "taxable_interest": 525},
+            "marital": {"married_at_year_end": true, "spouse": "jordan"},
+            "tax_return": {"joint_with": "jordan", "claims_as_qualifying_child": ["k10", "k8"]}
+          },
+          {
+            "id": "jordan",
+            "age_at_end_of_year": 35,
+            "income": {"wages": 18030},
+            "marital": {"married_at_year_end": true, "spouse": "cameron"}
+          },
+          {"id": "k10", "age_at_end_of_year": 10},
+          {"id": "k8", "age_at_end_of_year": 8}
+        ],
+        "relationships": [
+          {"person": "k10", "is": "child", "of": "cameron"},
+          {"person": "k10", "is": "child", "of": "jordan"},
+          {"person": "k8", "is": "child", "of": "cameron"},
+          {"person": "k8", "is": "child", "of": "jordan"}
+        ],
+        "living_together": [
+          {"people": ["cameron", "k10"], "months": 12},
+          {"people": ["jordan", "k10"], "months": 12},
+          {"people": ["cameron", "k8"], "months": 12},
+          {"people": ["jordan", "k8"], "months": 12},
+          {"people": ["cameron", "jordan"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[cameron].age_at_end_of_year",
+        "people[jordan].age_at_end_of_year",
+        "living_together[cameron+jordan].months"
+      ],
+      "expected": {
+        "eitc.cameron.eligible": true,
+        "eitc.cameron.earned_income": 33030,
+        "eitc.cameron.agi": 33555,
+        "eitc.cameron.table_amount_at_earned_income": 6923,
+        "eitc.cameron.table_amount_at_agi": 6807,
+        "eitc.cameron.credit": 6807
+      },
+      "note": "Pub 596 (2026) p. 23: investment limit $12,200, 2-QC MFJ limit $65,899, earned income $33,030 -> $6,923, AGI $33,555 -> $6,807, credit $6,807."
+    },
+    {
+      "id": "p596_2026_p28_table_header_example",
+      "page": 28,
+      "title": "EIC Table header example ($2,455, single, 1 QC)",
+      "statute": "26 U.S.C. § 32(f)",
+      "category": "table_lookup",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 2455},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.credit": 842},
+      "note": "The amount looked up ($2,455) is entered as wages; unchanged from 2025 ($842)."
+    }
+  ]
+}

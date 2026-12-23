@@ -1,0 +1,2746 @@
+{
+  "tax_year": 2025,
+  "source": {
+    "id": "irs_p501_2025",
+    "title": "IRS Publication 501 (2025) - Dependents, Standard Deduction, and Filing Information",
+    "url": "https://www.irs.gov/pub/irs-prior/p501--2025.pdf",
+    "download_date": "2026-12-20",
+    "sha256": "288b62a4917f01a163d60b59c9072d8d5940c70d69b86c79c731b7d85e3c1a28"
+  },
+  "deferred_release_2": [
+    "p.3 Example (spouse born Feb 14, 1960, died Feb 13, 2025 - age 65 rule)",
+    "p.23 Example (age 65 rule for standard deduction)",
+    "p.24 Example 1-3 (married filing jointly standard deduction)",
+    "p.24 Example 1-4 (dependent standard deduction)",
+    "p.26 Example (age 65 rule for standard deduction)"
+  ],
+  "count": 65,
+  "note": "All 65 Release 1 examples from 2025 Pub 501 pp. 9-22, each written as a household (schema in laws/household.py) run through laws.federal.definitions.evaluate_definitions. 'expected' maps dotted result paths to Pub 501's conclusions for tax_year; 'expected_other_years' does the same for other years; 'expected_needs_eitc' holds conclusions checked through laws.federal.eitc.evaluate_eitc. The 10 age-65/standard-deduction examples are deferred to Release 2.",
+  "examples": [
+    {
+      "id": "p501_p09_hoh_ex1_child_18",
+      "page": 9,
+      "title": "Example 1—child (HoH qualifying person)",
+      "statute": "26 U.S.C. § 2(b)(1)(A)(i)",
+      "category": "head_of_household",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "tax_return": {"claims_as_qualifying_child": ["kid"]}},
+          {"id": "kid", "age_at_end_of_year": 18, "support_received": [{"provider": "you", "amount": 10000}]}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}],
+        "homes": [{"members": ["you", "kid"], "upkeep_paid_by": {"you": 12000}}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "homes[0].upkeep_paid_by.you"
+      ],
+      "expected": {
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": true,
+        "taxpayers.you.persons.kid.hoh_qualifying_person": true
+      }
+    },
+    {
+      "id": "p501_p09_hoh_ex2_child_25",
+      "page": 9,
+      "title": "Example 2—child who isn't qualifying person (age 25, $6,000 gross income)",
+      "statute": "26 U.S.C. § 2(b)(1)(A), § 152(c)(3), § 152(d)(1)(B)",
+      "category": "head_of_household",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 50, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 6000},
+            "support_received": [{"provider": "you", "amount": 10000}, {"provider": "self", "amount": 6000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}],
+        "homes": [{"members": ["you", "kid"], "upkeep_paid_by": {"you": 12000}}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].income.wages",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "homes[0].upkeep_paid_by.you"
+      ],
+      "expected": {
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": false,
+        "taxpayers.you.persons.kid.qualifying_relative.is_qualifying_relative": false,
+        "taxpayers.you.persons.kid.hoh_qualifying_person": false
+      }
+    },
+    {
+      "id": "p501_p09_hoh_ex3_friend",
+      "page": 9,
+      "title": "Example 3—your friend",
+      "statute": "26 U.S.C. § 2(b)(1)(A)(ii), § 152(d)(2)(H)",
+      "category": "head_of_household",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "tax_return": {}},
+          {
+            "id": "friend",
+            "age_at_end_of_year": 35,
+            "support_received": [{"provider": "you", "amount": 10000}]
+          }
+        ],
+        "relationships": [],
+        "living_together": [{"people": ["you", "friend"], "months": 12}],
+        "homes": [{"members": ["you", "friend"], "upkeep_paid_by": {"you": 12000}}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[friend].age_at_end_of_year",
+        "people[friend].support_received[0].amount",
+        "homes[0].upkeep_paid_by.you"
+      ],
+      "expected": {
+        "taxpayers.you.persons.friend.qualifying_relative.meets_relationship_or_household_test": true,
+        "taxpayers.you.persons.friend.hoh_qualifying_person": false
+      },
+      "note": "The friend is given no income and full support from you, so the gross income and support tests are met."
+    },
+    {
+      "id": "p501_p09_hoh_ex4_friends_child",
+      "page": 9,
+      "title": "Example 4—friend's child",
+      "statute": "26 U.S.C. § 2(b)(1)(A)(ii), § 152(d)(1)(D)",
+      "category": "head_of_household",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "tax_return": {}},
+          {
+            "id": "friend",
+            "age_at_end_of_year": 35,
+            "income": {"wages": 4000},
+            "tax_return": {"required_to_file": false, "claims_as_qualifying_child": ["fchild"]}
+          },
+          {
+            "id": "fchild",
+            "age_at_end_of_year": 10,
+            "support_received": [{"provider": "you", "amount": 5000}]
+          }
+        ],
+        "relationships": [{"person": "fchild", "is": "child", "of": "friend"}],
+        "living_together": [
+          {"people": ["you", "friend"], "months": 12},
+          {"people": ["you", "fchild"], "months": 12},
+          {"people": ["friend", "fchild"], "months": 12}
+        ],
+        "homes": [{"members": ["you", "friend", "fchild"], "upkeep_paid_by": {"you": 12000}}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[friend].age_at_end_of_year",
+        "people[friend].income.wages",
+        "people[fchild].support_received[0].amount",
+        "homes[0].upkeep_paid_by.you"
+      ],
+      "expected": {
+        "taxpayers.you.persons.fchild.qualifying_child.is_qualifying_child": false,
+        "taxpayers.you.persons.fchild.qualifying_relative.is_qualifying_relative": false,
+        "taxpayers.you.persons.fchild.hoh_qualifying_person": false
+      },
+      "note": "Pub 501 states the child is the friend's qualifying child, so the friend files a return claiming the child (not only for a refund)."
+    },
+    {
+      "id": "p501_p09_hoh_parent_died_sep2",
+      "page": 9,
+      "title": "Example—parent living alone, died September 2",
+      "statute": "26 U.S.C. § 2(b)(1)(B)",
+      "category": "head_of_household",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "mom",
+            "age_at_end_of_year": 75,
+            "died_on": "2025-09-02",
+            "support_received": [
+              {"provider": "you", "amount": 4000, "kind": "lodging"},
+              {"provider": "sib", "amount": 2000, "kind": "lodging"}
+            ]
+          },
+          {"id": "sib", "age_at_end_of_year": 42}
+        ],
+        "relationships": [{"person": "mom", "is": "parent", "of": "you"}, {"person": "sib", "is": "sibling", "of": "you"}],
+        "living_together": [],
+        "homes": [{"members": ["mom"], "upkeep_paid_by": {"you": 4000, "sib": 2000}}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[mom].age_at_end_of_year", "people[sib].age_at_end_of_year"],
+      "expected": {"taxpayers.you.filing_status": "head_of_household"},
+      "note": "The parent's only support is the apartment upkeep; Pub 501 says the sibling made no other payments and the parent had no income."
+    },
+    {
+      "id": "p501_p11_qss_spouse_died_2023",
+      "page": 11,
+      "title": "Example—spouse died in 2023 (QSS 2024-2025, HoH after)",
+      "statute": "26 U.S.C. § 2(a), § 2(b)",
+      "category": "filing_status",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "birth_date": "1980-04-01",
+            "marital": {
+              "spouse_died_on": "2023-06-15",
+              "remarried_after_spouse_died": false,
+              "could_file_jointly_in_year_spouse_died": true
+            },
+            "tax_return": {}
+          },
+          {
+            "id": "kid",
+            "birth_date": "2015-03-01",
+            "support_received": [{"provider": "you", "amount": 10000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}],
+        "homes": [{"members": ["you", "kid"], "upkeep_paid_by": {"you": 15000}}]
+      },
+      "constructed": [
+        "people[you].birth_date",
+        "people[you].marital.spouse_died_on",
+        "people[kid].birth_date",
+        "people[kid].support_received[0].amount",
+        "living_together[you+kid].months",
+        "homes[0].upkeep_paid_by.you"
+      ],
+      "expected": {"taxpayers.you.filing_status": "qualifying_surviving_spouse"},
+      "expected_other_years": {
+        "2024": {"taxpayers.you.filing_status": "qualifying_surviving_spouse"},
+        "2026": {"taxpayers.you.filing_status": "head_of_household"}
+      },
+      "note": "Only the year of death (2023) is given; the day is constructed."
+    },
+    {
+      "id": "p501_p11_dep_joint_ex1_armed_forces",
+      "page": 11,
+      "title": "Example 1—child files joint return (dependent test)",
+      "statute": "26 U.S.C. § 152(b)(2)",
+      "category": "joint_return_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 0},
+            "marital": {"married_at_year_end": true, "spouse": "kspouse"},
+            "tax_return": {"joint_with": "kspouse", "required_to_file": true, "only_to_claim_refund": false},
+            "support_received": [{"provider": "you", "amount": 8000}]
+          },
+          {
+            "id": "kspouse",
+            "age_at_end_of_year": 20,
+            "income": {"wages": 35000},
+            "marital": {"married_at_year_end": true, "spouse": "kid"}
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kspouse", "is": "in_law", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kspouse].age_at_end_of_year"
+      ],
+      "expected": {"taxpayers.you.persons.kid.dependent.can_claim_as_dependent": false}
+    },
+    {
+      "id": "p501_p11_dep_joint_ex2_refund_only",
+      "page": 11,
+      "title": "Example 2—child files joint return only as claim for refund of withheld tax",
+      "statute": "26 U.S.C. § 152(b)(2)",
+      "category": "joint_return_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kspouse"},
+            "tax_return": {"joint_with": "kspouse", "required_to_file": false, "only_to_claim_refund": true},
+            "support_received": [{"provider": "you", "amount": 8000}]
+          },
+          {
+            "id": "kspouse",
+            "age_at_end_of_year": 17,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kid"}
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kspouse", "is": "in_law", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}, {"people": ["you", "kspouse"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].income.wages",
+        "people[kid].support_received[0].amount",
+        "people[kspouse].income.wages"
+      ],
+      "expected": {
+        "people.kid.joint_return.exception_applies": true,
+        "taxpayers.you.persons.kid.dependent.passes_joint_return_test": true
+      },
+      "note": "$800 of combined wages split $400 each."
+    },
+    {
+      "id": "p501_p11_dep_joint_ex3_aoc",
+      "page": 11,
+      "title": "Example 3—child files joint return to claim American opportunity credit",
+      "statute": "26 U.S.C. § 152(b)(2)",
+      "category": "joint_return_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kspouse"},
+            "tax_return": {"joint_with": "kspouse", "required_to_file": false, "only_to_claim_refund": false},
+            "support_received": [{"provider": "you", "amount": 8000}]
+          },
+          {
+            "id": "kspouse",
+            "age_at_end_of_year": 17,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kid"}
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kspouse", "is": "in_law", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}, {"people": ["you", "kspouse"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].income.wages",
+        "people[kid].support_received[0].amount",
+        "people[kspouse].income.wages"
+      ],
+      "expected": {
+        "people.kid.joint_return.exception_applies": false,
+        "taxpayers.you.persons.kid.dependent.can_claim_as_dependent": false
+      },
+      "note": "Filing to claim the American opportunity credit means not filing only for a refund."
+    },
+    {
+      "id": "p501_p13_age_turned_19_dec10",
+      "page": 13,
+      "title": "Example—child turned 19 on December 10",
+      "statute": "26 U.S.C. § 152(c)(3)(A)",
+      "category": "age_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "kid", "birth_date": "2006-12-10", "support_received": [{"provider": "you", "amount": 8000}]}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "living_together[you+kid].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.kid.qualifying_child.meets_age_test": false,
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": false
+      }
+    },
+    {
+      "id": "p501_p13_age_ex1_sibling_not_younger",
+      "page": 13,
+      "title": "Example 1—child not younger than you or your spouse",
+      "statute": "26 U.S.C. § 152(c)(3)(A)",
+      "category": "age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 21,
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"joint_with": "sp"}
+          },
+          {"id": "sp", "age_at_end_of_year": 21, "marital": {"married_at_year_end": true, "spouse": "you"}},
+          {
+            "id": "sib",
+            "age_at_end_of_year": 23,
+            "full_time_student": true,
+            "support_received": [{"provider": "you", "amount": 8000}]
+          }
+        ],
+        "relationships": [{"person": "sib", "is": "sibling", "of": "you"}, {"person": "sib", "is": "in_law", "of": "sp"}],
+        "living_together": [
+          {"people": ["you", "sib"], "months": 12},
+          {"people": ["sp", "sib"], "months": 12},
+          {"people": ["you", "sp"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[sib].support_received[0].amount",
+        "living_together[you+sib].months",
+        "living_together[sp+sib].months",
+        "living_together[you+sp].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.sib.qualifying_child.meets_age_test": false,
+        "taxpayers.you.persons.sib.qualifying_child.is_qualifying_child": false
+      }
+    },
+    {
+      "id": "p501_p13_age_ex2_sibling_younger_than_spouse",
+      "page": 13,
+      "title": "Example 2—child younger than your spouse but not younger than you",
+      "statute": "26 U.S.C. § 152(c)(3)(A)",
+      "category": "age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 21,
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"joint_with": "sp"}
+          },
+          {"id": "sp", "age_at_end_of_year": 25, "marital": {"married_at_year_end": true, "spouse": "you"}},
+          {
+            "id": "sib",
+            "age_at_end_of_year": 23,
+            "full_time_student": true,
+            "support_received": [{"provider": "you", "amount": 8000}]
+          }
+        ],
+        "relationships": [{"person": "sib", "is": "sibling", "of": "you"}, {"person": "sib", "is": "in_law", "of": "sp"}],
+        "living_together": [
+          {"people": ["you", "sib"], "months": 12},
+          {"people": ["sp", "sib"], "months": 12},
+          {"people": ["you", "sp"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[sib].support_received[0].amount",
+        "living_together[you+sib].months",
+        "living_together[sp+sib].months",
+        "living_together[you+sp].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.sib.qualifying_child.meets_age_test": true,
+        "taxpayers.you.persons.sib.qualifying_child.is_qualifying_child": true
+      }
+    },
+    {
+      "id": "p501_p14_divorced_eic_form8332",
+      "page": 14,
+      "title": "Example—earned income credit (Form 8332 does not transfer EIC)",
+      "statute": "26 U.S.C. § 152(e), § 32(c)(3)(A)",
+      "category": "divorced_separated_parents",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "agi": 50000, "tax_return": {}},
+          {"id": "ex", "age_at_end_of_year": 40, "agi": 40000, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 10,
+            "support_received": [{"provider": "you", "amount": 6000}, {"provider": "ex", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "ex"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}],
+        "custody": [
+          {
+            "child": "kid",
+            "parents": ["you", "ex"],
+            "parents_divorced_or_legally_separated": true,
+            "nights": [{"nights": 365, "at_home_of": "you"}],
+            "custodial_parent_released_claim": true
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].agi",
+        "people[ex].age_at_end_of_year",
+        "people[ex].agi",
+        "people[kid].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "living_together[you+kid].months",
+        "custody[0].nights[0].nights"
+      ],
+      "expected": {
+        "taxpayers.ex.persons.kid.qualifying_child.is_qualifying_child_for_eitc": false,
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child_for_eitc": true,
+        "custody.kid.noncustodial_may_claim_as_dependent": true
+      },
+      "note": "Pub 501 assumes statements (1)-(4) are true: divorced parents, over half support from parents, custody over half the year, Form 8332 signed."
+    },
+    {
+      "id": "p501_p14_custodial_ex1_210_vs_155",
+      "page": 14,
+      "title": "Example 1—child lived with one parent for a greater number of nights",
+      "statute": "26 U.S.C. § 152(e)(4)(A)",
+      "category": "divorced_separated_parents",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "agi": 50000, "tax_return": {}},
+          {"id": "ex", "age_at_end_of_year": 40, "agi": 40000, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 10,
+            "support_received": [{"provider": "you", "amount": 6000}, {"provider": "ex", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "ex"}],
+        "living_together": [{"people": ["you", "kid"], "months": 7}, {"people": ["ex", "kid"], "months": 5}],
+        "custody": [
+          {
+            "child": "kid",
+            "parents": ["you", "ex"],
+            "parents_divorced_or_legally_separated": true,
+            "nights": [{"nights": 210, "at_home_of": "you"}, {"nights": 155, "at_home_of": "ex"}]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].agi",
+        "people[ex].age_at_end_of_year",
+        "people[ex].agi",
+        "people[kid].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "living_together[you+kid].months",
+        "living_together[ex+kid].months"
+      ],
+      "expected": {"custody.kid.custodial_parent": "you"}
+    },
+    {
+      "id": "p501_p14_custodial_ex2_camp",
+      "page": 14,
+      "title": "Example 2—child is away at camp",
+      "statute": "26 U.S.C. § 152(e)(4)(A)",
+      "category": "divorced_separated_parents",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "agi": 50000, "tax_return": {}},
+          {"id": "ex", "age_at_end_of_year": 40, "agi": 40000, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 10,
+            "support_received": [{"provider": "you", "amount": 6000}, {"provider": "ex", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "ex"}],
+        "living_together": [{"people": ["you", "kid"], "months": 6}, {"people": ["ex", "kid"], "months": 6}],
+        "custody": [
+          {
+            "child": "kid",
+            "parents": ["you", "ex"],
+            "parents_divorced_or_legally_separated": true,
+            "nights": [
+              {"nights": 161, "at_home_of": "you"},
+              {"nights": 162, "at_home_of": "ex"},
+              {"nights": 21, "would_have_been_with": "you"},
+              {"nights": 21, "would_have_been_with": "ex"}
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].agi",
+        "people[ex].age_at_end_of_year",
+        "people[ex].agi",
+        "people[kid].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "living_together[you+kid].months",
+        "living_together[ex+kid].months",
+        "custody[0].nights[0].nights",
+        "custody[0].nights[1].nights"
+      ],
+      "expected": {"custody.kid.credited_nights.you": 182, "custody.kid.credited_nights.ex": 183},
+      "note": "Alternate weeks give 161 and 162 nights at home; the 6 camp weeks credit 3 weeks (21 nights) to each parent."
+    },
+    {
+      "id": "p501_p14_custodial_ex3_equal_nights_agi",
+      "page": 14,
+      "title": "Example 3—child lived same number of nights with each parent",
+      "statute": "26 U.S.C. § 152(e)(4)(A), § 152(c)(4)(B)(ii)",
+      "category": "divorced_separated_parents",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "agi": 40000, "tax_return": {}},
+          {"id": "ex", "age_at_end_of_year": 40, "agi": 25000, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 10,
+            "support_received": [{"provider": "you", "amount": 6000}, {"provider": "ex", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "ex"}],
+        "living_together": [{"people": ["you", "kid"], "months": 6}, {"people": ["ex", "kid"], "months": 6}],
+        "custody": [
+          {
+            "child": "kid",
+            "parents": ["you", "ex"],
+            "parents_divorced_or_legally_separated": true,
+            "nights": [{"nights": 180, "at_home_of": "you"}, {"nights": 180, "at_home_of": "ex"}]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[ex].age_at_end_of_year",
+        "people[kid].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "living_together[you+kid].months",
+        "living_together[ex+kid].months"
+      ],
+      "expected": {"custody.kid.custodial_parent": "you"}
+    },
+    {
+      "id": "p501_p14_custodial_ex4_hospital_in_home",
+      "page": 14,
+      "title": "Example 4—child is at parent's home but with other parent",
+      "statute": "26 U.S.C. § 152(e)(4)(A)",
+      "category": "divorced_separated_parents",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "agi": 50000, "tax_return": {}},
+          {"id": "ex", "age_at_end_of_year": 40, "agi": 40000, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 10,
+            "support_received": [{"provider": "you", "amount": 6000}, {"provider": "ex", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "ex"}],
+        "living_together": [{"people": ["you", "kid"], "months": 8}, {"people": ["ex", "kid"], "months": 4}],
+        "custody": [
+          {
+            "child": "kid",
+            "parents": ["you", "ex"],
+            "parents_divorced_or_legally_separated": true,
+            "nights": [
+              {"nights": 239, "at_home_of": "you"},
+              {"nights": 10, "at_home_of": "you", "with_parent": "ex"},
+              {"nights": 116, "at_home_of": "ex"}
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].agi",
+        "people[ex].age_at_end_of_year",
+        "people[ex].agi",
+        "people[kid].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "living_together[you+kid].months",
+        "living_together[ex+kid].months",
+        "custody[0].nights[0].nights",
+        "custody[0].nights[2].nights"
+      ],
+      "expected": {
+        "custody.kid.credited_nights.you": 249,
+        "custody.kid.credited_nights.ex": 116,
+        "custody.kid.custodial_parent": "you"
+      },
+      "note": "The 10 hospital nights are spent in your home with the other parent."
+    },
+    {
+      "id": "p501_p14_custodial_ex5_emancipated_may",
+      "page": 14,
+      "title": "Example 5—child emancipated in May",
+      "statute": "26 U.S.C. § 152(e)(1)(B)",
+      "category": "divorced_separated_parents",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "agi": 50000, "tax_return": {}},
+          {"id": "ex", "age_at_end_of_year": 40, "agi": 40000, "tax_return": {}},
+          {
+            "id": "kid",
+            "birth_date": "2007-05-10",
+            "emancipated_on": "2025-05-10",
+            "support_received": [{"provider": "you", "amount": 5000}, {"provider": "ex", "amount": 3000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "ex"}],
+        "living_together": [{"people": ["you", "kid"], "months": 8}, {"people": ["ex", "kid"], "months": 2}],
+        "custody": [
+          {
+            "child": "kid",
+            "parents": ["you", "ex"],
+            "parents_divorced_or_legally_separated": true,
+            "nights": [
+              {"nights": 65, "at_home_of": "you"},
+              {"nights": 64, "at_home_of": "ex"},
+              {"nights": 236, "at_home_of": "you", "after_emancipation": true}
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].agi",
+        "people[ex].age_at_end_of_year",
+        "people[ex].agi",
+        "people[kid].birth_date",
+        "people[kid].emancipated_on",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "living_together[you+kid].months",
+        "living_together[ex+kid].months",
+        "custody[0].nights[0].nights",
+        "custody[0].nights[1].nights",
+        "custody[0].nights[2].nights"
+      ],
+      "expected": {"custody.kid.special_rule_applies": false},
+      "note": "Turned 18 and emancipated on May 10, 2025 (the day is constructed)."
+    },
+    {
+      "id": "p501_p14_custodial_ex6_emancipated_aug",
+      "page": 14,
+      "title": "Example 6—child emancipated in August",
+      "statute": "26 U.S.C. § 152(e)(1)(B), § 152(e)(4)(A)",
+      "category": "divorced_separated_parents",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "agi": 50000, "tax_return": {}},
+          {"id": "ex", "age_at_end_of_year": 40, "agi": 40000, "tax_return": {}},
+          {
+            "id": "kid",
+            "birth_date": "2007-08-01",
+            "emancipated_on": "2025-08-01",
+            "support_received": [{"provider": "you", "amount": 5000}, {"provider": "ex", "amount": 3000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "ex"}],
+        "living_together": [{"people": ["you", "kid"], "months": 5}, {"people": ["ex", "kid"], "months": 7}],
+        "custody": [
+          {
+            "child": "kid",
+            "parents": ["you", "ex"],
+            "parents_divorced_or_legally_separated": true,
+            "nights": [
+              {"nights": 151, "at_home_of": "you"},
+              {"nights": 61, "at_home_of": "ex"},
+              {"nights": 153, "at_home_of": "ex", "after_emancipation": true}
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].agi",
+        "people[ex].age_at_end_of_year",
+        "people[ex].agi",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount"
+      ],
+      "expected": {"custody.kid.custodial_parent": "you", "custody.kid.special_rule_applies": true},
+      "note": "Jan 1-May 31 is 151 nights, Jun 1-Jul 31 is 61 nights, Aug 1-Dec 31 is 153 nights after emancipation."
+    },
+    {
+      "id": "p501_p15_qc_support_own_support",
+      "page": 15,
+      "title": "Example—child provided more than half own support",
+      "statute": "26 U.S.C. § 152(c)(1)(D)",
+      "category": "qc_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 16,
+            "income": {"wages": 6000},
+            "support_received": [{"provider": "you", "amount": 4000}, {"provider": "self", "amount": 6000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[kid].income.wages", "living_together[you+kid].months"],
+      "expected": {
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": false,
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child_for_eitc": true
+      },
+      "note": "The EITC flag restates the earlier note that 26 U.S.C. § 32(c)(3)(A) disregards § 152(c)(1)(D)."
+    },
+    {
+      "id": "p501_p15_qc_support_ex1_foster_smiths",
+      "page": 15,
+      "title": "Example 1—foster child unreimbursed expenses (the Smiths)",
+      "statute": "26 U.S.C. § 152(c)(1)(D)",
+      "category": "qc_support_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 40,
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"joint_with": "sp"}
+          },
+          {"id": "sp", "age_at_end_of_year": 40, "marital": {"married_at_year_end": true, "spouse": "you"}},
+          {
+            "id": "foster",
+            "age_at_end_of_year": 6,
+            "support_received": [{"provider": "you", "amount": 900, "kind": "foster_care_expense"}]
+          }
+        ],
+        "relationships": [{"person": "foster", "is": "foster_child", "of": "you", "placed_by_authorized_agency": true}],
+        "living_together": [
+          {"people": ["you", "foster"], "months": 3},
+          {"people": ["sp", "foster"], "months": 3},
+          {"people": ["you", "sp"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[sp].age_at_end_of_year",
+        "people[foster].age_at_end_of_year",
+        "people[foster].support_received[0].amount",
+        "living_together[you+sp].months"
+      ],
+      "expected": {"taxpayers.you.persons.foster.support.by_taxpayer": 900},
+      "note": "Pub 501 gives no amount for the unreimbursed expenses; $900 is constructed."
+    },
+    {
+      "id": "p501_p15_qc_support_ex2_foster_state_payments",
+      "page": 15,
+      "title": "Example 2—state foster care payments",
+      "statute": "26 U.S.C. § 152(c)(1)(D)",
+      "category": "qc_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "tax_return": {}},
+          {
+            "id": "foster",
+            "age_at_end_of_year": 10,
+            "support_received": [{"provider": "you", "amount": 3000}, {"provider": "state", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "foster", "is": "foster_child", "of": "you", "placed_by_authorized_agency": true}],
+        "living_together": [{"people": ["you", "foster"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "living_together[you+foster].months"],
+      "expected": {
+        "taxpayers.you.persons.foster.support.by_self": 0,
+        "taxpayers.you.persons.foster.qualifying_child.meets_support_test": true
+      }
+    },
+    {
+      "id": "p501_p15_qc_joint_ex1_armed_forces",
+      "page": 15,
+      "title": "Example 1—child files joint return (QC test)",
+      "statute": "26 U.S.C. § 152(c)(1)(E)",
+      "category": "joint_return_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 0},
+            "marital": {"married_at_year_end": true, "spouse": "kspouse"},
+            "tax_return": {"joint_with": "kspouse", "required_to_file": true, "only_to_claim_refund": false},
+            "support_received": [{"provider": "you", "amount": 8000}]
+          },
+          {
+            "id": "kspouse",
+            "age_at_end_of_year": 20,
+            "income": {"wages": 35000},
+            "marital": {"married_at_year_end": true, "spouse": "kid"}
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kspouse", "is": "in_law", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kspouse].age_at_end_of_year"
+      ],
+      "expected": {"taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": false}
+    },
+    {
+      "id": "p501_p15_qc_joint_ex2_refund_only",
+      "page": 15,
+      "title": "Example 2—child files joint return only as claim for refund of withheld tax (QC test)",
+      "statute": "26 U.S.C. § 152(c)(1)(E)",
+      "category": "joint_return_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kspouse"},
+            "tax_return": {"joint_with": "kspouse", "required_to_file": false, "only_to_claim_refund": true},
+            "support_received": [{"provider": "you", "amount": 8000}]
+          },
+          {
+            "id": "kspouse",
+            "age_at_end_of_year": 17,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kid"}
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kspouse", "is": "in_law", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}, {"people": ["you", "kspouse"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].income.wages",
+        "people[kid].support_received[0].amount",
+        "people[kspouse].income.wages"
+      ],
+      "expected": {
+        "people.kid.joint_return.exception_applies": true,
+        "taxpayers.you.persons.kid.qualifying_child.meets_joint_return_test": true
+      },
+      "note": "$800 of combined wages split $400 each."
+    },
+    {
+      "id": "p501_p15_qc_joint_ex3_aoc",
+      "page": 15,
+      "title": "Example 3—child files joint return to claim American opportunity credit (QC test)",
+      "statute": "26 U.S.C. § 152(c)(1)(E)",
+      "category": "joint_return_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kspouse"},
+            "tax_return": {"joint_with": "kspouse", "required_to_file": false, "only_to_claim_refund": false},
+            "support_received": [{"provider": "you", "amount": 8000}]
+          },
+          {
+            "id": "kspouse",
+            "age_at_end_of_year": 17,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kid"}
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kspouse", "is": "in_law", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}, {"people": ["you", "kspouse"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].income.wages",
+        "people[kid].support_received[0].amount",
+        "people[kspouse].income.wages"
+      ],
+      "expected": {
+        "people.kid.joint_return.exception_applies": false,
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": false
+      }
+    },
+    {
+      "id": "p501_p17_tie_ex1_parent_grandparent",
+      "page": 17,
+      "title": "Example 1—child lived with parent and grandparent (Jordan)",
+      "statute": "26 U.S.C. § 152(c)(4)(C)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9000},
+            "agi": 9000,
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "self", "amount": 9000}]
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 15000},
+            "agi": 15000,
+            "tax_return": {"claims_as_qualifying_child": ["jordan"]}
+          },
+          {
+            "id": "jordan",
+            "age_at_end_of_year": 3,
+            "support_received": [{"provider": "you", "amount": 3000}, {"provider": "gp", "amount": 3000}]
+          }
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "jordan", "is": "child", "of": "you"},
+          {"person": "jordan", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "jordan"], "months": 12},
+          {"people": ["gp", "jordan"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "people[you].support_received[0].amount",
+        "people[gp].age_at_end_of_year",
+        "people[gp].income.wages",
+        "people[jordan].support_received[0].amount",
+        "people[jordan].support_received[1].amount"
+      ],
+      "expected": {
+        "qualifying_child_claims.jordan.winner": "gp",
+        "qualifying_child_claims.jordan.may_claim_if_others_do_not.gp": true
+      }
+    },
+    {
+      "id": "p501_p17_tie_ex2_parent_higher_agi",
+      "page": 17,
+      "title": "Example 2—parent has higher AGI than grandparent",
+      "statute": "26 U.S.C. § 152(c)(4)(C)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 18000},
+            "agi": 18000,
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "self", "amount": 18000}]
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 15000},
+            "agi": 15000,
+            "tax_return": {"claims_as_qualifying_child": ["jordan"]}
+          },
+          {
+            "id": "jordan",
+            "age_at_end_of_year": 3,
+            "support_received": [{"provider": "you", "amount": 3000}, {"provider": "gp", "amount": 3000}]
+          }
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "jordan", "is": "child", "of": "you"},
+          {"person": "jordan", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "jordan"], "months": 12},
+          {"people": ["gp", "jordan"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "people[you].support_received[0].amount",
+        "people[gp].age_at_end_of_year",
+        "people[gp].income.wages",
+        "people[jordan].support_received[0].amount",
+        "people[jordan].support_received[1].amount"
+      ],
+      "expected": {
+        "qualifying_child_claims.jordan.may_claim_if_others_do_not.you": true,
+        "qualifying_child_claims.jordan.may_claim_if_others_do_not.gp": false
+      }
+    },
+    {
+      "id": "p501_p17_tie_ex3_both_claim",
+      "page": 17,
+      "title": "Example 3—two persons claim same child",
+      "statute": "26 U.S.C. § 152(c)(4)(A)(i)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9000},
+            "agi": 9000,
+            "tax_return": {"claims_as_qualifying_child": ["jordan"]},
+            "support_received": [{"provider": "self", "amount": 9000}]
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 15000},
+            "agi": 15000,
+            "tax_return": {"claims_as_qualifying_child": ["jordan"]}
+          },
+          {
+            "id": "jordan",
+            "age_at_end_of_year": 3,
+            "support_received": [{"provider": "you", "amount": 3000}, {"provider": "gp", "amount": 3000}]
+          }
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "jordan", "is": "child", "of": "you"},
+          {"person": "jordan", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "jordan"], "months": 12},
+          {"people": ["gp", "jordan"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "people[you].support_received[0].amount",
+        "people[gp].age_at_end_of_year",
+        "people[gp].income.wages",
+        "people[jordan].support_received[0].amount",
+        "people[jordan].support_received[1].amount"
+      ],
+      "expected": {"qualifying_child_claims.jordan.winner": "you"},
+      "expected_needs_eitc": {"eitc.gp.may_claim_without_qualifying_child": true}
+    },
+    {
+      "id": "p501_p17_tie_ex4_split_children",
+      "page": 17,
+      "title": "Example 4—qualifying children split between two persons",
+      "statute": "26 U.S.C. § 152(c)(4)(C)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9000},
+            "agi": 9000,
+            "tax_return": {"claims_as_qualifying_child": ["j1"]},
+            "support_received": [{"provider": "self", "amount": 9000}]
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 15000},
+            "agi": 15000,
+            "tax_return": {"claims_as_qualifying_child": ["j2", "j3"]}
+          },
+          {
+            "id": "j1",
+            "age_at_end_of_year": 3,
+            "support_received": [{"provider": "you", "amount": 3000}, {"provider": "gp", "amount": 3000}]
+          },
+          {
+            "id": "j2",
+            "age_at_end_of_year": 2,
+            "support_received": [{"provider": "you", "amount": 3000}, {"provider": "gp", "amount": 3000}]
+          },
+          {
+            "id": "j3",
+            "age_at_end_of_year": 1,
+            "support_received": [{"provider": "you", "amount": 3000}, {"provider": "gp", "amount": 3000}]
+          }
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "j1", "is": "child", "of": "you"},
+          {"person": "j1", "is": "grandchild", "of": "gp"},
+          {"person": "j2", "is": "child", "of": "you"},
+          {"person": "j2", "is": "grandchild", "of": "gp"},
+          {"person": "j3", "is": "child", "of": "you"},
+          {"person": "j3", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "j1"], "months": 12},
+          {"people": ["gp", "j1"], "months": 12},
+          {"people": ["you", "j2"], "months": 12},
+          {"people": ["gp", "j2"], "months": 12},
+          {"people": ["you", "j3"], "months": 12},
+          {"people": ["gp", "j3"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "people[you].support_received[0].amount",
+        "people[gp].age_at_end_of_year",
+        "people[gp].income.wages",
+        "people[j1].support_received[0].amount",
+        "people[j1].support_received[1].amount",
+        "people[j2].age_at_end_of_year",
+        "people[j2].support_received[0].amount",
+        "people[j2].support_received[1].amount",
+        "people[j3].age_at_end_of_year",
+        "people[j3].support_received[0].amount",
+        "people[j3].support_received[1].amount"
+      ],
+      "expected": {
+        "qualifying_child_claims.j1.winner": "you",
+        "qualifying_child_claims.j2.winner": "gp",
+        "qualifying_child_claims.j3.winner": "gp"
+      }
+    },
+    {
+      "id": "p501_p17_tie_ex5_parent_is_qc_18",
+      "page": 17,
+      "title": "Example 5—taxpayer who is a qualifying child (age 18)",
+      "statute": "26 U.S.C. § 152(b)(1)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 9000},
+            "agi": 9000,
+            "tax_return": {},
+            "support_received": [{"provider": "gp", "amount": 10000}, {"provider": "self", "amount": 2000}]
+          },
+          {"id": "gp", "age_at_end_of_year": 50, "income": {"wages": 15000}, "agi": 15000, "tax_return": {}},
+          {
+            "id": "jordan",
+            "age_at_end_of_year": 3,
+            "support_received": [{"provider": "you", "amount": 3000}, {"provider": "gp", "amount": 3000}]
+          }
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "jordan", "is": "child", "of": "you"},
+          {"person": "jordan", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "jordan"], "months": 12},
+          {"people": ["gp", "jordan"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "people[you].support_received[0].amount",
+        "people[you].support_received[1].amount",
+        "people[gp].age_at_end_of_year",
+        "people[gp].income.wages",
+        "people[jordan].support_received[0].amount",
+        "people[jordan].support_received[1].amount"
+      ],
+      "expected": {
+        "people.you.can_be_claimed_as_dependent_by_another": true,
+        "taxpayers.you.persons.jordan.dependent.can_claim_as_dependent": false
+      },
+      "note": "You provided $2,000 of your own $12,000 support, so you didn't provide over half."
+    },
+    {
+      "id": "p501_p17_tie_ex6_separated_parents",
+      "page": 17,
+      "title": "Example 6—separated parents",
+      "statute": "26 U.S.C. § 152(c)(4)(B)(i)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 35,
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {}
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 35,
+            "marital": {"married_at_year_end": true, "spouse": "you"},
+            "tax_return": {}
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 10,
+            "support_received": [{"provider": "you", "amount": 4000}, {"provider": "sp", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "sp"}],
+        "living_together": [
+          {"people": ["you", "kid"], "months": 9, "nights": 273},
+          {"people": ["sp", "kid"], "months": 10, "nights": 304},
+          {"people": ["you", "sp"], "months": 7}
+        ],
+        "homes": [{"members": ["sp", "kid"], "upkeep_paid_by": {"sp": 8000}}],
+        "custody": [{"child": "kid", "parents": ["you", "sp"]}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[sp].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "homes[0].upkeep_paid_by.sp"
+      ],
+      "expected": {
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": true,
+        "taxpayers.sp.persons.kid.qualifying_child.is_qualifying_child": true,
+        "custody.kid.special_rule_applies": false
+      },
+      "note": "The child lived with you January-September (9 months) and with your spouse January-July and October-December (10 months). Nights: Jan 1-Jul 31 with both parents (212), Aug-Sep with you (61), Oct-Dec with your spouse (92): 273 with you, 304 with your spouse."
+    },
+    {
+      "id": "p501_p17_tie_ex7_separated_parents_both_claim",
+      "page": 17,
+      "title": "Example 7—separated parents claim same child",
+      "statute": "26 U.S.C. § 152(c)(4)(B)(i), § 2(c), § 7703(b)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 35,
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 35,
+            "marital": {"married_at_year_end": true, "spouse": "you"},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 10,
+            "support_received": [{"provider": "you", "amount": 4000}, {"provider": "sp", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "sp"}],
+        "living_together": [
+          {"people": ["you", "kid"], "months": 9, "nights": 273},
+          {"people": ["sp", "kid"], "months": 10, "nights": 304},
+          {"people": ["you", "sp"], "months": 7}
+        ],
+        "homes": [{"members": ["sp", "kid"], "upkeep_paid_by": {"sp": 8000}}],
+        "custody": [{"child": "kid", "parents": ["you", "sp"]}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[sp].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "homes[0].upkeep_paid_by.sp"
+      ],
+      "expected": {
+        "qualifying_child_claims.kid.winner": "sp",
+        "taxpayers.sp.qualifies_head_of_household": false,
+        "taxpayers.sp.filing_status": "married_filing_separately"
+      },
+      "note": "Your spouse pays the upkeep of the home after moving out, so head of household fails only on the marital rule. Nights: Jan 1-Jul 31 with both parents (212), Aug-Sep with you (61), Oct-Dec with your spouse (92): 273 with you, 304 with your spouse."
+    },
+    {
+      "id": "p501_p17_tie_ex8_unmarried_parents",
+      "page": 17,
+      "title": "Example 8—unmarried parents (Marley)",
+      "statute": "26 U.S.C. § 152(c)(4)(B)(ii)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 12000},
+            "agi": 12000,
+            "tax_return": {"claims_as_qualifying_child": ["marley"]}
+          },
+          {
+            "id": "op",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 14000},
+            "agi": 14000,
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {
+            "id": "marley",
+            "age_at_end_of_year": 5,
+            "support_received": [{"provider": "you", "amount": 4000}, {"provider": "op", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "marley", "is": "child", "of": "you"}, {"person": "marley", "is": "child", "of": "op"}],
+        "living_together": [
+          {"people": ["you", "marley"], "months": 12, "nights": 365},
+          {"people": ["op", "marley"], "months": 12, "nights": 365},
+          {"people": ["you", "op"], "months": 12}
+        ],
+        "homes": [{"members": ["you", "op", "marley"], "upkeep_paid_by": {"you": 9000, "op": 3000}}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[op].age_at_end_of_year",
+        "people[op].income.wages",
+        "people[marley].support_received[0].amount",
+        "people[marley].support_received[1].amount",
+        "homes[0].upkeep_paid_by.you",
+        "homes[0].upkeep_paid_by.op"
+      ],
+      "expected": {
+        "qualifying_child_claims.marley.winner": "you",
+        "qualifying_child_claims.marley.winner_for_eitc": "you",
+        "taxpayers.you.persons.marley.hoh_qualifying_person": true
+      }
+    },
+    {
+      "id": "p501_p17_tie_ex9_unmarried_parents_both_claim",
+      "page": 17,
+      "title": "Example 9—unmarried parents claim same child (Marley)",
+      "statute": "26 U.S.C. § 152(c)(4)(B)(ii)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 12000},
+            "agi": 12000,
+            "tax_return": {"claims_as_qualifying_child": ["marley"]}
+          },
+          {
+            "id": "op",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 14000},
+            "agi": 14000,
+            "tax_return": {"claims_as_qualifying_child": ["marley"]}
+          },
+          {
+            "id": "marley",
+            "age_at_end_of_year": 5,
+            "support_received": [{"provider": "you", "amount": 4000}, {"provider": "op", "amount": 4000}]
+          }
+        ],
+        "relationships": [{"person": "marley", "is": "child", "of": "you"}, {"person": "marley", "is": "child", "of": "op"}],
+        "living_together": [
+          {"people": ["you", "marley"], "months": 12, "nights": 365},
+          {"people": ["op", "marley"], "months": 12, "nights": 365},
+          {"people": ["you", "op"], "months": 12}
+        ],
+        "homes": [{"members": ["you", "op", "marley"], "upkeep_paid_by": {"you": 9000, "op": 3000}}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[op].age_at_end_of_year",
+        "people[op].income.wages",
+        "people[marley].support_received[0].amount",
+        "people[marley].support_received[1].amount",
+        "homes[0].upkeep_paid_by.you",
+        "homes[0].upkeep_paid_by.op"
+      ],
+      "expected": {"qualifying_child_claims.marley.winner": "op", "taxpayers.you.qualifies_head_of_household": false},
+      "expected_needs_eitc": {"eitc.you.may_claim_without_qualifying_child": true},
+      "note": "You pay over half the upkeep, so head of household fails only because Marley is the other parent's qualifying child."
+    },
+    {
+      "id": "p501_p17_tie_ex10_no_parent_in_home",
+      "page": 17,
+      "title": "Example 10—child didn't live with a parent (Reid)",
+      "statute": "26 U.S.C. § 152(c)(4)(A)(ii)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9300},
+            "agi": 9300,
+            "tax_return": {"claims_as_qualifying_child": ["reid"]},
+            "support_received": [{"provider": "self", "amount": 9300}]
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 15000},
+            "agi": 15000,
+            "tax_return": {"claims_as_qualifying_child": ["reid"]}
+          },
+          {
+            "id": "rp1",
+            "age_at_end_of_year": 30,
+            "agi": 8500,
+            "tax_return": {"joint_with": "rp2"},
+            "marital": {"married_at_year_end": true, "spouse": "rp2"}
+          },
+          {"id": "rp2", "age_at_end_of_year": 30, "marital": {"married_at_year_end": true, "spouse": "rp1"}},
+          {
+            "id": "reid",
+            "age_at_end_of_year": 7,
+            "support_received": [{"provider": "you", "amount": 3000}, {"provider": "gp", "amount": 3000}]
+          }
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "reid", "is": "niece_or_nephew", "of": "you"},
+          {"person": "reid", "is": "grandchild", "of": "gp"},
+          {"person": "reid", "is": "child", "of": "rp1"},
+          {"person": "reid", "is": "child", "of": "rp2"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "reid"], "months": 12},
+          {"people": ["gp", "reid"], "months": 12},
+          {"people": ["rp1", "rp2"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "people[you].support_received[0].amount",
+        "people[gp].age_at_end_of_year",
+        "people[gp].income.wages",
+        "people[rp1].age_at_end_of_year",
+        "people[rp1].agi",
+        "people[rp2].age_at_end_of_year",
+        "people[reid].age_at_end_of_year",
+        "people[reid].support_received[0].amount",
+        "people[reid].support_received[1].amount",
+        "living_together[rp1+rp2].months"
+      ],
+      "expected": {"qualifying_child_claims.reid.winner": "gp"},
+      "note": "Both you and your parent claim Reid; Reid's parents file jointly with AGI under $9,000 ($8,500 here)."
+    },
+    {
+      "id": "p501_p18_div_tie_ex1_kody_agree",
+      "page": 18,
+      "title": "Example 1—Kody (divorced/separated Form 8332, grandparent claims EIC/HoH)",
+      "statute": "26 U.S.C. § 152(e), § 152(c)(4)(C), § 2(b)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 28,
+            "income": {"wages": 10000},
+            "agi": 10000,
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "self", "amount": 10000}]
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 55,
+            "income": {"wages": 25000},
+            "agi": 25000,
+            "tax_return": {"claims_as_qualifying_child": ["kody"]}
+          },
+          {"id": "dad", "age_at_end_of_year": 30, "income": {"wages": 30000}, "agi": 30000, "tax_return": {}},
+          {
+            "id": "kody",
+            "age_at_end_of_year": 5,
+            "support_received": [
+              {"provider": "you", "amount": 3000},
+              {"provider": "dad", "amount": 3000},
+              {"provider": "gp", "amount": 2000, "kind": "lodging"}
+            ]
+          }
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "kody", "is": "child", "of": "you"},
+          {"person": "kody", "is": "grandchild", "of": "gp"},
+          {"person": "kody", "is": "child", "of": "dad"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "kody"], "months": 12},
+          {"people": ["gp", "kody"], "months": 12}
+        ],
+        "homes": [{"members": ["you", "gp", "kody"], "upkeep_paid_by": {"gp": 15000}}],
+        "custody": [
+          {
+            "child": "kody",
+            "parents": ["you", "dad"],
+            "parents_lived_apart_last_6_months": true,
+            "custodial_parent_released_claim": true,
+            "nights": [{"nights": 365, "at_home_of": "you"}]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[you].support_received[0].amount",
+        "people[gp].age_at_end_of_year",
+        "people[gp].income.wages",
+        "people[dad].age_at_end_of_year",
+        "people[dad].income.wages",
+        "people[dad].agi",
+        "people[kody].support_received[0].amount",
+        "people[kody].support_received[1].amount",
+        "people[kody].support_received[2].amount",
+        "homes[0].upkeep_paid_by.gp"
+      ],
+      "expected": {
+        "taxpayers.gp.qualifies_head_of_household": true,
+        "taxpayers.gp.persons.kody.treated_as_qualifying_child_for_eitc": true,
+        "taxpayers.you.qualifies_head_of_household": false
+      },
+      "expected_needs_eitc": {"eitc.you.may_claim_without_qualifying_child": true},
+      "note": "Kody's other parent lives elsewhere and gets the release (Form 8332). Your parent is unmarried."
+    },
+    {
+      "id": "p501_p18_div_tie_ex2_kody_parent_higher_agi",
+      "page": 18,
+      "title": "Example 2—Kody (parent AGI $25,000 > grandparent $21,000)",
+      "statute": "26 U.S.C. § 152(c)(4)(C)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 28,
+            "income": {"wages": 25000},
+            "agi": 25000,
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "self", "amount": 25000}]
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 55,
+            "income": {"wages": 21000},
+            "agi": 21000,
+            "tax_return": {"claims_as_qualifying_child": ["kody"]}
+          },
+          {"id": "dad", "age_at_end_of_year": 30, "income": {"wages": 30000}, "agi": 30000, "tax_return": {}},
+          {
+            "id": "kody",
+            "age_at_end_of_year": 5,
+            "support_received": [
+              {"provider": "you", "amount": 3000},
+              {"provider": "dad", "amount": 3000},
+              {"provider": "gp", "amount": 2000, "kind": "lodging"}
+            ]
+          }
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "kody", "is": "child", "of": "you"},
+          {"person": "kody", "is": "grandchild", "of": "gp"},
+          {"person": "kody", "is": "child", "of": "dad"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "kody"], "months": 12},
+          {"people": ["gp", "kody"], "months": 12}
+        ],
+        "homes": [{"members": ["you", "gp", "kody"], "upkeep_paid_by": {"gp": 15000}}],
+        "custody": [
+          {
+            "child": "kody",
+            "parents": ["you", "dad"],
+            "parents_lived_apart_last_6_months": true,
+            "custodial_parent_released_claim": true,
+            "nights": [{"nights": 365, "at_home_of": "you"}]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[you].support_received[0].amount",
+        "people[gp].age_at_end_of_year",
+        "people[gp].income.wages",
+        "people[dad].age_at_end_of_year",
+        "people[dad].income.wages",
+        "people[dad].agi",
+        "people[kody].support_received[0].amount",
+        "people[kody].support_received[1].amount",
+        "people[kody].support_received[2].amount",
+        "homes[0].upkeep_paid_by.gp"
+      ],
+      "expected": {
+        "qualifying_child_claims.kody.winner": null,
+        "qualifying_child_claims.kody.may_claim_if_others_do_not.gp": false
+      }
+    },
+    {
+      "id": "p501_p18_div_tie_ex3_kody_both_claim",
+      "page": 18,
+      "title": "Example 3—Kody (parent and grandparent both claim)",
+      "statute": "26 U.S.C. § 152(c)(4)(A)(i), § 2(b)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 28,
+            "income": {"wages": 10000},
+            "agi": 10000,
+            "tax_return": {"claims_as_qualifying_child": ["kody"]},
+            "support_received": [{"provider": "self", "amount": 10000}]
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 55,
+            "income": {"wages": 25000},
+            "agi": 25000,
+            "tax_return": {"claims_as_qualifying_child": ["kody"]}
+          },
+          {"id": "dad", "age_at_end_of_year": 30, "income": {"wages": 30000}, "agi": 30000, "tax_return": {}},
+          {
+            "id": "kody",
+            "age_at_end_of_year": 5,
+            "support_received": [
+              {"provider": "you", "amount": 3000},
+              {"provider": "dad", "amount": 3000},
+              {"provider": "gp", "amount": 2000, "kind": "lodging"}
+            ]
+          }
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "kody", "is": "child", "of": "you"},
+          {"person": "kody", "is": "grandchild", "of": "gp"},
+          {"person": "kody", "is": "child", "of": "dad"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "kody"], "months": 12},
+          {"people": ["gp", "kody"], "months": 12}
+        ],
+        "homes": [{"members": ["you", "gp", "kody"], "upkeep_paid_by": {"gp": 15000}}],
+        "custody": [
+          {
+            "child": "kody",
+            "parents": ["you", "dad"],
+            "parents_lived_apart_last_6_months": true,
+            "custodial_parent_released_claim": true,
+            "nights": [{"nights": 365, "at_home_of": "you"}]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[you].support_received[0].amount",
+        "people[gp].age_at_end_of_year",
+        "people[gp].income.wages",
+        "people[dad].age_at_end_of_year",
+        "people[dad].income.wages",
+        "people[dad].agi",
+        "people[kody].support_received[0].amount",
+        "people[kody].support_received[1].amount",
+        "people[kody].support_received[2].amount",
+        "homes[0].upkeep_paid_by.gp"
+      ],
+      "expected": {
+        "qualifying_child_claims.kody.winner": "you",
+        "qualifying_child_claims.kody.winner_for_eitc": "you",
+        "taxpayers.gp.qualifies_head_of_household": false
+      },
+      "expected_needs_eitc": {"eitc.gp.may_claim_without_qualifying_child": false}
+    },
+    {
+      "id": "p501_p18_not_qc_ex1_student_22",
+      "page": 18,
+      "title": "Example 1—22-year-old student is QC not QR",
+      "statute": "26 U.S.C. § 152(d)(1)(D)",
+      "category": "not_a_qc_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 50, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 22,
+            "full_time_student": true,
+            "support_received": [{"provider": "you", "amount": 10000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "living_together[you+kid].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": true,
+        "taxpayers.you.persons.kid.qualifying_relative.is_qualifying_relative": false
+      }
+    },
+    {
+      "id": "p501_p18_not_qc_ex2_child_with_grandparents",
+      "page": 18,
+      "title": "Example 2—2-year-old living with parents (grandparents) is their QC, not your QR",
+      "statute": "26 U.S.C. § 152(d)(1)(D)",
+      "category": "not_a_qc_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 25, "tax_return": {}},
+          {
+            "id": "gpa",
+            "age_at_end_of_year": 55,
+            "income": {"wages": 40000},
+            "agi": 40000,
+            "marital": {"married_at_year_end": true, "spouse": "gma"},
+            "tax_return": {"joint_with": "gma", "claims_as_qualifying_child": ["kid"]}
+          },
+          {"id": "gma", "age_at_end_of_year": 55, "marital": {"married_at_year_end": true, "spouse": "gpa"}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 2,
+            "support_received": [{"provider": "gpa", "amount": 6000}, {"provider": "you", "amount": 1000}]
+          }
+        ],
+        "relationships": [
+          {"person": "kid", "is": "child", "of": "you"},
+          {"person": "kid", "is": "grandchild", "of": "gpa"},
+          {"person": "kid", "is": "grandchild", "of": "gma"},
+          {"person": "you", "is": "child", "of": "gpa"},
+          {"person": "you", "is": "child", "of": "gma"}
+        ],
+        "living_together": [
+          {"people": ["gpa", "kid"], "months": 12},
+          {"people": ["gma", "kid"], "months": 12},
+          {"people": ["gpa", "gma"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[gpa].age_at_end_of_year",
+        "people[gpa].income.wages",
+        "people[gpa].agi",
+        "people[gma].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "people[kid].support_received[1].amount",
+        "living_together[gpa+kid].months",
+        "living_together[gma+kid].months",
+        "living_together[gpa+gma].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.kid.qualifying_relative.passes_not_qc_test": false,
+        "taxpayers.you.persons.kid.qualifying_relative.is_qualifying_relative": false
+      }
+    },
+    {
+      "id": "p501_p18_not_qc_ex3_age_30",
+      "page": 18,
+      "title": "Example 3—30-year-old child fails QC age test",
+      "statute": "26 U.S.C. § 152(c)(3)(A)",
+      "category": "not_a_qc_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 55, "tax_return": {}},
+          {"id": "kid", "age_at_end_of_year": 30, "support_received": [{"provider": "you", "amount": 8000}]}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[kid].support_received[0].amount",
+        "living_together[you+kid].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": false,
+        "taxpayers.you.persons.kid.qualifying_relative.passes_not_qc_test": true,
+        "taxpayers.you.persons.kid.qualifying_relative.meets_relationship_or_household_test": true
+      },
+      "note": "'May be a qualifying relative' is checked as passing the not-a-qualifying-child and relationship tests."
+    },
+    {
+      "id": "p501_p18_not_qc_ex4_grandchild_5_months",
+      "page": 18,
+      "title": "Example 4—13-year-old grandchild lived 5 months",
+      "statute": "26 U.S.C. § 152(c)(1)(B)",
+      "category": "not_a_qc_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 60, "tax_return": {}},
+          {"id": "gc", "age_at_end_of_year": 13, "support_received": [{"provider": "you", "amount": 4000}]}
+        ],
+        "relationships": [{"person": "gc", "is": "grandchild", "of": "you"}],
+        "living_together": [{"people": ["you", "gc"], "months": 5}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[gc].support_received[0].amount"],
+      "expected": {
+        "taxpayers.you.persons.gc.qualifying_child.is_qualifying_child": false,
+        "taxpayers.you.persons.gc.qualifying_relative.passes_not_qc_test": true,
+        "taxpayers.you.persons.gc.qualifying_relative.meets_relationship_or_household_test": true
+      },
+      "note": "'May be a qualifying relative' is checked as passing the not-a-qualifying-child and relationship tests."
+    },
+    {
+      "id": "p501_p18_nonfiler_ex1_no_return",
+      "page": 18,
+      "title": "Example 1—return not required (parent does not file)",
+      "statute": "26 U.S.C. § 152(d)(1)(D)",
+      "category": "not_a_qc_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "tax_return": {}},
+          {
+            "id": "friend",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 0},
+            "tax_return": {"files": false, "required_to_file": false},
+            "support_received": [{"provider": "you", "amount": 6000}]
+          },
+          {"id": "fchild", "age_at_end_of_year": 3, "support_received": [{"provider": "you", "amount": 5000}]}
+        ],
+        "relationships": [{"person": "fchild", "is": "child", "of": "friend"}],
+        "living_together": [
+          {"people": ["you", "friend"], "months": 12},
+          {"people": ["you", "fchild"], "months": 12},
+          {"people": ["friend", "fchild"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[friend].age_at_end_of_year",
+        "people[friend].support_received[0].amount",
+        "people[fchild].support_received[0].amount"
+      ],
+      "expected": {
+        "taxpayers.you.persons.fchild.qualifying_relative.passes_not_qc_test": true,
+        "taxpayers.you.persons.fchild.qualifying_relative.meets_relationship_or_household_test": true
+      },
+      "note": "'Child is not the qualifying child of another' is checked as passes_not_qc_test."
+    },
+    {
+      "id": "p501_p18_nonfiler_ex2_refund_only",
+      "page": 18,
+      "title": "Example 2—return filed only to claim refund of withheld tax",
+      "statute": "26 U.S.C. § 152(d)(1)(D)",
+      "category": "not_a_qc_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "tax_return": {}},
+          {
+            "id": "friend",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 1500},
+            "tax_return": {"required_to_file": false, "only_to_claim_refund": true},
+            "support_received": [{"provider": "you", "amount": 6000}]
+          },
+          {"id": "fchild", "age_at_end_of_year": 3, "support_received": [{"provider": "you", "amount": 5000}]}
+        ],
+        "relationships": [{"person": "fchild", "is": "child", "of": "friend"}],
+        "living_together": [
+          {"people": ["you", "friend"], "months": 12},
+          {"people": ["you", "fchild"], "months": 12},
+          {"people": ["friend", "fchild"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[friend].age_at_end_of_year",
+        "people[friend].support_received[0].amount",
+        "people[fchild].support_received[0].amount"
+      ],
+      "expected": {
+        "taxpayers.you.persons.fchild.qualifying_relative.passes_not_qc_test": true,
+        "taxpayers.you.persons.fchild.qualifying_relative.meets_relationship_or_household_test": true
+      },
+      "note": "'Child is not the qualifying child of another' is checked as passes_not_qc_test."
+    },
+    {
+      "id": "p501_p18_nonfiler_ex3_eic_claimed",
+      "page": 18,
+      "title": "Example 3—earned income credit claimed ($8,000 wages)",
+      "statute": "26 U.S.C. § 152(d)(1)(D)",
+      "category": "not_a_qc_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "tax_return": {}},
+          {
+            "id": "friend",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 8000},
+            "tax_return": {"required_to_file": false, "claims_as_qualifying_child": ["fchild"]},
+            "support_received": [{"provider": "you", "amount": 6000}]
+          },
+          {"id": "fchild", "age_at_end_of_year": 3, "support_received": [{"provider": "you", "amount": 5000}]}
+        ],
+        "relationships": [{"person": "fchild", "is": "child", "of": "friend"}],
+        "living_together": [
+          {"people": ["you", "friend"], "months": 12},
+          {"people": ["you", "fchild"], "months": 12},
+          {"people": ["friend", "fchild"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[friend].age_at_end_of_year",
+        "people[friend].support_received[0].amount",
+        "people[fchild].support_received[0].amount"
+      ],
+      "expected": {
+        "taxpayers.you.persons.fchild.qualifying_relative.passes_not_qc_test": false,
+        "taxpayers.you.persons.fchild.qualifying_relative.is_qualifying_relative": false,
+        "taxpayers.you.persons.friend.qualifying_relative.is_qualifying_relative": false
+      },
+      "note": "Claiming the earned income credit means the friend's return is not filed only for a refund."
+    },
+    {
+      "id": "p501_p18_qr_mexico_children",
+      "page": 18,
+      "title": "Example—children living in Mexico with non-taxpayer parent",
+      "statute": "26 U.S.C. § 152(b)(3)(A), § 152(d)(1)(D)",
+      "category": "qualifying_relative",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 35, "tax_return": {}},
+          {
+            "id": "mom",
+            "age_at_end_of_year": 60,
+            "nonresident_alien": true,
+            "tax_return": {"files": false, "required_to_file": false},
+            "support_received": [{"provider": "you", "amount": 4000}],
+            "us_citizen_or_national": false,
+            "us_resident": false,
+            "resident_of_canada_or_mexico": true
+          },
+          {
+            "id": "k6",
+            "age_at_end_of_year": 6,
+            "support_received": [{"provider": "you", "amount": 3000}],
+            "us_citizen_or_national": false,
+            "us_resident": false,
+            "resident_of_canada_or_mexico": true
+          },
+          {
+            "id": "k8",
+            "age_at_end_of_year": 8,
+            "support_received": [{"provider": "you", "amount": 3000}],
+            "us_citizen_or_national": false,
+            "us_resident": false,
+            "resident_of_canada_or_mexico": true
+          },
+          {
+            "id": "k12",
+            "age_at_end_of_year": 12,
+            "support_received": [{"provider": "you", "amount": 3000}],
+            "us_citizen_or_national": false,
+            "us_resident": false,
+            "resident_of_canada_or_mexico": true
+          }
+        ],
+        "relationships": [
+          {"person": "mom", "is": "parent", "of": "you"},
+          {"person": "k6", "is": "child", "of": "you"},
+          {"person": "k6", "is": "grandchild", "of": "mom"},
+          {"person": "k8", "is": "child", "of": "you"},
+          {"person": "k8", "is": "grandchild", "of": "mom"},
+          {"person": "k12", "is": "child", "of": "you"},
+          {"person": "k12", "is": "grandchild", "of": "mom"}
+        ],
+        "living_together": [
+          {"people": ["mom", "k6"], "months": 12},
+          {"people": ["mom", "k8"], "months": 12},
+          {"people": ["mom", "k12"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[mom].age_at_end_of_year",
+        "people[mom].support_received[0].amount",
+        "people[k6].support_received[0].amount",
+        "people[k8].support_received[0].amount",
+        "people[k12].support_received[0].amount",
+        "living_together[mom+k6].months",
+        "living_together[mom+k8].months",
+        "living_together[mom+k12].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.k6.qualifying_child.is_qualifying_child": false,
+        "taxpayers.you.persons.k8.qualifying_child.is_qualifying_child": false,
+        "taxpayers.you.persons.k12.qualifying_child.is_qualifying_child": false,
+        "taxpayers.you.persons.k6.qualifying_relative.is_qualifying_relative": true,
+        "taxpayers.you.persons.k8.qualifying_relative.is_qualifying_relative": true,
+        "taxpayers.you.persons.k12.qualifying_relative.is_qualifying_relative": true,
+        "taxpayers.you.persons.k6.dependent.can_claim_as_dependent": true,
+        "taxpayers.you.persons.k8.dependent.can_claim_as_dependent": true,
+        "taxpayers.you.persons.k12.dependent.can_claim_as_dependent": true,
+        "taxpayers.you.persons.mom.qualifying_relative.passes_not_qc_test": true,
+        "taxpayers.you.persons.mom.qualifying_relative.meets_relationship_or_household_test": true
+      },
+      "note": "Pub 501 says the children are your qualifying relatives and dependents; your mother may be if the gross income and support tests are met."
+    },
+    {
+      "id": "p501_p19_qr_gene_in_law_after_death",
+      "page": 19,
+      "title": "Example—Gene (spouse's parent after spouse's death)",
+      "statute": "26 U.S.C. § 152(d)(2)(G)",
+      "category": "qualifying_relative",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 50,
+            "marital": {"spouse_died_on": "2024-03-01"},
+            "tax_return": {}
+          },
+          {"id": "gene", "age_at_end_of_year": 75, "support_received": [{"provider": "you", "amount": 6000}]}
+        ],
+        "relationships": [{"person": "gene", "is": "in_law", "of": "you"}],
+        "living_together": []
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].marital.spouse_died_on",
+        "people[gene].age_at_end_of_year",
+        "people[gene].support_received[0].amount"
+      ],
+      "expected": {
+        "taxpayers.you.persons.gene.qualifying_relative.meets_relationship_or_household_test": true,
+        "taxpayers.you.persons.gene.qualifying_relative.passes_not_qc_test": true
+      },
+      "note": "'May be a qualifying relative' is checked as passing the not-a-qualifying-child and relationship tests."
+    },
+    {
+      "id": "p501_p19_qr_parent_died_jan15",
+      "page": 19,
+      "title": "Example—parent died January 15",
+      "statute": "26 U.S.C. § 152(d)(2)(C)",
+      "category": "qualifying_relative",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 50, "tax_return": {}},
+          {
+            "id": "mom",
+            "age_at_end_of_year": 80,
+            "died_on": "2025-01-15",
+            "support_received": [{"provider": "you", "amount": 500}]
+          }
+        ],
+        "relationships": [{"person": "mom", "is": "parent", "of": "you"}],
+        "living_together": []
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[mom].age_at_end_of_year",
+        "people[mom].support_received[0].amount"
+      ],
+      "expected": {"taxpayers.you.persons.mom.dependent.can_claim_as_dependent": true},
+      "note": "Your parent met the qualifying relative tests before death: no income, all support from you."
+    },
+    {
+      "id": "p501_p19_qr_local_law_violated",
+      "page": 19,
+      "title": "Example—significant other violates local law",
+      "statute": "26 U.S.C. § 152(f)(3)",
+      "category": "qualifying_relative",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 40, "tax_return": {}},
+          {
+            "id": "partner",
+            "age_at_end_of_year": 40,
+            "support_received": [{"provider": "you", "amount": 10000}]
+          }
+        ],
+        "relationships": [],
+        "living_together": [{"people": ["you", "partner"], "months": 12, "relationship_violates_local_law": true}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[partner].age_at_end_of_year",
+        "people[partner].support_received[0].amount"
+      ],
+      "expected": {
+        "taxpayers.you.persons.partner.qualifying_relative.meets_relationship_or_household_test": false,
+        "taxpayers.you.persons.partner.dependent.can_claim_as_dependent": false
+      }
+    },
+    {
+      "id": "p501_p20_qr_support_savings_excluded",
+      "page": 20,
+      "title": "Example—parent's own funds put in savings ($2,400 spent vs $2,700 received)",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "mom",
+            "age_at_end_of_year": 70,
+            "income": {"taxable_interest": 300},
+            "support_received": [
+              {"provider": "self", "amount": 2000, "kind": "lodging"},
+              {"provider": "self", "amount": 400},
+              {"provider": "self", "amount": 300, "spent_on_support": false},
+              {"provider": "you", "amount": 2401}
+            ]
+          }
+        ],
+        "relationships": [{"person": "mom", "is": "parent", "of": "you"}],
+        "living_together": []
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[mom].age_at_end_of_year",
+        "people[mom].support_received[3].amount"
+      ],
+      "expected": {
+        "taxpayers.you.persons.mom.support.by_self": 2400,
+        "taxpayers.you.persons.mom.qualifying_relative.meets_support_test": true
+      },
+      "note": "Pub 501 says 'more than $2,400'; $2,401 is the smallest such amount. The $2,400 of social security benefits is support from the parent's own funds; it is left out of income because the Release 1 income types don't include it and the example draws no gross-income conclusion."
+    },
+    {
+      "id": "p501_p20_qr_support_military_allotment",
+      "page": 20,
+      "title": "Example—Armed Forces dependency allotment supporting parent and parent's sibling",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 30, "tax_return": {}},
+          {
+            "id": "mom",
+            "age_at_end_of_year": 60,
+            "support_received": [
+              {
+                "provider": "government",
+                "amount": 300,
+                "kind": "armed_forces_allotment",
+                "authorized_by": "you"
+              },
+              {"provider": "you", "amount": 300, "kind": "armed_forces_allotment"},
+              {"provider": "self", "amount": 400}
+            ]
+          },
+          {
+            "id": "aunt",
+            "age_at_end_of_year": 62,
+            "support_received": [
+              {
+                "provider": "government",
+                "amount": 300,
+                "kind": "armed_forces_allotment",
+                "authorized_by": "you"
+              },
+              {"provider": "you", "amount": 300, "kind": "armed_forces_allotment"},
+              {"provider": "self", "amount": 400}
+            ]
+          }
+        ],
+        "relationships": [
+          {"person": "mom", "is": "parent", "of": "you"},
+          {"person": "aunt", "is": "aunt_or_uncle", "of": "you"},
+          {"person": "aunt", "is": "sibling", "of": "mom"}
+        ],
+        "living_together": [{"people": ["mom", "aunt"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[mom].age_at_end_of_year",
+        "people[mom].support_received[0].amount",
+        "people[mom].support_received[1].amount",
+        "people[mom].support_received[2].amount",
+        "people[aunt].age_at_end_of_year",
+        "people[aunt].support_received[0].amount",
+        "people[aunt].support_received[1].amount",
+        "people[aunt].support_received[2].amount",
+        "living_together[mom+aunt].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.mom.qualifying_relative.meets_support_test": true,
+        "taxpayers.you.persons.aunt.qualifying_relative.meets_support_test": true
+      },
+      "note": "Pub 501 says the allotment provides more than half of each person's support but gives no amounts: here $300 from the government and $300 from your pay out of $1,000 each. The allotment is authorized for your parent only."
+    },
+    {
+      "id": "p501_p20_qr_support_ex1_tax_exempt_ss",
+      "page": 20,
+      "title": "Example 1—parent's tax-exempt social security and interest ($4,000 of $9,600)",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "mom",
+            "age_at_end_of_year": 70,
+            "income": {"wages": 600, "tax_exempt_interest": 200},
+            "support_received": [
+              {"provider": "you", "amount": 4000},
+              {"provider": "self", "amount": 600},
+              {"provider": "self", "amount": 4800},
+              {"provider": "self", "amount": 200}
+            ]
+          }
+        ],
+        "relationships": [{"person": "mom", "is": "parent", "of": "you"}],
+        "living_together": []
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[mom].age_at_end_of_year"],
+      "expected": {
+        "taxpayers.you.persons.mom.support.total": 9600,
+        "taxpayers.you.persons.mom.qualifying_relative.meets_support_test": false,
+        "taxpayers.you.persons.mom.dependent.can_claim_as_dependent": false
+      },
+      "note": "The $4,800 of nontaxable social security is support from the parent's own funds, not modeled as income."
+    },
+    {
+      "id": "p501_p20_qr_support_ex2_student_loan",
+      "page": 20,
+      "title": "Example 2—sibling's own student loan ($2,000 of $4,500)",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 30, "tax_return": {}},
+          {
+            "id": "sib",
+            "age_at_end_of_year": 20,
+            "support_received": [{"provider": "you", "amount": 2000}, {"provider": "self", "amount": 2500}]
+          }
+        ],
+        "relationships": [{"person": "sib", "is": "sibling", "of": "you"}],
+        "living_together": []
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[sib].age_at_end_of_year"],
+      "expected": {
+        "taxpayers.you.persons.sib.support.total": 4500,
+        "taxpayers.you.persons.sib.qualifying_relative.meets_support_test": false,
+        "taxpayers.you.persons.sib.dependent.can_claim_as_dependent": false
+      }
+    },
+    {
+      "id": "p501_p20_qr_total_support_ex1_food_share",
+      "page": 20,
+      "title": "Example 1—parent living with family of 5 ($4,040 of $6,440)",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "mom",
+            "age_at_end_of_year": 70,
+            "support_received": [
+              {
+                "provider": "you",
+                "amount": 0,
+                "kind": "shared_household_expense",
+                "household_total": 5200,
+                "household_size": 5
+              },
+              {"provider": "you", "amount": 1800, "kind": "lodging"},
+              {"provider": "you", "amount": 1200},
+              {"provider": "self", "amount": 2400}
+            ]
+          }
+        ],
+        "relationships": [{"person": "mom", "is": "parent", "of": "you"}],
+        "living_together": [{"people": ["you", "mom"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[mom].age_at_end_of_year", "living_together[you+mom].months"],
+      "expected": {
+        "taxpayers.you.persons.mom.support.shared_household_expense": 1040,
+        "taxpayers.you.persons.mom.support.by_taxpayer": 4040,
+        "taxpayers.you.persons.mom.support.total": 6440,
+        "taxpayers.you.persons.mom.qualifying_relative.meets_support_test": true
+      }
+    },
+    {
+      "id": "p501_p20_qr_total_support_ex2_aubrey_bailey",
+      "page": 20,
+      "title": "Example 2—Aubrey ($2,000/$4,100) and Bailey ($2,600/$4,700)",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "aubrey",
+            "age_at_end_of_year": 72,
+            "support_received": [
+              {
+                "provider": "you",
+                "amount": 0,
+                "kind": "shared_household_expense",
+                "household_total": 6000,
+                "household_size": 6
+              },
+              {"provider": "you", "amount": 1000, "kind": "lodging"},
+              {"provider": "self", "amount": 2100}
+            ]
+          },
+          {
+            "id": "bailey",
+            "age_at_end_of_year": 70,
+            "support_received": [
+              {
+                "provider": "you",
+                "amount": 0,
+                "kind": "shared_household_expense",
+                "household_total": 6000,
+                "household_size": 6
+              },
+              {"provider": "you", "amount": 1000, "kind": "lodging"},
+              {"provider": "you", "amount": 600},
+              {"provider": "aubrey", "amount": 2100}
+            ]
+          }
+        ],
+        "relationships": [{"person": "aubrey", "is": "parent", "of": "you"}, {"person": "bailey", "is": "parent", "of": "you"}],
+        "living_together": [
+          {"people": ["you", "aubrey"], "months": 12},
+          {"people": ["you", "bailey"], "months": 12},
+          {"people": ["aubrey", "bailey"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[aubrey].age_at_end_of_year",
+        "people[bailey].age_at_end_of_year",
+        "living_together[you+aubrey].months",
+        "living_together[you+bailey].months",
+        "living_together[aubrey+bailey].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.aubrey.support.total": 4100,
+        "taxpayers.you.persons.aubrey.support.by_taxpayer": 2000,
+        "taxpayers.you.persons.aubrey.qualifying_relative.meets_support_test": false,
+        "taxpayers.you.persons.bailey.support.total": 4700,
+        "taxpayers.you.persons.bailey.support.by_taxpayer": 2600,
+        "taxpayers.you.persons.bailey.qualifying_relative.meets_support_test": true
+      },
+      "note": "Aubrey's $4,200 pension is spent equally: $2,100 on Aubrey (own funds) and $2,100 on Bailey (provided by Aubrey). Heat and electricity are inside the lodging value."
+    },
+    {
+      "id": "p501_p21_qr_lodging_frv_unfurnished",
+      "page": 21,
+      "title": "Example—parents live rent free, own furniture ($4,200 of $6,000)",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "pa",
+            "age_at_end_of_year": 70,
+            "support_received": [
+              {"provider": "you", "amount": 1800, "kind": "lodging"},
+              {"provider": "self", "amount": 900, "kind": "lodging"},
+              {"provider": "you", "amount": 300, "kind": "lodging"}
+            ]
+          },
+          {
+            "id": "pb",
+            "age_at_end_of_year": 70,
+            "support_received": [
+              {"provider": "you", "amount": 1800, "kind": "lodging"},
+              {"provider": "self", "amount": 900, "kind": "lodging"},
+              {"provider": "you", "amount": 300, "kind": "lodging"}
+            ]
+          }
+        ],
+        "relationships": [{"person": "pa", "is": "parent", "of": "you"}, {"person": "pb", "is": "parent", "of": "you"}],
+        "living_together": [{"people": ["pa", "pb"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[pa].age_at_end_of_year",
+        "people[pa].support_received[0].amount",
+        "people[pa].support_received[1].amount",
+        "people[pa].support_received[2].amount",
+        "people[pb].age_at_end_of_year",
+        "people[pb].support_received[0].amount",
+        "people[pb].support_received[1].amount",
+        "people[pb].support_received[2].amount",
+        "living_together[pa+pb].months"
+      ],
+      "expected": {
+        "taxpayers.you.persons.pa.support.lodging_total": 3000,
+        "taxpayers.you.persons.pa.support.lodging_by_taxpayer": 2100,
+        "taxpayers.you.persons.pb.support.lodging_total": 3000,
+        "taxpayers.you.persons.pb.support.lodging_by_taxpayer": 2100
+      },
+      "note": "Pub 501 gives combined amounts for both parents ($6,000 total lodging, $4,200 from you); the fixture splits them equally ($3,000 and $2,100 each), as Pub 501 does for Aubrey and Bailey."
+    },
+    {
+      "id": "p501_p21_qr_capital_ex1_lawn_mower",
+      "page": 21,
+      "title": "Example 1—$200 power lawn mower benefits whole household",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 13,
+            "support_received": [{"provider": "you", "amount": 200, "kind": "capital_item", "benefits_whole_household": true}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "living_together[you+kid].months"],
+      "expected": {"taxpayers.you.persons.kid.support.total": 0},
+      "note": "The mower is the only support item, so excluding it leaves $0."
+    },
+    {
+      "id": "p501_p21_qr_capital_ex2_tv",
+      "page": 21,
+      "title": "Example 2—$150 television for child's bedroom",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 12,
+            "support_received": [{"provider": "you", "amount": 150, "kind": "capital_item"}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "living_together[you+kid].months"],
+      "expected": {"taxpayers.you.persons.kid.support.total": 150},
+      "note": "The television is the only support item."
+    },
+    {
+      "id": "p501_p21_qr_capital_ex3_shared_car",
+      "page": 21,
+      "title": "Example 3—$5,000 car titled in parent's name",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 17,
+            "support_received": [{"provider": "you", "amount": 5000, "kind": "capital_item", "kept_by_provider": true}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "living_together[you+kid].months"],
+      "expected": {"taxpayers.you.persons.kid.support.total": 0},
+      "note": "The car is the only support item, so excluding it leaves $0."
+    },
+    {
+      "id": "p501_p21_qr_capital_ex4_child_buys_car",
+      "page": 21,
+      "title": "Example 4—17-year-old child buys $4,500 car ($4,000 parent support)",
+      "statute": "26 U.S.C. § 152(c)(1)(D), § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 17,
+            "support_received": [
+              {"provider": "self", "amount": 4500, "kind": "capital_item"},
+              {"provider": "you", "amount": 4000}
+            ]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "living_together[you+kid].months"],
+      "expected": {
+        "taxpayers.you.persons.kid.support.total": 8500,
+        "taxpayers.you.persons.kid.qualifying_child.is_qualifying_child": false,
+        "taxpayers.you.persons.kid.qualifying_relative.is_qualifying_relative": false,
+        "taxpayers.you.persons.kid.dependent.can_claim_as_dependent": false
+      }
+    },
+    {
+      "id": "p501_p21_qr_gi_bill",
+      "page": 21,
+      "title": "Example—GI Bill benefits ($2,200) vs parent support ($2,000)",
+      "statute": "26 U.S.C. § 152(d)(1)(C)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 55, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 30,
+            "support_received": [{"provider": "government", "amount": 2200}, {"provider": "you", "amount": 2000}]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": []
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[kid].age_at_end_of_year"],
+      "expected": {
+        "taxpayers.you.persons.kid.support.total": 4200,
+        "taxpayers.you.persons.kid.qualifying_relative.meets_support_test": false
+      }
+    },
+    {
+      "id": "p501_p21_qr_multiple_support_ex1",
+      "page": 21,
+      "title": "Example 1—multiple support (45%, 35%, 10%, 10%)",
+      "statute": "26 U.S.C. § 152(d)(3)",
+      "category": "multiple_support",
+      "household": {
+        "people": [
+          {
+            "id": "mom",
+            "age_at_end_of_year": 75,
+            "support_received": [
+              {"provider": "you", "amount": 4500},
+              {"provider": "sam", "amount": 3500},
+              {"provider": "bobbi", "amount": 1000},
+              {"provider": "dani", "amount": 1000}
+            ]
+          },
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "sam", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "bobbi", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "dani", "age_at_end_of_year": 45, "tax_return": {}}
+        ],
+        "relationships": [
+          {"person": "mom", "is": "parent", "of": "you"},
+          {"person": "mom", "is": "parent", "of": "sam"},
+          {"person": "mom", "is": "parent", "of": "bobbi"},
+          {"person": "mom", "is": "parent", "of": "dani"}
+        ],
+        "living_together": []
+      },
+      "constructed": [
+        "people[mom].age_at_end_of_year",
+        "people[mom].support_received[0].amount",
+        "people[mom].support_received[1].amount",
+        "people[mom].support_received[2].amount",
+        "people[mom].support_received[3].amount",
+        "people[you].age_at_end_of_year",
+        "people[sam].age_at_end_of_year",
+        "people[bobbi].age_at_end_of_year",
+        "people[dani].age_at_end_of_year"
+      ],
+      "expected": {
+        "multiple_support.mom.eligible_claimants": ["you", "sam"],
+        "multiple_support.mom.declaration_required_from": ["you", "sam"]
+      },
+      "note": "Percentages applied to $10,000 of total support."
+    },
+    {
+      "id": "p501_p21_qr_multiple_support_ex2",
+      "page": 21,
+      "title": "Example 2—multiple support (20%, 20%, plus 60% from ineligible persons)",
+      "statute": "26 U.S.C. § 152(d)(3)(A)",
+      "category": "multiple_support",
+      "household": {
+        "people": [
+          {
+            "id": "mom",
+            "age_at_end_of_year": 75,
+            "support_received": [
+              {"provider": "you", "amount": 2000},
+              {"provider": "sibling", "amount": 2000},
+              {"provider": "unrelated_1", "amount": 3000},
+              {"provider": "unrelated_2", "amount": 3000}
+            ]
+          },
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "sibling", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "unrelated_1", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "unrelated_2", "age_at_end_of_year": 45, "tax_return": {}}
+        ],
+        "relationships": [{"person": "mom", "is": "parent", "of": "you"}, {"person": "mom", "is": "parent", "of": "sibling"}],
+        "living_together": []
+      },
+      "constructed": [
+        "people[mom].age_at_end_of_year",
+        "people[mom].support_received[0].amount",
+        "people[mom].support_received[1].amount",
+        "people[mom].support_received[2].amount",
+        "people[mom].support_received[3].amount",
+        "people[you].age_at_end_of_year",
+        "people[sibling].age_at_end_of_year",
+        "people[unrelated_1].age_at_end_of_year",
+        "people[unrelated_2].age_at_end_of_year"
+      ],
+      "expected": {"multiple_support.mom.eligible_claimants": []},
+      "note": "Percentages applied to $10,000 of total support."
+    },
+    {
+      "id": "p501_p21_qr_multiple_support_ex3",
+      "page": 21,
+      "title": "Example 3—multiple support (25% SS, 40% you, 24% relative, 11% friend)",
+      "statute": "26 U.S.C. § 152(d)(3)",
+      "category": "multiple_support",
+      "household": {
+        "people": [
+          {
+            "id": "mom",
+            "age_at_end_of_year": 75,
+            "support_received": [
+              {"provider": "self", "amount": 2500},
+              {"provider": "you", "amount": 4000},
+              {"provider": "relative", "amount": 2400},
+              {"provider": "friend", "amount": 1100}
+            ]
+          },
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "relative", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "friend", "age_at_end_of_year": 45, "tax_return": {}}
+        ],
+        "relationships": [{"person": "mom", "is": "parent", "of": "you"}, {"person": "mom", "is": "sibling", "of": "relative"}],
+        "living_together": []
+      },
+      "constructed": [
+        "people[mom].age_at_end_of_year",
+        "people[mom].support_received[0].amount",
+        "people[mom].support_received[1].amount",
+        "people[mom].support_received[2].amount",
+        "people[mom].support_received[3].amount",
+        "people[you].age_at_end_of_year",
+        "people[relative].age_at_end_of_year",
+        "people[friend].age_at_end_of_year"
+      ],
+      "expected": {"multiple_support.mom.eligible_claimants": ["you", "relative"]},
+      "note": "Percentages applied to $10,000 of total support. The 25% from social security is the parent's own funds. The relative is the parent's sibling."
+    },
+    {
+      "id": "p501_p22_qr_pre1985_child_support",
+      "page": 22,
+      "title": "Example—pre-1985 child support agreement ($1,200)",
+      "statute": "26 U.S.C. § 152(e)",
+      "category": "qr_support_test",
+      "household": {
+        "people": [
+          {"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+          {"id": "cp", "age_at_end_of_year": 45, "tax_return": {}},
+          {
+            "id": "kid",
+            "age_at_end_of_year": 10,
+            "support_received": [
+              {"provider": "you", "amount": 1200, "kind": "pre_1985_child_support", "spent_on_support": false},
+              {"provider": "cp", "amount": 3000}
+            ]
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "cp"}],
+        "living_together": [{"people": ["cp", "kid"], "months": 12}],
+        "custody": [
+          {
+            "child": "kid",
+            "parents": ["cp", "you"],
+            "parents_divorced_or_legally_separated": true,
+            "pre_1985_agreement_allows_noncustodial": true,
+            "nights": [{"nights": 365, "at_home_of": "cp"}]
+          }
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[cp].age_at_end_of_year",
+        "people[kid].age_at_end_of_year",
+        "people[kid].support_received[1].amount",
+        "living_together[cp+kid].months",
+        "custody[0].nights[0].nights"
+      ],
+      "expected": {"taxpayers.you.persons.kid.support.by_taxpayer": 1200}
+    }
+  ],
+  "constructed_facts": "Each example's 'constructed' lists the household facts (ages, amounts, dates, months, nights) that Pub 501 does not state; they were chosen so the example's stated facts decide the outcome. Every other fact is stated in the example, or follows from its stated dates or the example it builds on."
+}

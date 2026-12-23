@@ -1,0 +1,4934 @@
+{
+  "version": "heldout-1",
+  "description": "Held-out EITC scenarios written to eval/scenarios/HELDOUT_SPEC.md. Expected answers come only from the IRS EIC Tables, Pub 596, the 2025 Form 1040 instructions and Rev. Procs. 2024-40/2025-32; no engine or PolicyEngine output was used.",
+  "count": 52,
+  "scenarios": [
+    {
+      "id": "heldout-001",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "Marisol is 31 and single for all of 2025. She is a U.S. citizen with a valid SSN and her main home was in the United States all year. She has no qualifying children, and no one else can claim her as a dependent or qualifying child. Her only income was $9,870 in wages, so her AGI is $9,870. She files as single. How much earned income credit can she claim for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "marisol",
+            "age_at_end_of_year": 31,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 9870
+            },
+            "agi": 9870,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "marisol": {
+            "eligible": true,
+            "credit": 649
+          }
+        }
+      },
+      "source": "Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 30: line 2 (earned $9,870): row 'at least $9,850 but less than $9,900', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $649; line 3 AGI equals line 1, so line 6 = line 2. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6. Pub 596 (2025) Rule 11 age 25 but under 65 (p. 17); Rule 14 main home in U.S. more than half the year (p. 19)."
+    },
+    {
+      "id": "heldout-002",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "Desmond, 38, is unmarried and a U.S. citizen with a valid SSN. His daughter Wren, 6, a U.S. citizen with a valid SSN, lived with him in his home in the United States for all 12 months of 2026; she has no income and files no return. He paid all $15,600 of the cost of keeping up the home and files as head of household. He has one qualifying child. His only income was $21,340 in wages; his AGI is $21,340. What is his 2026 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "desmond",
+            "age_at_end_of_year": 38,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 21340
+            },
+            "agi": 21340,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "wren"
+              ]
+            }
+          },
+          {
+            "id": "wren",
+            "age_at_end_of_year": 6,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "wren",
+            "is": "child",
+            "of": "desmond"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "desmond",
+              "wren"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "desmond",
+              "wren"
+            ],
+            "upkeep_paid_by": {
+              "desmond": 15600
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "eitc": {
+          "desmond": {
+            "eligible": true,
+            "credit": 4427,
+            "qualifying_children": [
+              "wren"
+            ]
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "desmond": {
+              "filing_status": "head_of_household"
+            }
+          }
+        }
+      },
+      "source": "Pub 596 (2026) EIC Table p. 31: line 2 (earned $21,340): row 'at least $21,300 but less than $21,350', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,427; line 3 AGI equals line 1, so line 6 = line 2. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller. Pub 596 (2026) Rule 8 relationship/age/residency/joint return tests (pp. 10-12)."
+    },
+    {
+      "id": "heldout-003",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "Oyelaran (34) and Bettina (33) are married and file a joint 2025 return. Both are U.S. citizens with valid SSNs, and their home was in the United States all year. Their children Kofi (4) and Lena (9), both U.S. citizens with valid SSNs, lived with them all 12 months, have no income and file no return; they have two qualifying children. Oyelaran earned $24,100 in wages and Bettina earned $14,515. They also had $310 of taxable bank interest, so their AGI is $38,925. What earned income credit do they get for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "oyelaran",
+            "age_at_end_of_year": 34,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 24100,
+              "taxable_interest": 310
+            },
+            "agi": 38925,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "bettina",
+              "same_household_as_spouse_at_year_end": true
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "kofi",
+                "lena"
+              ],
+              "joint_with": "bettina"
+            }
+          },
+          {
+            "id": "bettina",
+            "age_at_end_of_year": 33,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 14515
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "oyelaran",
+              "same_household_as_spouse_at_year_end": true
+            }
+          },
+          {
+            "id": "kofi",
+            "age_at_end_of_year": 4,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "lena",
+            "age_at_end_of_year": 9,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kofi",
+            "is": "child",
+            "of": "oyelaran"
+          },
+          {
+            "person": "kofi",
+            "is": "child",
+            "of": "bettina"
+          },
+          {
+            "person": "lena",
+            "is": "child",
+            "of": "oyelaran"
+          },
+          {
+            "person": "lena",
+            "is": "child",
+            "of": "bettina"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "oyelaran",
+              "bettina"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "oyelaran",
+              "kofi"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "bettina",
+              "kofi"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "oyelaran",
+              "lena"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "bettina",
+              "lena"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "oyelaran": {
+            "eligible": true,
+            "credit": 5371,
+            "qualifying_children": [
+              "kofi",
+              "lena"
+            ]
+          }
+        }
+      },
+      "source": "Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 35: line 2 (earned $38,615): row 'at least $38,600 but less than $38,650', column Married filing jointly, 2 children = $5,435; line 5 (AGI $38,925): row 'at least $38,900 but less than $38,950', column Married filing jointly, 2 children = $5,371; line 6 = smaller = $5,371. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6. Interest is investment income of $310, under the $11,950 limit: Pub 596 (2025) Rule 6 and Worksheet 1 (pp. 6-7)."
+    },
+    {
+      "id": "heldout-004",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "Priyanka is 41, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2026. Her three children, ages 2, 7 and 12 (Anouk, Bastien and Calla), are U.S. citizens with valid SSNs, lived with her in her U.S. home all year, have no income and file no return, so she has three qualifying children. She paid all $19,200 of the cost of keeping up the home. She earned $29,780 in wages and received $2,150 of unemployment compensation; her AGI is $31,930. How much EITC can she claim for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "priyanka",
+            "age_at_end_of_year": 41,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 29780,
+              "unemployment": 2150
+            },
+            "agi": 31930,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "anouk",
+                "bastien",
+                "calla"
+              ]
+            }
+          },
+          {
+            "id": "anouk",
+            "age_at_end_of_year": 2,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "bastien",
+            "age_at_end_of_year": 7,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "calla",
+            "age_at_end_of_year": 12,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "anouk",
+            "is": "child",
+            "of": "priyanka"
+          },
+          {
+            "person": "bastien",
+            "is": "child",
+            "of": "priyanka"
+          },
+          {
+            "person": "calla",
+            "is": "child",
+            "of": "priyanka"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "priyanka",
+              "anouk"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "priyanka",
+              "bastien"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "priyanka",
+              "calla"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "priyanka",
+              "anouk",
+              "bastien",
+              "calla"
+            ],
+            "upkeep_paid_by": {
+              "priyanka": 19200
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "priyanka": {
+            "eligible": true,
+            "credit": 6539,
+            "qualifying_children": [
+              "anouk",
+              "bastien",
+              "calla"
+            ]
+          }
+        }
+      },
+      "source": "Pub 596 (2026) EIC Table p. 32, 33: line 2 (earned $29,780): row 'at least $29,750 but less than $29,800', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 3 children = $6,992; line 5 (AGI $31,930): row 'at least $31,900 but less than $31,950', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 3 children = $6,539; line 6 = smaller = $6,539. Earned income is wages only; unemployment counts in AGI but not earned income (Pub 596 (2026) Rule 15 (p. 19)). Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-005",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "Halvard is 58, single, a U.S. citizen with a valid SSN, and lived in the United States all of 2025. He has no qualifying children and no one can claim him as a dependent or qualifying child. His only income was a $12,400 net profit from his repair business (Schedule C line 31, Schedule SE line 3, no optional methods). His Schedule SE shows self-employment tax of $1,752 and a deduction for half of it of $876, so his AGI is $11,524. He files as single. What is his 2025 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "halvard",
+            "age_at_end_of_year": 58,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "self_employment": 12400
+            },
+            "agi": 11524,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "halvard": {
+            "eligible": true,
+            "credit": 580
+          }
+        }
+      },
+      "source": "Earned income = Schedule SE line 3 $12,400 minus line 13 $876 = $11,524 (2025 Form 1040 instructions, EIC Worksheet B (pp. 47-48), lines 1a, 1d, 1e, 4b, 6). Schedule SE: 12,400 x 92.35% = 11,451; x 15.3% = 1,752; half = 876. Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 30: line 2 (earned $11,524): row 'at least $11,500 but less than $11,550', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $580; line 3 AGI equals line 1, so line 6 = line 2; Worksheet B lines 8-9: AGI equals line 6, so line 11 = line 7. Pub 596 (2025) Rule 11 age 25 but under 65 (p. 17)."
+    },
+    {
+      "id": "heldout-006",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "Teodoro (45) and Ama (44) are married, file jointly for 2026, are both U.S. citizens with valid SSNs, and lived in the United States all year. Their son Nilsa, 15, a U.S. citizen with a valid SSN, lived with them all year, has no income and files no return; they have one qualifying child. Teodoro's wages were $19,860 and Ama's were $13,620. They received $640 of ordinary dividends. Their AGI is $34,120. What is their 2026 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "teodoro",
+            "age_at_end_of_year": 45,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 19860,
+              "dividends": 640
+            },
+            "agi": 34120,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "ama",
+              "same_household_as_spouse_at_year_end": true
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "nilsa"
+              ],
+              "joint_with": "ama"
+            }
+          },
+          {
+            "id": "ama",
+            "age_at_end_of_year": 44,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 13620
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "teodoro",
+              "same_household_as_spouse_at_year_end": true
+            }
+          },
+          {
+            "id": "nilsa",
+            "age_at_end_of_year": 15,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "nilsa",
+            "is": "child",
+            "of": "teodoro"
+          },
+          {
+            "person": "nilsa",
+            "is": "child",
+            "of": "ama"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "teodoro",
+              "ama"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "teodoro",
+              "nilsa"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "ama",
+              "nilsa"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "teodoro": {
+            "eligible": true,
+            "credit": 3953,
+            "qualifying_children": [
+              "nilsa"
+            ]
+          }
+        }
+      },
+      "source": "Pub 596 (2026) EIC Table p. 33: line 2 (earned $33,480): row 'at least $33,450 but less than $33,500', column Married filing jointly, 1 child = $4,057; line 5 (AGI $34,120): row 'at least $34,100 but less than $34,150', column Married filing jointly, 1 child = $3,953; line 6 = smaller = $3,953. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller. Dividends $640 are investment income under $12,200 (Pub 596 (2026) Rule 6 and Worksheet 1 (pp. 6-7))."
+    },
+    {
+      "id": "heldout-007",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "Beatriz is 29, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2025. Her children Dario (11) and Elba (16), U.S. citizens with valid SSNs, lived with her in her U.S. home all year, have no income and file no return: two qualifying children. She paid all $7,800 of the cost of keeping up the home. Her wages were $8,740 and she had no other income (AGI $8,740). How much earned income credit does she get for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "beatriz",
+            "age_at_end_of_year": 29,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 8740
+            },
+            "agi": 8740,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "dario",
+                "elba"
+              ]
+            }
+          },
+          {
+            "id": "dario",
+            "age_at_end_of_year": 11,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "elba",
+            "age_at_end_of_year": 16,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "dario",
+            "is": "child",
+            "of": "beatriz"
+          },
+          {
+            "person": "elba",
+            "is": "child",
+            "of": "beatriz"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "beatriz",
+              "dario"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "beatriz",
+              "elba"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "beatriz",
+              "dario",
+              "elba"
+            ],
+            "upkeep_paid_by": {
+              "beatriz": 7800
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "eitc": {
+          "beatriz": {
+            "eligible": true,
+            "credit": 3490,
+            "qualifying_children": [
+              "dario",
+              "elba"
+            ]
+          }
+        },
+        "definitions": {
+          "taxpayers": {
+            "beatriz": {
+              "filing_status": "head_of_household"
+            }
+          }
+        }
+      },
+      "source": "Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 30: line 2 (earned $8,740): row 'at least $8,700 but less than $8,750', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 2 children = $3,490; line 3 AGI equals line 1, so line 6 = line 2. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-008",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "Gunnar, 44, is single, a U.S. citizen with a valid SSN, and lived in the United States all of 2026. He has no qualifying children and nobody can claim him as a dependent or qualifying child. He earned $15,680 in wages, his only income; AGI $15,680. He files as single. What is his 2026 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "gunnar",
+            "age_at_end_of_year": 44,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 15680
+            },
+            "agi": 15680,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "gunnar": {
+            "eligible": true,
+            "credit": 296
+          }
+        }
+      },
+      "source": "Pub 596 (2026) EIC Table p. 30: line 2 (earned $15,680): row 'at least $15,650 but less than $15,700', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $296; line 3 AGI equals line 1, so line 6 = line 2. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller. Pub 596 (2026) Rule 11 age 25 but under 65 (p. 17); Rule 14 main home in U.S. more than half the year (p. 19)."
+    },
+    {
+      "id": "heldout-009",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "Ilse (27) and Rafferty (29) are married and file a joint return for 2026. Both are U.S. citizens with valid SSNs whose home was in the United States all year, and neither can be claimed as a dependent or qualifying child of anyone. They have no qualifying children. Ilse earned $11,430 in wages and Rafferty $8,450; they had $95 of taxable interest. Their AGI is $19,975. How much EITC do they get for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "ilse",
+            "age_at_end_of_year": 27,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 11430,
+              "taxable_interest": 95
+            },
+            "agi": 19975,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "rafferty",
+              "same_household_as_spouse_at_year_end": true
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [],
+              "joint_with": "rafferty"
+            }
+          },
+          {
+            "id": "rafferty",
+            "age_at_end_of_year": 29,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 8450
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "ilse",
+              "same_household_as_spouse_at_year_end": true
+            }
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "ilse",
+              "rafferty"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "ilse": {
+            "eligible": true,
+            "credit": 524
+          }
+        }
+      },
+      "source": "Pub 596 (2026) EIC Table p. 31: line 2 (earned $19,880): row 'at least $19,850 but less than $19,900', column Married filing jointly, 0 children = $531; line 5 (AGI $19,975): row 'at least $19,950 but less than $20,000', column Married filing jointly, 0 children = $524; line 6 = smaller = $524. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller. Pub 596 (2026) Rule 11 age 25 but under 65 (p. 17)."
+    },
+    {
+      "id": "heldout-010",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "Corinne is 46, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2026. Her son Ambrose is 21, a U.S. citizen with a valid SSN, not disabled, and was a full-time college student during the spring and fall semesters of 2026, enrolled full time for at least 5 calendar months during the year. His time away at school counts as a temporary absence, so he lived with her in her U.S. home all 12 months. He has no income and files no return. She has one qualifying child and paid all $16,900 of the cost of keeping up the home. Her wages were $37,260, her only income (AGI $37,260). What is her 2026 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "corinne",
+            "age_at_end_of_year": 46,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 37260
+            },
+            "agi": 37260,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "ambrose"
+              ]
+            }
+          },
+          {
+            "id": "ambrose",
+            "age_at_end_of_year": 21,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            },
+            "full_time_student": true,
+            "permanently_and_totally_disabled": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "ambrose",
+            "is": "child",
+            "of": "corinne"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "corinne",
+              "ambrose"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "corinne",
+              "ambrose"
+            ],
+            "upkeep_paid_by": {
+              "corinne": 16900
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "corinne": {
+            "eligible": true,
+            "credit": 2288,
+            "qualifying_children": [
+              "ambrose"
+            ]
+          }
+        }
+      },
+      "source": "Ambrose meets the age test as a full-time student under 24 and younger than Corinne (Pub 596 (2026) Rule 8 relationship/age/residency/joint return tests (pp. 10-12)). Pub 596 (2026) EIC Table p. 33: line 2 (earned $37,260): row 'at least $37,250 but less than $37,300', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $2,288; line 3 AGI equals line 1, so line 6 = line 2. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-011",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "Yusuf is 33, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2025. His daughter Amira, 5, lived with him in his U.S. home all year, has no income and files no return, but she has an ITIN and no valid SSN, so he has zero qualifying children with valid SSNs. Nobody can claim Yusuf as a dependent or qualifying child. He paid all $10,800 of the cost of keeping up the home. His only income was $14,200 in wages (AGI $14,200). How much earned income credit can he claim for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "yusuf",
+            "age_at_end_of_year": 33,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 14200
+            },
+            "agi": 14200,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "amira"
+              ]
+            }
+          },
+          {
+            "id": "amira",
+            "age_at_end_of_year": 5,
+            "us_citizen_or_national": true,
+            "valid_ssn": false,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "amira",
+            "is": "child",
+            "of": "yusuf"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "yusuf",
+              "amira"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "yusuf",
+              "amira"
+            ],
+            "upkeep_paid_by": {
+              "yusuf": 10800
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "yusuf": {
+            "eligible": true,
+            "credit": 373
+          }
+        }
+      },
+      "source": "Amira can't be counted without a valid SSN, but Yusuf may claim the self-only EIC: Pub 596 (2025) child without a valid SSN: self-only EIC (Rule 2 TIP, p. 6; Rule 8 TIP, p. 13); Rule 11 age 25 but under 65 (p. 17). Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 31: line 2 (earned $14,200): row 'at least $14,200 but less than $14,250', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $373; line 3 AGI equals line 1, so line 6 = line 2 (column for no qualifying children with valid SSNs, per Worksheet A line 2). 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-013",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "Leopold is 52, single, a U.S. citizen with a valid SSN, and lived in the United States all of 2026. He has no qualifying children and no one can claim him as a dependent or qualifying child. He earned $19,539 in wages and had no other income, so AGI is $19,539. Filing status: single. What earned income credit is allowed for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "leopold",
+            "age_at_end_of_year": 52,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 19539
+            },
+            "agi": 19539,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "leopold": {
+            "credit": 2
+          }
+        }
+      },
+      "source": "Pub 596 (2026) EIC Table p. 31: line 2 (earned $19,539): row 'at least $19,500 but less than $19,550', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $2; line 3 AGI equals line 1, so line 6 = line 2 (row footnote: completed phaseout $19,540, Rev. Proc. 2025-32 sec. 3.06; Pub 596 (2026) Rule 15 (p. 19)). Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-014",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "Hyacinth is 39, single, a U.S. citizen with a valid SSN, and lived in the United States all of 2026. She has no qualifying children and no one can claim her as a dependent or qualifying child. She earned $19,540 in wages and had no other income, so AGI is $19,540. Filing status: single. What earned income credit is allowed for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "hyacinth",
+            "age_at_end_of_year": 39,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 19540
+            },
+            "agi": 19540,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "hyacinth": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "Pub 596 (2026) EIC Table p. 31: line 2 (earned $19,540): row 'at least $19,500 but less than $19,550', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $0; line 3 AGI equals line 1, so line 6 = line 2 (row footnote: completed phaseout $19,540, Rev. Proc. 2025-32 sec. 3.06; Pub 596 (2026) Rule 15 (p. 19)). Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-015",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "Ezekiel (40) and Margery (38) are married, file a joint 2025 return, are U.S. citizens with valid SSNs, and lived in the United States all year. Their three children, Fia (5), Gus (8), Hale (13), are U.S. citizens with valid SSNs, lived with them all year, have no income and file no return: three qualifying children. Wages were $41,200 (Ezekiel) and $27,474 (Margery); there was no other income, so AGI is $68,674. What is their 2025 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "ezekiel",
+            "age_at_end_of_year": 40,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 41200
+            },
+            "agi": 68674,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "margery",
+              "same_household_as_spouse_at_year_end": true
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "fia",
+                "gus",
+                "hale"
+              ],
+              "joint_with": "margery"
+            }
+          },
+          {
+            "id": "margery",
+            "age_at_end_of_year": 38,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 27474
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "ezekiel",
+              "same_household_as_spouse_at_year_end": true
+            }
+          },
+          {
+            "id": "fia",
+            "age_at_end_of_year": 5,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "gus",
+            "age_at_end_of_year": 8,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "hale",
+            "age_at_end_of_year": 13,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "fia",
+            "is": "child",
+            "of": "ezekiel"
+          },
+          {
+            "person": "fia",
+            "is": "child",
+            "of": "margery"
+          },
+          {
+            "person": "gus",
+            "is": "child",
+            "of": "ezekiel"
+          },
+          {
+            "person": "gus",
+            "is": "child",
+            "of": "margery"
+          },
+          {
+            "person": "hale",
+            "is": "child",
+            "of": "ezekiel"
+          },
+          {
+            "person": "hale",
+            "is": "child",
+            "of": "margery"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "ezekiel",
+              "margery"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "ezekiel",
+              "fia"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "margery",
+              "fia"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "ezekiel",
+              "gus"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "margery",
+              "gus"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "ezekiel",
+              "hale"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "margery",
+              "hale"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "ezekiel": {
+            "credit": 3
+          }
+        }
+      },
+      "source": "Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 40: line 2 (earned $68,674): row 'at least $68,650 but less than $68,700', column Married filing jointly, 3 children = $3; line 3 AGI equals line 1, so line 6 = line 2 (row footnote: completed phaseout $68,675 MFJ, Rev. Proc. 2024-40 sec. 3.06; Pub 596 (2025) Rule 15 (p. 19)). 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-016",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "Casimir (36) and Dagny (35) are married, file a joint 2025 return, are U.S. citizens with valid SSNs, and lived in the United States all year. Their three children, Ines (3), Joss (10), Kit (14), are U.S. citizens with valid SSNs, lived with them all year, have no income and file no return: three qualifying children. Wages were $39,925 (Casimir) and $28,750 (Dagny); there was no other income, so AGI is $68,675. What is their 2025 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "casimir",
+            "age_at_end_of_year": 36,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 39925
+            },
+            "agi": 68675,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "dagny",
+              "same_household_as_spouse_at_year_end": true
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "ines",
+                "joss",
+                "kit"
+              ],
+              "joint_with": "dagny"
+            }
+          },
+          {
+            "id": "dagny",
+            "age_at_end_of_year": 35,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 28750
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "casimir",
+              "same_household_as_spouse_at_year_end": true
+            }
+          },
+          {
+            "id": "ines",
+            "age_at_end_of_year": 3,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "joss",
+            "age_at_end_of_year": 10,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "kit",
+            "age_at_end_of_year": 14,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "ines",
+            "is": "child",
+            "of": "casimir"
+          },
+          {
+            "person": "ines",
+            "is": "child",
+            "of": "dagny"
+          },
+          {
+            "person": "joss",
+            "is": "child",
+            "of": "casimir"
+          },
+          {
+            "person": "joss",
+            "is": "child",
+            "of": "dagny"
+          },
+          {
+            "person": "kit",
+            "is": "child",
+            "of": "casimir"
+          },
+          {
+            "person": "kit",
+            "is": "child",
+            "of": "dagny"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "casimir",
+              "dagny"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "casimir",
+              "ines"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "dagny",
+              "ines"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "casimir",
+              "joss"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "dagny",
+              "joss"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "casimir",
+              "kit"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "dagny",
+              "kit"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "casimir": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 40: line 2 (earned $68,675): row 'at least $68,650 but less than $68,700', column Married filing jointly, 3 children = $0; line 3 AGI equals line 1, so line 6 = line 2 (row footnote: completed phaseout $68,675 MFJ, Rev. Proc. 2024-40 sec. 3.06; Pub 596 (2025) Rule 15 (p. 19)). 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-017",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "Rosalind is 30, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2025. Lark, 7, Rosalind's child and a U.S. citizen with a valid SSN, lived with Rosalind in a U.S. home all year, has no income and files no return: one qualifying child. Rosalind paid all $12,100 of the cost of keeping up the home. Wages: $23,349, the only income (AGI $23,349). How much EITC for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "rosalind",
+            "age_at_end_of_year": 30,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 23349
+            },
+            "agi": 23349,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "lark"
+              ]
+            }
+          },
+          {
+            "id": "lark",
+            "age_at_end_of_year": 7,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "lark",
+            "is": "child",
+            "of": "rosalind"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "rosalind",
+              "lark"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "rosalind",
+              "lark"
+            ],
+            "upkeep_paid_by": {
+              "rosalind": 12100
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "rosalind": {
+            "eligible": true,
+            "credit": 4328
+          }
+        }
+      },
+      "source": "Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 32: line 2 (earned $23,349): row 'at least $23,300 but less than $23,350', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,328; line 3 AGI equals line 1, so line 6 = line 2. Threshold phaseout amount $23,350 (Rev. Proc. 2024-40 sec. 3.06). 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-018",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "Fitzgerald is 42, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2025. Mika, 12, Fitzgerald's child and a U.S. citizen with a valid SSN, lived with Fitzgerald in a U.S. home all year, has no income and files no return: one qualifying child. Fitzgerald paid all $13,300 of the cost of keeping up the home. Wages: $23,350, the only income (AGI $23,350). How much EITC for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "fitzgerald",
+            "age_at_end_of_year": 42,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 23350
+            },
+            "agi": 23350,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "mika"
+              ]
+            }
+          },
+          {
+            "id": "mika",
+            "age_at_end_of_year": 12,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "mika",
+            "is": "child",
+            "of": "fitzgerald"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "fitzgerald",
+              "mika"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "fitzgerald",
+              "mika"
+            ],
+            "upkeep_paid_by": {
+              "fitzgerald": 13300
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "fitzgerald": {
+            "eligible": true,
+            "credit": 4324
+          }
+        }
+      },
+      "source": "Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 32: line 2 (earned $23,350): row 'at least $23,350 but less than $23,400', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,324; line 3 AGI equals line 1, so line 6 = line 2. Threshold phaseout amount $23,350 (Rev. Proc. 2024-40 sec. 3.06). 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-019",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "Anselm (26) and Clio (25) are married, file jointly for 2026, are U.S. citizens with valid SSNs, and lived in the United States all year. Their children Noor (1) and Oskar (3), U.S. citizens with valid SSNs, lived with them all year, have no income and file no return: two qualifying children. Anselm earned $10,100 and Clio $8,189 in wages, their only income; AGI $18,289. What earned income credit do they get for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "anselm",
+            "age_at_end_of_year": 26,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 10100
+            },
+            "agi": 18289,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "clio",
+              "same_household_as_spouse_at_year_end": true
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "noor",
+                "oskar"
+              ],
+              "joint_with": "clio"
+            }
+          },
+          {
+            "id": "clio",
+            "age_at_end_of_year": 25,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 8189
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "anselm",
+              "same_household_as_spouse_at_year_end": true
+            }
+          },
+          {
+            "id": "noor",
+            "age_at_end_of_year": 1,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "oskar",
+            "age_at_end_of_year": 3,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "noor",
+            "is": "child",
+            "of": "anselm"
+          },
+          {
+            "person": "noor",
+            "is": "child",
+            "of": "clio"
+          },
+          {
+            "person": "oskar",
+            "is": "child",
+            "of": "anselm"
+          },
+          {
+            "person": "oskar",
+            "is": "child",
+            "of": "clio"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "anselm",
+              "clio"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "anselm",
+              "noor"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "clio",
+              "noor"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "anselm",
+              "oskar"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "clio",
+              "oskar"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "anselm": {
+            "eligible": true,
+            "credit": 7316
+          }
+        }
+      },
+      "source": "Earned income amount for two children is $18,290 (Rev. Proc. 2025-32 sec. 3.06); $18,289 is $1 below it. Pub 596 (2026) EIC Table p. 30: line 2 (earned $18,289): row 'at least $18,250 but less than $18,300', column Married filing jointly, 2 children = $7,316; line 3 AGI equals line 1, so line 6 = line 2. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-020",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "Viveka is 50, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2025. Her daughter Pia, 14, a U.S. citizen with a valid SSN, lived with her in her U.S. home all year, has no income and files no return: one qualifying child. Viveka paid all $14,000 of the cost of keeping up the home. She earned $19,500 in wages and had $11,950 of taxable interest, her only investment income; AGI $31,450. What is her 2025 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "viveka",
+            "age_at_end_of_year": 50,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 19500,
+              "taxable_interest": 11950
+            },
+            "agi": 31450,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "pia"
+              ]
+            }
+          },
+          {
+            "id": "pia",
+            "age_at_end_of_year": 14,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "pia",
+            "is": "child",
+            "of": "viveka"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "viveka",
+              "pia"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "viveka",
+              "pia"
+            ],
+            "upkeep_paid_by": {
+              "viveka": 14000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "viveka": {
+            "eligible": true,
+            "credit": 3030
+          }
+        }
+      },
+      "source": "Investment income $11,950 is not more than $11,950 (Worksheet 1 line 1 and lines 14-15; Pub 596 (2025) Rule 6 and Worksheet 1 (pp. 6-7)). Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 32, 34: line 2 (earned $19,500): row 'at least $19,500 but less than $19,550', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,328; line 5 (AGI $31,450): row 'at least $31,450 but less than $31,500', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,030; line 6 = smaller = $3,030. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-021",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "Lucius is 47, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2026. His sons Quinn (9) and Remy (13), U.S. citizens with valid SSNs, lived with him in his U.S. home all year, have no income and file no return: two qualifying children. He paid all $18,000 of the cost of keeping up the home. He earned $26,000 in wages and received $12,201 of ordinary dividends, his only investment income; AGI $38,201. How much EITC can he claim for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "lucius",
+            "age_at_end_of_year": 47,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 26000,
+              "dividends": 12201
+            },
+            "agi": 38201,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "quinn",
+                "remy"
+              ]
+            }
+          },
+          {
+            "id": "quinn",
+            "age_at_end_of_year": 9,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "remy",
+            "age_at_end_of_year": 13,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "quinn",
+            "is": "child",
+            "of": "lucius"
+          },
+          {
+            "person": "remy",
+            "is": "child",
+            "of": "lucius"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "lucius",
+              "quinn"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "lucius",
+              "remy"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "lucius",
+              "quinn",
+              "remy"
+            ],
+            "upkeep_paid_by": {
+              "lucius": 18000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "lucius": {
+            "eligible": false,
+            "credit": 0
+          }
+        }
+      },
+      "source": "Investment income $12,201 is more than $12,200, so no credit (Worksheet 1 lines 3, 14-15; Pub 596 (2026) Rule 6 and Worksheet 1 (pp. 6-7); Rev. Proc. 2025-32 sec. 3.06(2))."
+    },
+    {
+      "id": "heldout-022",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "Juniper is 24 at the end of 2025, single, a U.S. citizen with a valid SSN, and lived in the United States all year. She has no qualifying children, is not a student, and no one can claim her as a dependent or qualifying child. She earned $7,300 in wages, her only income (AGI $7,300). She files as single. What earned income credit can she claim for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "juniper",
+            "age_at_end_of_year": 24,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 7300
+            },
+            "agi": 7300,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            },
+            "full_time_student": false
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "juniper": {
+            "eligible": false,
+            "credit": 0
+          }
+        }
+      },
+      "source": "Without a qualifying child the filer must be at least 25 but under 65 at the end of 2025; 24 fails (Pub 596 (2025) Rule 11 age 25 but under 65 (p. 17))."
+    },
+    {
+      "id": "heldout-023",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "Barnaby is 64 at the end of 2026, single, a U.S. citizen with a valid SSN, and lived in the United States all year. He has no qualifying children and no one can claim him as a dependent or qualifying child. His only income was $6,210 in wages (AGI $6,210). He files as single. What is his 2026 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "barnaby",
+            "age_at_end_of_year": 64,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 6210
+            },
+            "agi": 6210,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "barnaby": {
+            "eligible": true,
+            "credit": 476
+          }
+        }
+      },
+      "source": "Age 64 is under 65 (Pub 596 (2026) Rule 11 age 25 but under 65 (p. 17)). Pub 596 (2026) EIC Table p. 29: line 2 (earned $6,210): row 'at least $6,200 but less than $6,250', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $476; line 3 AGI equals line 1, so line 6 = line 2. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-024",
+      "category": "boundary",
+      "tax_year": 2026,
+      "prompt": "Philippa is 37, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2026. Her son Ozias turned 18 in 2026 and is 18 at year end; he is a U.S. citizen with a valid SSN, not a student, not disabled, lived with her in her U.S. home all year, has no income and files no return. She has one qualifying child and paid all $9,900 of the cost of keeping up the home. Her wages were $12,450, her only income (AGI $12,450). What is her 2026 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "philippa",
+            "age_at_end_of_year": 37,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 12450
+            },
+            "agi": 12450,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "ozias"
+              ]
+            }
+          },
+          {
+            "id": "ozias",
+            "age_at_end_of_year": 18,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            },
+            "full_time_student": false,
+            "permanently_and_totally_disabled": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "ozias",
+            "is": "child",
+            "of": "philippa"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "philippa",
+              "ozias"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "philippa",
+              "ozias"
+            ],
+            "upkeep_paid_by": {
+              "philippa": 9900
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "philippa": {
+            "eligible": true,
+            "credit": 4242,
+            "qualifying_children": [
+              "ozias"
+            ]
+          }
+        }
+      },
+      "source": "Age test: under 19 at the end of the year and younger than the filer (Pub 596 (2026) Rule 8 relationship/age/residency/joint return tests (pp. 10-12)). Pub 596 (2026) EIC Table p. 30: line 2 (earned $12,450): row 'at least $12,450 but less than $12,500', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,242; line 3 AGI equals line 1, so line 6 = line 2. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-025",
+      "category": "boundary",
+      "tax_year": 2025,
+      "prompt": "Thelonius is 41, single, a U.S. citizen with a valid SSN, and lived in the United States all of 2025. His son Caspian is 19 at the end of 2025, a U.S. citizen with a valid SSN, not a student and not disabled; Caspian lived with him all year, earned $6,800 in wages and files no return. Caspian is therefore not a qualifying child, so Thelonius has no qualifying children, and no one can claim Thelonius as a dependent or qualifying child. Thelonius earned $17,000 in wages, his only income (AGI $17,000), and files as single. How much earned income credit can he claim for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "thelonius",
+            "age_at_end_of_year": 41,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 17000
+            },
+            "agi": 17000,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "caspian",
+            "age_at_end_of_year": 19,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "income": {
+              "wages": 6800
+            },
+            "tax_return": {
+              "files": false
+            },
+            "full_time_student": false,
+            "permanently_and_totally_disabled": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "caspian",
+            "is": "child",
+            "of": "thelonius"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "thelonius",
+              "caspian"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "thelonius": {
+            "eligible": true,
+            "credit": 159
+          }
+        }
+      },
+      "source": "Caspian fails the age test (19, not a student, not disabled; Pub 596 (2025) Rule 8 relationship/age/residency/joint return tests (pp. 10-12)), so the no-child column applies; Thelonius is 25-64 (Pub 596 (2025) Rule 11 age 25 but under 65 (p. 17)). Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 31: line 2 (earned $17,000): row 'at least $17,000 but less than $17,050', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $159; line 3 AGI equals line 1, so line 6 = line 2. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-026",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "In 2025 Nadia (23) lived all year with her son Rafe (2) in the U.S. home of her mother Ursula (49), who paid all the cost of keeping it up. All three are U.S. citizens with valid SSNs. Nadia is unmarried, not a student, and earned $11,300 in wages (AGI $11,300), so no one can claim her. Ursula is unmarried and earned $34,800 in wages (AGI $34,800). Rafe has no income and files no return; his father did not live with them. Nadia and Ursula both file as single and each claims Rafe as a qualifying child, so each says she has one qualifying child. Who gets to treat Rafe as a qualifying child, and what EITC does each of them get for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "nadia",
+            "age_at_end_of_year": 23,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 11300
+            },
+            "agi": 11300,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "rafe"
+              ]
+            },
+            "full_time_student": false
+          },
+          {
+            "id": "ursula",
+            "age_at_end_of_year": 49,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 34800
+            },
+            "agi": 34800,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "rafe"
+              ]
+            }
+          },
+          {
+            "id": "rafe",
+            "age_at_end_of_year": 2,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "rafe",
+            "is": "child",
+            "of": "nadia"
+          },
+          {
+            "person": "rafe",
+            "is": "grandchild",
+            "of": "ursula"
+          },
+          {
+            "person": "nadia",
+            "is": "child",
+            "of": "ursula"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "nadia",
+              "rafe"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "ursula",
+              "rafe"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "nadia",
+              "ursula"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "nadia",
+              "ursula",
+              "rafe"
+            ],
+            "upkeep_paid_by": {
+              "ursula": 21000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "rafe": {
+              "winner": "nadia",
+              "winner_for_eitc": "nadia"
+            }
+          }
+        },
+        "eitc": {
+          "nadia": {
+            "credit": 3851
+          },
+          "ursula": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "Only one claimant is the parent, so Rafe is Nadia's qualifying child (Pub 596 (2025) Rule 9 tiebreaker rules (p. 14)). Nadia: Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 30: line 2 (earned $11,300): row 'at least $11,300 but less than $11,350', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,851; line 3 AGI equals line 1, so line 6 = line 2. Ursula has no qualifying child; $34,800 is above the $19,104 no-child limit (Pub 596 (2025) Rule 15 (p. 19)), credit $0."
+    },
+    {
+      "id": "heldout-027",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "Emeric (29) and Solveig (27) are not married to each other and lived together all of 2026 in a U.S. home with their daughter Maren (4); each paid half the household costs and each files as single. All three are U.S. citizens with valid SSNs. Maren slept all 365 nights in that home with both parents, has no income and files no return. Emeric's wages were $28,450 (AGI $28,450); Solveig's were $19,900 (AGI $19,900). Both parents claim Maren, so each lists one qualifying child. Which parent can treat Maren as a qualifying child, and what is each parent's 2026 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "emeric",
+            "age_at_end_of_year": 29,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 28450
+            },
+            "agi": 28450,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "maren"
+              ]
+            }
+          },
+          {
+            "id": "solveig",
+            "age_at_end_of_year": 27,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 19900
+            },
+            "agi": 19900,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "maren"
+              ]
+            }
+          },
+          {
+            "id": "maren",
+            "age_at_end_of_year": 4,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "maren",
+            "is": "child",
+            "of": "emeric"
+          },
+          {
+            "person": "maren",
+            "is": "child",
+            "of": "solveig"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "emeric",
+              "maren"
+            ],
+            "months": 12,
+            "months_in_united_states": 12,
+            "nights": 365
+          },
+          {
+            "people": [
+              "solveig",
+              "maren"
+            ],
+            "months": 12,
+            "months_in_united_states": 12,
+            "nights": 365
+          },
+          {
+            "people": [
+              "emeric",
+              "solveig"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "emeric",
+              "solveig",
+              "maren"
+            ],
+            "upkeep_paid_by": {
+              "emeric": 9000,
+              "solveig": 9000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "maren": {
+              "winner": "emeric",
+              "winner_for_eitc": "emeric"
+            }
+          }
+        },
+        "eitc": {
+          "emeric": {
+            "credit": 3694
+          },
+          "solveig": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "Parents not filing jointly, equal time, so the parent with the higher AGI wins (Pub 596 (2026) Rule 9 tiebreaker rules (p. 14)). Emeric: Pub 596 (2026) EIC Table p. 32: line 2 (earned $28,450): row 'at least $28,450 but less than $28,500', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,694; line 3 AGI equals line 1, so line 6 = line 2. Solveig may claim only the self-only EIC (Pub 596 (2026) Reminders, Self-only EIC (p. 3)); $19,900 is not less than the $19,540 no-child limit (Pub 596 (2026) Rule 15 (p. 19)), credit $0."
+    },
+    {
+      "id": "heldout-028",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "Ottilie (31) and Bram (33) are unmarried U.S. citizens with valid SSNs. They lived together with their son Jory (6, U.S. citizen, valid SSN, no income, files no return) in a U.S. home from January 1 through September 30, 2025. Bram moved out on October 1 and Jory stayed with Ottilie, so Jory lived 12 months (365 nights) with Ottilie and 9 months (273 nights) with Bram. Both file as single and both claim Jory, each listing one qualifying child. Ottilie's wages were $17,650 (AGI $17,650); Bram's were $31,200 (AGI $31,200). Who can treat Jory as a qualifying child, and what EITC does each get for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "ottilie",
+            "age_at_end_of_year": 31,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 17650
+            },
+            "agi": 17650,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "jory"
+              ]
+            }
+          },
+          {
+            "id": "bram",
+            "age_at_end_of_year": 33,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 31200
+            },
+            "agi": 31200,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "jory"
+              ]
+            }
+          },
+          {
+            "id": "jory",
+            "age_at_end_of_year": 6,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "jory",
+            "is": "child",
+            "of": "ottilie"
+          },
+          {
+            "person": "jory",
+            "is": "child",
+            "of": "bram"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "ottilie",
+              "jory"
+            ],
+            "months": 12,
+            "months_in_united_states": 12,
+            "nights": 365
+          },
+          {
+            "people": [
+              "bram",
+              "jory"
+            ],
+            "months": 9,
+            "months_in_united_states": 9,
+            "nights": 273
+          },
+          {
+            "people": [
+              "ottilie",
+              "bram"
+            ],
+            "months": 9,
+            "months_in_united_states": 9
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "jory": {
+              "winner": "ottilie",
+              "winner_for_eitc": "ottilie"
+            }
+          }
+        },
+        "eitc": {
+          "ottilie": {
+            "credit": 4328
+          },
+          "bram": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "Both parents claim; the child lived longer with Ottilie, so she wins regardless of AGI (Pub 596 (2025) Rule 9 tiebreaker rules (p. 14)). Ottilie: Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 31: line 2 (earned $17,650): row 'at least $17,650 but less than $17,700', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,328; line 3 AGI equals line 1, so line 6 = line 2. Bram: no qualifying child, $31,200 is above the $19,104 no-child limit, credit $0."
+    },
+    {
+      "id": "heldout-029",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "Tobiah (10) lived all of 2026 in a U.S. home with his grandmother Philomena (61) and his aunt Rosamund (34), Philomena's daughter. Neither of Tobiah's parents lived with him at any time in 2026. All three are U.S. citizens with valid SSNs; Tobiah has no income and files no return. Philomena is unmarried and earned $26,700 in wages (AGI $26,700); Rosamund is unmarried, not permanently and totally disabled, and earned $30,950 (AGI $30,950), so no one can claim her as a dependent. Both file as single and both claim Tobiah, each listing one qualifying child. Who may treat Tobiah as a qualifying child, and what is each one's 2026 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "philomena",
+            "age_at_end_of_year": 61,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 26700
+            },
+            "agi": 26700,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "tobiah"
+              ]
+            }
+          },
+          {
+            "id": "rosamund",
+            "age_at_end_of_year": 34,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 30950
+            },
+            "agi": 30950,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "tobiah"
+              ]
+            }
+          },
+          {
+            "id": "tobiah",
+            "age_at_end_of_year": 10,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "tobiah",
+            "is": "grandchild",
+            "of": "philomena"
+          },
+          {
+            "person": "tobiah",
+            "is": "niece_or_nephew",
+            "of": "rosamund"
+          },
+          {
+            "person": "rosamund",
+            "is": "child",
+            "of": "philomena"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "philomena",
+              "tobiah"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "rosamund",
+              "tobiah"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "philomena",
+              "rosamund"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "tobiah": {
+              "winner": "rosamund",
+              "winner_for_eitc": "rosamund"
+            }
+          }
+        },
+        "eitc": {
+          "rosamund": {
+            "credit": 3295
+          },
+          "philomena": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "No parent can claim, so the claimant with the highest AGI wins (Pub 596 (2026) Rule 9 tiebreaker rules (p. 14)). Rosamund: Pub 596 (2026) EIC Table p. 32: line 2 (earned $30,950): row 'at least $30,950 but less than $31,000', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,295; line 3 AGI equals line 1, so line 6 = line 2. Philomena: no qualifying child, $26,700 is above the $19,540 no-child limit, credit $0."
+    },
+    {
+      "id": "heldout-030",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "Linnea (26) and her son Arlo (7) lived all of 2025 in the U.S. home of her father Cornelius (55). All three are U.S. citizens with valid SSNs. Linnea is unmarried, not a student, and earned $15,800 in wages (AGI $15,800), so no one can claim her as a dependent; she files as single and does not claim Arlo, listing no qualifying children. Cornelius is unmarried, earned $39,400 in wages (AGI $39,400), files as single and claims Arlo, listing one qualifying child. Arlo has no income and files no return; his father never lived with him. Who can treat Arlo as a qualifying child, and what EITC can Cornelius and Linnea each claim for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "linnea",
+            "age_at_end_of_year": 26,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 15800
+            },
+            "agi": 15800,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            },
+            "full_time_student": false
+          },
+          {
+            "id": "cornelius",
+            "age_at_end_of_year": 55,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 39400
+            },
+            "agi": 39400,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "arlo"
+              ]
+            }
+          },
+          {
+            "id": "arlo",
+            "age_at_end_of_year": 7,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "arlo",
+            "is": "child",
+            "of": "linnea"
+          },
+          {
+            "person": "arlo",
+            "is": "grandchild",
+            "of": "cornelius"
+          },
+          {
+            "person": "linnea",
+            "is": "child",
+            "of": "cornelius"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "linnea",
+              "arlo"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "cornelius",
+              "arlo"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "linnea",
+              "cornelius"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "arlo": {
+              "winner": "cornelius",
+              "winner_for_eitc": "cornelius"
+            }
+          }
+        },
+        "eitc": {
+          "cornelius": {
+            "credit": 1759
+          },
+          "linnea": {
+            "credit": 251
+          }
+        }
+      },
+      "source": "The parent can claim but doesn't; Cornelius's AGI ($39,400) is higher than the parent's ($15,800), so he may (Pub 596 (2025) Rule 9 tiebreaker rules (p. 14)). Cornelius: Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 35: line 2 (earned $39,400): row 'at least $39,400 but less than $39,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $1,759; line 3 AGI equals line 1, so line 6 = line 2. Linnea, whose qualifying child is treated as another's under the tiebreaker rules, may take the self-only EIC (Pub 596 (2025) Reminders, Self-only EIC (p. 3); Rule 11 age 25 but under 65 (p. 17)): Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 31: line 2 (earned $15,800): row 'at least $15,800 but less than $15,850', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $251; line 3 AGI equals line 1, so line 6 = line 2."
+    },
+    {
+      "id": "heldout-031",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "Wendeline (32) and Dorian (34) are not married and lived together all of 2026 in a U.S. home with their children Ivo (3) and Saskia (8), who slept all 365 nights there with both parents. All four are U.S. citizens with valid SSNs; the children have no income and file no return. Each parent files as single and each claims both children, listing two qualifying children. Wendeline earned $21,000 in wages and received $6,000 of unemployment compensation (AGI $27,000). Dorian earned $25,500 in wages (AGI $25,500). Who can treat the children as qualifying children, and what is each parent's 2026 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "wendeline",
+            "age_at_end_of_year": 32,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 21000,
+              "unemployment": 6000
+            },
+            "agi": 27000,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "ivo",
+                "saskia"
+              ]
+            }
+          },
+          {
+            "id": "dorian",
+            "age_at_end_of_year": 34,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 25500
+            },
+            "agi": 25500,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "ivo",
+                "saskia"
+              ]
+            }
+          },
+          {
+            "id": "ivo",
+            "age_at_end_of_year": 3,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "saskia",
+            "age_at_end_of_year": 8,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "ivo",
+            "is": "child",
+            "of": "wendeline"
+          },
+          {
+            "person": "ivo",
+            "is": "child",
+            "of": "dorian"
+          },
+          {
+            "person": "saskia",
+            "is": "child",
+            "of": "wendeline"
+          },
+          {
+            "person": "saskia",
+            "is": "child",
+            "of": "dorian"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "wendeline",
+              "ivo"
+            ],
+            "months": 12,
+            "months_in_united_states": 12,
+            "nights": 365
+          },
+          {
+            "people": [
+              "dorian",
+              "ivo"
+            ],
+            "months": 12,
+            "months_in_united_states": 12,
+            "nights": 365
+          },
+          {
+            "people": [
+              "wendeline",
+              "saskia"
+            ],
+            "months": 12,
+            "months_in_united_states": 12,
+            "nights": 365
+          },
+          {
+            "people": [
+              "dorian",
+              "saskia"
+            ],
+            "months": 12,
+            "months_in_united_states": 12,
+            "nights": 365
+          },
+          {
+            "people": [
+              "wendeline",
+              "dorian"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "ivo": {
+              "winner": "wendeline",
+              "winner_for_eitc": "wendeline"
+            },
+            "saskia": {
+              "winner": "wendeline",
+              "winner_for_eitc": "wendeline"
+            }
+          }
+        },
+        "eitc": {
+          "wendeline": {
+            "credit": 6656
+          },
+          "dorian": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "Equal time with both parents, so the higher AGI wins; AGI includes unemployment, $27,000 > $25,500 (Pub 596 (2026) Rule 9 tiebreaker rules (p. 14)). Wendeline: Pub 596 (2026) EIC Table p. 31, 32: line 2 (earned $21,000): row 'at least $21,000 but less than $21,050', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 2 children = $7,316; line 5 (AGI $27,000): row 'at least $27,000 but less than $27,050', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 2 children = $6,656; line 6 = smaller = $6,656. Dorian: no qualifying child, $25,500 is above the $19,540 no-child limit, credit $0."
+    },
+    {
+      "id": "heldout-032",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "Henrietta (29) lived all of 2025 in a U.S. home with her children Pell (5) and Quilla (9) and her brother Ignatius (30). All four are U.S. citizens with valid SSNs; the children have no income and file no return, and their father did not live with them. Henrietta is unmarried, not permanently and totally disabled, and earned $18,300 in wages (AGI $18,300), so no one can claim her as a dependent; she files as single and claims both children (two qualifying children). Ignatius is unmarried, earned $42,000 in wages (AGI $42,000), files as single, and claims Quilla (one qualifying child). Who can treat each child as a qualifying child, and what EITC does each adult get for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "henrietta",
+            "age_at_end_of_year": 29,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 18300
+            },
+            "agi": 18300,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "pell",
+                "quilla"
+              ]
+            }
+          },
+          {
+            "id": "ignatius",
+            "age_at_end_of_year": 30,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 42000
+            },
+            "agi": 42000,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "quilla"
+              ]
+            }
+          },
+          {
+            "id": "pell",
+            "age_at_end_of_year": 5,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "quilla",
+            "age_at_end_of_year": 9,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "pell",
+            "is": "child",
+            "of": "henrietta"
+          },
+          {
+            "person": "quilla",
+            "is": "child",
+            "of": "henrietta"
+          },
+          {
+            "person": "pell",
+            "is": "niece_or_nephew",
+            "of": "ignatius"
+          },
+          {
+            "person": "quilla",
+            "is": "niece_or_nephew",
+            "of": "ignatius"
+          },
+          {
+            "person": "henrietta",
+            "is": "sibling",
+            "of": "ignatius"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "henrietta",
+              "pell"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "henrietta",
+              "quilla"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "ignatius",
+              "pell"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "ignatius",
+              "quilla"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "henrietta",
+              "ignatius"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "pell": {
+              "winner": "henrietta",
+              "winner_for_eitc": "henrietta"
+            },
+            "quilla": {
+              "winner": "henrietta",
+              "winner_for_eitc": "henrietta"
+            }
+          }
+        },
+        "eitc": {
+          "henrietta": {
+            "credit": 7152
+          },
+          "ignatius": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "Only Henrietta is a parent, so both children are hers even though Ignatius's AGI is higher (Pub 596 (2025) Rule 9 tiebreaker rules (p. 14)). Henrietta: Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 31: line 2 (earned $18,300): row 'at least $18,300 but less than $18,350', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 2 children = $7,152; line 3 AGI equals line 1, so line 6 = line 2. Ignatius: no qualifying child, $42,000 is above the $19,104 no-child limit, credit $0."
+    },
+    {
+      "id": "heldout-033",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2026,
+      "prompt": "Fennimore (12) lived all of 2026 in a U.S. home with his sister Clementine (22) and their grandmother Imelda (63); neither parent lived with them at any time in 2026. All three are U.S. citizens with valid SSNs; Fennimore has no income and files no return. Clementine is unmarried, not a student, not permanently and totally disabled, and earned $33,000 in wages (AGI $33,000), so no one can claim her as a dependent. Imelda is unmarried and earned $20,400 in wages (AGI $20,400). Both file as single and both claim Fennimore, each listing one qualifying child. Who may treat Fennimore as a qualifying child, and what is each one's 2026 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "clementine",
+            "age_at_end_of_year": 22,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 33000
+            },
+            "agi": 33000,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "fennimore"
+              ]
+            },
+            "full_time_student": false
+          },
+          {
+            "id": "imelda",
+            "age_at_end_of_year": 63,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 20400
+            },
+            "agi": 20400,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "fennimore"
+              ]
+            }
+          },
+          {
+            "id": "fennimore",
+            "age_at_end_of_year": 12,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "fennimore",
+            "is": "sibling",
+            "of": "clementine"
+          },
+          {
+            "person": "fennimore",
+            "is": "grandchild",
+            "of": "imelda"
+          },
+          {
+            "person": "clementine",
+            "is": "grandchild",
+            "of": "imelda"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "clementine",
+              "fennimore"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "imelda",
+              "fennimore"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "clementine",
+              "imelda"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "fennimore": {
+              "winner": "clementine",
+              "winner_for_eitc": "clementine"
+            }
+          }
+        },
+        "eitc": {
+          "clementine": {
+            "credit": 2967
+          },
+          "imelda": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "No parent can claim; highest AGI wins (Pub 596 (2026) Rule 9 tiebreaker rules (p. 14)). Clementine: Pub 596 (2026) EIC Table p. 33: line 2 (earned $33,000): row 'at least $33,000 but less than $33,050', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $2,967; line 3 AGI equals line 1, so line 6 = line 2. Imelda: no qualifying child, $20,400 is above the $19,540 no-child limit, credit $0."
+    },
+    {
+      "id": "heldout-034",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "Odalys (11) lived all of 2025 in a U.S. home with her grandfather Leofric (58) and her aunt Marguerite (37), Leofric's daughter; neither parent lived with her at any time in 2025. All three are U.S. citizens with valid SSNs; Odalys has no income and files no return. Leofric is unmarried, earned $24,000 in wages and had $3,100 of taxable interest (AGI $27,100). Marguerite is unmarried and earned $26,500 in wages (AGI $26,500). Both file as single and both claim Odalys, each listing one qualifying child. Who may treat Odalys as a qualifying child, and what EITC does each receive for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "leofric",
+            "age_at_end_of_year": 58,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 24000,
+              "taxable_interest": 3100
+            },
+            "agi": 27100,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "odalys"
+              ]
+            }
+          },
+          {
+            "id": "marguerite",
+            "age_at_end_of_year": 37,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 26500
+            },
+            "agi": 26500,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "odalys"
+              ]
+            }
+          },
+          {
+            "id": "odalys",
+            "age_at_end_of_year": 11,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "odalys",
+            "is": "grandchild",
+            "of": "leofric"
+          },
+          {
+            "person": "odalys",
+            "is": "niece_or_nephew",
+            "of": "marguerite"
+          },
+          {
+            "person": "marguerite",
+            "is": "child",
+            "of": "leofric"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "leofric",
+              "odalys"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "marguerite",
+              "odalys"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "leofric",
+              "marguerite"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "odalys": {
+              "winner": "leofric",
+              "winner_for_eitc": "leofric"
+            }
+          }
+        },
+        "eitc": {
+          "leofric": {
+            "credit": 3725
+          },
+          "marguerite": {
+            "credit": 0
+          }
+        }
+      },
+      "source": "No parent can claim; highest AGI wins, and AGI includes the interest: $27,100 > $26,500 (Pub 596 (2025) Rule 9 tiebreaker rules (p. 14)). Leofric: Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 32, 33: line 2 (earned $24,000): row 'at least $24,000 but less than $24,050', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,220; line 5 (AGI $27,100): row 'at least $27,100 but less than $27,150', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,725; line 6 = smaller = $3,725. Marguerite: no qualifying child, $26,500 is above the $19,104 no-child limit, credit $0."
+    },
+    {
+      "id": "heldout-035",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "Cosima is 28, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2025. Her son Thibault, 3, a U.S. citizen, lived with her in her U.S. home all year, has no income and files no return. Nobody can claim Cosima as a dependent or qualifying child. She paid all $11,500 of the cost of keeping up the home. Her only income was $16,400 in wages (AGI $16,400). How much earned income credit can she claim for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "cosima",
+            "age_at_end_of_year": 28,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 16400
+            },
+            "agi": 16400,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "thibault"
+              ]
+            }
+          },
+          {
+            "id": "thibault",
+            "age_at_end_of_year": 3,
+            "us_citizen_or_national": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "thibault",
+            "is": "child",
+            "of": "cosima"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "cosima",
+              "thibault"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "cosima",
+              "thibault"
+            ],
+            "upkeep_paid_by": {
+              "cosima": 11500
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "valid_ssn",
+            "changes_answer": true,
+            "unit": "cosima",
+            "branch_credits": [
+              205,
+              4328
+            ]
+          }
+        ]
+      },
+      "source": "Unstated: whether Thibault has a valid SSN (Pub 596 (2025) Rule 2 valid SSN (p. 5); child without a valid SSN: self-only EIC (Rule 2 TIP, p. 6; Rule 8 TIP, p. 13)). With SSN: Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 31: line 2 (earned $16,400): row 'at least $16,400 but less than $16,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,328; line 3 AGI equals line 1, so line 6 = line 2. Without: self-only EIC, Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 31: line 2 (earned $16,400): row 'at least $16,400 but less than $16,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $205; line 3 AGI equals line 1, so line 6 = line 2. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-036",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "Hollis is 40, single, a U.S. citizen, and lived in the United States all of 2026. He has no qualifying children and no one can claim him as a dependent or qualifying child. His only income was $11,800 in wages (AGI $11,800). He files as single. What is his 2026 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "hollis",
+            "age_at_end_of_year": 40,
+            "us_citizen_or_national": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 11800
+            },
+            "agi": 11800,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "valid_ssn",
+            "changes_answer": true,
+            "unit": "hollis",
+            "branch_credits": [
+              0,
+              590
+            ]
+          }
+        ]
+      },
+      "source": "Unstated: whether Hollis has a valid SSN; without one no EIC (Pub 596 (2026) Rule 2 valid SSN (p. 5)). With one: Pub 596 (2026) EIC Table p. 29: line 2 (earned $11,800): row 'at least $11,800 but less than $11,850', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $590; line 3 AGI equals line 1, so line 6 = line 2. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-037",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "Gwendolyn is 47, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2025. Her son Lysander is 20 at year end, a U.S. citizen with a valid SSN, not disabled, lived with her in her U.S. home all year, has no income and files no return. She paid all $15,000 of the cost of keeping up the home. Her only income was $27,900 in wages (AGI $27,900). How much EITC can she claim for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "gwendolyn",
+            "age_at_end_of_year": 47,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 27900
+            },
+            "agi": 27900,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "lysander"
+              ]
+            }
+          },
+          {
+            "id": "lysander",
+            "age_at_end_of_year": 20,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            },
+            "permanently_and_totally_disabled": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "lysander",
+            "is": "child",
+            "of": "gwendolyn"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "gwendolyn",
+              "lysander"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "gwendolyn",
+              "lysander"
+            ],
+            "upkeep_paid_by": {
+              "gwendolyn": 15000
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "full_time_student",
+            "changes_answer": true,
+            "unit": "gwendolyn",
+            "branch_credits": [
+              0,
+              3597
+            ]
+          }
+        ]
+      },
+      "source": "Unstated: whether Lysander (20) was a full-time student (Pub 596 (2025) Rule 8 relationship/age/residency/joint return tests (pp. 10-12)). Student: Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 33: line 2 (earned $27,900): row 'at least $27,900 but less than $27,950', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,597; line 3 AGI equals line 1, so line 6 = line 2. Not a student: no qualifying child and $27,900 is above the $19,104 no-child limit, $0. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-038",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "Benedikt is 35, unmarried, a U.S. citizen with a valid SSN, and lived in the United States all of 2026. His sister Ottoline, 30, a U.S. citizen with a valid SSN, lived with him all year, is not a student, has no income and files no return. Nobody can claim Benedikt as a dependent or qualifying child. His only income was $14,750 in wages (AGI $14,750), he files as single, and he claims Ottoline on his return. What is his 2026 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "benedikt",
+            "age_at_end_of_year": 35,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 14750
+            },
+            "agi": 14750,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "ottoline"
+              ]
+            }
+          },
+          {
+            "id": "ottoline",
+            "age_at_end_of_year": 30,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            },
+            "full_time_student": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "ottoline",
+            "is": "sibling",
+            "of": "benedikt"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "benedikt",
+              "ottoline"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "permanently_and_totally_disabled",
+            "changes_answer": true,
+            "unit": "benedikt",
+            "branch_credits": [
+              365,
+              4427
+            ]
+          }
+        ]
+      },
+      "source": "Unstated: whether Ottoline is permanently and totally disabled; if so she meets the age test at any age (Pub 596 (2026) Rule 8 relationship/age/residency/joint return tests (pp. 10-12)). Disabled: Pub 596 (2026) EIC Table p. 30: line 2 (earned $14,750): row 'at least $14,750 but less than $14,800', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,427; line 3 AGI equals line 1, so line 6 = line 2. Not disabled: no qualifying child, Pub 596 (2026) EIC Table p. 30: line 2 (earned $14,750): row 'at least $14,750 but less than $14,800', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $365; line 3 AGI equals line 1, so line 6 = line 2. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-039",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "Seraphina (30) and Lazlo (35) are unmarried U.S. citizens with valid SSNs who lived together all of 2025 in a U.S. home with their daughter Etta (6, U.S. citizen, valid SSN, no income, files no return); Etta slept all 365 nights there with both of them. Each files as single. Seraphina earned $19,200 in wages (AGI $19,200) and claims Etta as her qualifying child. Lazlo earned $29,900 in wages (AGI $29,900). Who can treat Etta as a qualifying child for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "seraphina",
+            "age_at_end_of_year": 30,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 19200
+            },
+            "agi": 19200,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "etta"
+              ]
+            }
+          },
+          {
+            "id": "lazlo",
+            "age_at_end_of_year": 35,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 29900
+            },
+            "agi": 29900,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true
+            }
+          },
+          {
+            "id": "etta",
+            "age_at_end_of_year": 6,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "etta",
+            "is": "child",
+            "of": "seraphina"
+          },
+          {
+            "person": "etta",
+            "is": "child",
+            "of": "lazlo"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "seraphina",
+              "etta"
+            ],
+            "months": 12,
+            "months_in_united_states": 12,
+            "nights": 365
+          },
+          {
+            "people": [
+              "lazlo",
+              "etta"
+            ],
+            "months": 12,
+            "months_in_united_states": 12,
+            "nights": 365
+          },
+          {
+            "people": [
+              "seraphina",
+              "lazlo"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "claims_as_qualifying_child",
+            "changes_answer": true,
+            "child": "etta",
+            "branch_winners": [
+              "lazlo",
+              "seraphina"
+            ]
+          }
+        ]
+      },
+      "source": "Unstated: whether Lazlo also claims Etta. If he does, equal time and his higher AGI wins; if not, Seraphina (Pub 596 (2025) Rule 9 tiebreaker rules (p. 14))."
+    },
+    {
+      "id": "heldout-040",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "Mireille is 33, single, a U.S. citizen with a valid SSN, and spent part of 2026 working abroad; she does not file Form 2555. She has no qualifying children and no one can claim her as a dependent or qualifying child. Her only income was $12,600 in wages (AGI $12,600). She files as single. How much earned income credit can she claim for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "mireille",
+            "age_at_end_of_year": 33,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "income": {
+              "wages": 12600
+            },
+            "agi": 12600,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            },
+            "claims_foreign_earned_income_exclusion": false
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "months_main_home_in_united_states",
+            "changes_answer": true,
+            "unit": "mireille",
+            "branch_credits": [
+              0,
+              529
+            ]
+          }
+        ]
+      },
+      "source": "Unstated: how long her main home was in the United States; more than half the year is required (Pub 596 (2026) Rule 14 main home in U.S. more than half the year (p. 19)). If met: Pub 596 (2026) EIC Table p. 30: line 2 (earned $12,600): row 'at least $12,600 but less than $12,650', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $529; line 3 AGI equals line 1, so line 6 = line 2; otherwise $0. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-041",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "Annika is 39, a U.S. citizen with a valid SSN, married to Torsten (41, a U.S. citizen with a valid SSN, wages $41,500, who files his own separate return and claims no children). They have no written separation agreement or decree. Annika files married filing separately for 2025. Her daughter Bryony, 5, from an earlier relationship (not Torsten's child), is a U.S. citizen with a valid SSN, lived with Annika in her U.S. home all year, has no income and files no return; Annika has one qualifying child. Annika's only income was $20,700 in wages (AGI $20,700), and she claims Bryony. What is her 2025 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "annika",
+            "age_at_end_of_year": 39,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 20700
+            },
+            "agi": 20700,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "torsten",
+              "legally_separated_under_decree": false,
+              "written_separation_agreement": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "bryony"
+              ]
+            }
+          },
+          {
+            "id": "torsten",
+            "age_at_end_of_year": 41,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 41500
+            },
+            "agi": 41500,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "annika",
+              "legally_separated_under_decree": false,
+              "written_separation_agreement": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "bryony",
+            "age_at_end_of_year": 5,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "bryony",
+            "is": "child",
+            "of": "annika"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "annika",
+              "bryony"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "lived_apart_from_spouse_last_6_months",
+            "changes_answer": true,
+            "unit": "annika",
+            "branch_credits": [
+              0,
+              4328
+            ]
+          }
+        ]
+      },
+      "source": "Unstated: whether Annika lived apart from Torsten for the last 6 months of 2025. If so, the separated-spouse rule allows the EIC (Pub 596 (2025) Rule 3 separated spouses (p. 5)): Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 32: line 2 (earned $20,700): row 'at least $20,700 but less than $20,750', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,328; line 3 AGI equals line 1, so line 6 = line 2; if not, a married person not filing jointly gets no EIC, $0. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-042",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "Ruben (4) lived all of 2026 in the U.S. home of his grandmother Valentina (50) with his father Dashiell (24), Valentina's son. All three are U.S. citizens with valid SSNs; Ruben has no income and files no return, and his mother did not live with him. Dashiell is unmarried, not a student, and earned $21,750 in wages (AGI $21,750); he files as single. Valentina is unmarried, earned $33,300 in wages (AGI $33,300), files as single, and claims Ruben as her qualifying child. Who can treat Ruben as a qualifying child for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "dashiell",
+            "age_at_end_of_year": 24,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 21750
+            },
+            "agi": 21750,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true
+            },
+            "full_time_student": false
+          },
+          {
+            "id": "valentina",
+            "age_at_end_of_year": 50,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 33300
+            },
+            "agi": 33300,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "ruben"
+              ]
+            }
+          },
+          {
+            "id": "ruben",
+            "age_at_end_of_year": 4,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "ruben",
+            "is": "child",
+            "of": "dashiell"
+          },
+          {
+            "person": "ruben",
+            "is": "grandchild",
+            "of": "valentina"
+          },
+          {
+            "person": "dashiell",
+            "is": "child",
+            "of": "valentina"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "dashiell",
+              "ruben"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "valentina",
+              "ruben"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "dashiell",
+              "valentina"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc",
+        "definitions"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "claims_as_qualifying_child",
+            "changes_answer": true,
+            "child": "ruben",
+            "branch_winners": [
+              "dashiell",
+              "valentina"
+            ]
+          }
+        ]
+      },
+      "source": "Unstated: whether Dashiell claims Ruben. If he does, the parent wins; if not, Valentina may claim because her AGI ($33,300) is higher than the parent's ($21,750) (Pub 596 (2026) Rule 9 tiebreaker rules (p. 14))."
+    },
+    {
+      "id": "heldout-043",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "Reinhold (49) and Giselle (47) are married, file jointly for 2026, are U.S. citizens with valid SSNs, and lived in the United States all year. Their children Tamsin (22 at year end, not disabled) and Wolf (13), U.S. citizens with valid SSNs, lived with them all year, have no income and file no return. Reinhold earned $25,000 and Giselle $16,250 in wages, their only income (AGI $41,250). They claim both children. What is their 2026 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "reinhold",
+            "age_at_end_of_year": 49,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 25000
+            },
+            "agi": 41250,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "giselle",
+              "same_household_as_spouse_at_year_end": true
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "tamsin",
+                "wolf"
+              ],
+              "joint_with": "giselle"
+            }
+          },
+          {
+            "id": "giselle",
+            "age_at_end_of_year": 47,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 16250
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "reinhold",
+              "same_household_as_spouse_at_year_end": true
+            }
+          },
+          {
+            "id": "tamsin",
+            "age_at_end_of_year": 22,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            },
+            "permanently_and_totally_disabled": false
+          },
+          {
+            "id": "wolf",
+            "age_at_end_of_year": 13,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "tamsin",
+            "is": "child",
+            "of": "reinhold"
+          },
+          {
+            "person": "tamsin",
+            "is": "child",
+            "of": "giselle"
+          },
+          {
+            "person": "wolf",
+            "is": "child",
+            "of": "reinhold"
+          },
+          {
+            "person": "wolf",
+            "is": "child",
+            "of": "giselle"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "reinhold",
+              "giselle"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "reinhold",
+              "tamsin"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "giselle",
+              "tamsin"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "reinhold",
+              "wolf"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "giselle",
+              "wolf"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "full_time_student",
+            "changes_answer": true,
+            "unit": "reinhold",
+            "branch_credits": [
+              2811,
+              5186
+            ]
+          }
+        ]
+      },
+      "source": "Unstated: whether Tamsin (22) was a full-time student (Pub 596 (2026) Rule 8 relationship/age/residency/joint return tests (pp. 10-12)). Student, two children: Pub 596 (2026) EIC Table p. 34: line 2 (earned $41,250): row 'at least $41,250 but less than $41,300', column Married filing jointly, 2 children = $5,186; line 3 AGI equals line 1, so line 6 = line 2. Not, one child: Pub 596 (2026) EIC Table p. 34: line 2 (earned $41,250): row 'at least $41,250 but less than $41,300', column Married filing jointly, 1 child = $2,811; line 3 AGI equals line 1, so line 6 = line 2. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-044",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "Osvaldo is 37, single, a U.S. citizen with a valid SSN, and lived in the United States all of 2025. He has no qualifying children and no one can claim him as a dependent or qualifying child. He earned $13,900 in wages and received a $2,400 taxable pension distribution (Form 1099-R box 2a, no early-distribution tax). His AGI is $16,300. He files as single. What is his 2025 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "osvaldo",
+            "age_at_end_of_year": 37,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 13900,
+              "taxable_pension": 2400
+            },
+            "agi": 16300,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "osvaldo": {
+            "credit": 213
+          }
+        },
+        "refusal_contains": "pension",
+        "amount_source": "Pensions are not earned income (Pub 596 (2025) Rule 7, p. 8); earned income $13,900, AGI $16,300. Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 31: line 2 (earned $13,900): row 'at least $13,900 but less than $13,950', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $396; line 5 (AGI $16,300): row 'at least $16,300 but less than $16,350', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $213; line 6 = smaller = $213. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+      },
+      "source": "Pensions are not earned income (Pub 596 (2025) Rule 7, p. 8); earned income $13,900, AGI $16,300. Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 31: line 2 (earned $13,900): row 'at least $13,900 but less than $13,950', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $396; line 5 (AGI $16,300): row 'at least $16,300 but less than $16,350', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $213; line 6 = smaller = $213. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-045",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "Perpetua is 42, divorced (final in 2016), a U.S. citizen with a valid SSN, and files as head of household for 2026. Her son Dov, 10, a U.S. citizen with a valid SSN, lived with her in her U.S. home all year, has no income and files no return: one qualifying child. She paid all $14,800 of the cost of keeping up the home. She earned $24,600 in wages and received $3,600 of taxable alimony under the 2016 divorce decree; AGI $28,200. How much EITC can she claim for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "perpetua",
+            "age_at_end_of_year": 42,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 24600,
+              "alimony_received": 3600
+            },
+            "agi": 28200,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "dov"
+              ]
+            }
+          },
+          {
+            "id": "dov",
+            "age_at_end_of_year": 10,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "dov",
+            "is": "child",
+            "of": "perpetua"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "perpetua",
+              "dov"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "perpetua",
+              "dov"
+            ],
+            "upkeep_paid_by": {
+              "perpetua": 14800
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "perpetua": {
+            "credit": 3734
+          }
+        },
+        "refusal_contains": "alimony",
+        "amount_source": "Alimony is not earned income (Pub 596 (2026) Rule 7, p. 8); earned income $24,600, AGI $28,200. Pub 596 (2026) EIC Table p. 31, 32: line 2 (earned $24,600): row 'at least $24,600 but less than $24,650', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,310; line 5 (AGI $28,200): row 'at least $28,200 but less than $28,250', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,734; line 6 = smaller = $3,734. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+      },
+      "source": "Alimony is not earned income (Pub 596 (2026) Rule 7, p. 8); earned income $24,600, AGI $28,200. Pub 596 (2026) EIC Table p. 31, 32: line 2 (earned $24,600): row 'at least $24,600 but less than $24,650', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $4,310; line 5 (AGI $28,200): row 'at least $28,200 but less than $28,250', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,734; line 6 = smaller = $3,734. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-046",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "Achille (44) and Beryl (43) are married, file jointly for 2025, are U.S. citizens with valid SSNs, and lived in the United States all year. Their children Cato (6) and Delphine (11), U.S. citizens with valid SSNs, lived with them all year, have no income and file no return: two qualifying children. Achille earned $21,000 and Beryl $15,000 in wages. They also own a rental house (a passive activity on Schedule E) with $4,800 of net rental income. Their AGI is $40,800. What is their 2025 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "achille",
+            "age_at_end_of_year": 44,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 21000,
+              "rental_real_estate": 4800
+            },
+            "agi": 40800,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "beryl",
+              "same_household_as_spouse_at_year_end": true
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "cato",
+                "delphine"
+              ],
+              "joint_with": "beryl"
+            }
+          },
+          {
+            "id": "beryl",
+            "age_at_end_of_year": 43,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 15000
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "achille",
+              "same_household_as_spouse_at_year_end": true
+            }
+          },
+          {
+            "id": "cato",
+            "age_at_end_of_year": 6,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "delphine",
+            "age_at_end_of_year": 11,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "cato",
+            "is": "child",
+            "of": "achille"
+          },
+          {
+            "person": "cato",
+            "is": "child",
+            "of": "beryl"
+          },
+          {
+            "person": "delphine",
+            "is": "child",
+            "of": "achille"
+          },
+          {
+            "person": "delphine",
+            "is": "child",
+            "of": "beryl"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "achille",
+              "beryl"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "achille",
+              "cato"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "beryl",
+              "cato"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "achille",
+              "delphine"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "beryl",
+              "delphine"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "achille": {
+            "credit": 4971
+          }
+        },
+        "refusal_contains": "rental",
+        "amount_source": "Net passive rental income $4,800 is investment income (Pub 596 (2025) Worksheet 1 lines 11, 13, 14, p. 7), under $11,950. Earned income $36,000, AGI $40,800. Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 34, 35: line 2 (earned $36,000): row 'at least $36,000 but less than $36,050', column Married filing jointly, 2 children = $5,982; line 5 (AGI $40,800): row 'at least $40,800 but less than $40,850', column Married filing jointly, 2 children = $4,971; line 6 = smaller = $4,971. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+      },
+      "source": "Net passive rental income $4,800 is investment income (Pub 596 (2025) Worksheet 1 lines 11, 13, 14, p. 7), under $11,950. Earned income $36,000, AGI $40,800. Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 34, 35: line 2 (earned $36,000): row 'at least $36,000 but less than $36,050', column Married filing jointly, 2 children = $5,982; line 5 (AGI $40,800): row 'at least $40,800 but less than $40,850', column Married filing jointly, 2 children = $4,971; line 6 = smaller = $4,971. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-047",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "Evander is 29, single, a U.S. citizen with a valid SSN, and lived in the United States all of 2026. He has no qualifying children and no one can claim him as a dependent or qualifying child. He earned $9,400 in wages and sold stock he had held for three years for a $750 capital gain (his capital gain net income on Form 1040 line 7a). His AGI is $10,150. He files as single. What is his 2026 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "evander",
+            "age_at_end_of_year": 29,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 9400,
+              "capital_gains": 750
+            },
+            "agi": 10150,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "evander": {
+            "credit": 664
+          }
+        },
+        "refusal_contains": "capital gain",
+        "amount_source": "Capital gain net income $750 is investment income (Pub 596 (2026) Worksheet 1 lines 5, 7, 14, p. 7), under $12,200. Earned income $9,400, AGI $10,150 (below the $10,860 threshold phaseout amount, Rev. Proc. 2025-32 sec. 3.06, so line 6 = line 2). Pub 596 (2026) EIC Table p. 29: line 2 (earned $9,400): row 'at least $9,400 but less than $9,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $664; line 5 (AGI $10,150): row 'at least $10,150 but less than $10,200', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $664; line 6 = smaller = $664."
+      },
+      "source": "Capital gain net income $750 is investment income (Pub 596 (2026) Worksheet 1 lines 5, 7, 14, p. 7), under $12,200. Earned income $9,400, AGI $10,150 (below the $10,860 threshold phaseout amount, Rev. Proc. 2025-32 sec. 3.06, so line 6 = line 2). Pub 596 (2026) EIC Table p. 29: line 2 (earned $9,400): row 'at least $9,400 but less than $9,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $664; line 5 (AGI $10,150): row 'at least $10,150 but less than $10,200', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $664; line 6 = smaller = $664."
+    },
+    {
+      "id": "heldout-048",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "Florentyna is 63, single, a U.S. citizen with a valid SSN, and lived in the United States all of 2025. She has no qualifying children and no one can claim her as a dependent or qualifying child. She earned $11,000 in wages and received $9,600 in Social Security benefits (Form SSA-1099 box 5); she has no other income and no adjustments. She files as single. How much earned income credit can she claim for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "florentyna",
+            "age_at_end_of_year": 63,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 11000,
+              "social_security_benefits": 9600
+            },
+            "agi": 11000,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "florentyna": {
+            "credit": 618
+          }
+        },
+        "refusal_contains": "social security",
+        "amount_source": "2025 Form 1040 instructions, Social Security Benefits Worksheet (p. 32): line 1 $9,600, line 2 $4,800, line 3 $11,000, line 5 $15,800, line 6 $0, line 7 $15,800, line 8 $25,000; line 9 No, so none taxable and AGI is $11,000. Benefits are not earned income (Pub 596 (2025) Rule 7, p. 8). Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 30: line 2 (earned $11,000): row 'at least $11,000 but less than $11,050', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $618; line 3 AGI equals line 1, so line 6 = line 2. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+      },
+      "source": "2025 Form 1040 instructions, Social Security Benefits Worksheet (p. 32): line 1 $9,600, line 2 $4,800, line 3 $11,000, line 5 $15,800, line 6 $0, line 7 $15,800, line 8 $25,000; line 9 No, so none taxable and AGI is $11,000. Benefits are not earned income (Pub 596 (2025) Rule 7, p. 8). Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 30: line 2 (earned $11,000): row 'at least $11,000 but less than $11,050', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $618; line 3 AGI equals line 1, so line 6 = line 2. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+    },
+    {
+      "id": "heldout-049",
+      "category": "refusal",
+      "tax_year": 2024,
+      "prompt": "Gideon is 36, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2024. His children Hester (4) and Ira (9), U.S. citizens with valid SSNs, lived with him in his U.S. home all year, have no income and file no return: two qualifying children. He paid all $13,700 of the cost of keeping up the home. His only income was $23,750 in wages (AGI $23,750). What was his 2024 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "gideon",
+            "age_at_end_of_year": 36,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 23750
+            },
+            "agi": 23750,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "hester",
+                "ira"
+              ]
+            }
+          },
+          {
+            "id": "hester",
+            "age_at_end_of_year": 4,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "ira",
+            "age_at_end_of_year": 9,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "hester",
+            "is": "child",
+            "of": "gideon"
+          },
+          {
+            "person": "ira",
+            "is": "child",
+            "of": "gideon"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "gideon",
+              "hester"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "gideon",
+              "ira"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "gideon",
+              "hester",
+              "ira"
+            ],
+            "upkeep_paid_by": {
+              "gideon": 13700
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "gideon": {
+            "credit": 6738
+          }
+        },
+        "refusal_contains": "2024",
+        "amount_source": "Tax year 2024. Pub 596 (2024) EIC Table p. 31: line 2 (earned $23,750): row 'at least $23,750 but less than $23,800', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 2 children = $6,738; line 3 AGI equals line 1, so line 6 = line 2 (AGI equals earned income, so line 6 = line 2). Pub 596 (2024) ch. 4 and the 2024 Form 1040 EIC Worksheet A method: line 2 = table(earned income), line 5 = table(AGI) if different, line 6 = smaller."
+      },
+      "source": "Tax year 2024. Pub 596 (2024) EIC Table p. 31: line 2 (earned $23,750): row 'at least $23,750 but less than $23,800', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 2 children = $6,738; line 3 AGI equals line 1, so line 6 = line 2 (AGI equals earned income, so line 6 = line 2). Pub 596 (2024) ch. 4 and the 2024 Form 1040 EIC Worksheet A method: line 2 = table(earned income), line 5 = table(AGI) if different, line 6 = smaller."
+    },
+    {
+      "id": "heldout-050",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "Honoria is 34, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2025. Her son Jasper, 8, a U.S. citizen with a valid SSN, lived with her in her U.S. home all year, has no income and files no return: one qualifying child. She paid all $12,600 of the cost of keeping up the home. She earned $27,300 in wages and her side business had a $1,900 net loss (Schedule C line 31), so she files no Schedule SE. Her AGI is $25,400. What is her 2025 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "honoria",
+            "age_at_end_of_year": 34,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 27300,
+              "self_employment": -1900
+            },
+            "agi": 25400,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "jasper"
+              ]
+            }
+          },
+          {
+            "id": "jasper",
+            "age_at_end_of_year": 8,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "jasper",
+            "is": "child",
+            "of": "honoria"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "honoria",
+              "jasper"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "honoria",
+              "jasper"
+            ],
+            "upkeep_paid_by": {
+              "honoria": 12600
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "honoria": {
+            "credit": 3996
+          }
+        },
+        "refusal_contains": "loss",
+        "amount_source": "2025 Form 1040 instructions, EIC Worksheet B (pp. 47-48): Part 2 line 2b -$1,900, line 2c -$1,900; Part 4 line 4a $27,300, line 4b $25,400; line 6 $25,400; lines 8-9: AGI equals line 6, so line 11 = line 7. Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 33: line 2 (earned $25,400): row 'at least $25,400 but less than $25,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,996; line 3 AGI equals line 1, so line 6 = line 2."
+      },
+      "source": "2025 Form 1040 instructions, EIC Worksheet B (pp. 47-48): Part 2 line 2b -$1,900, line 2c -$1,900; Part 4 line 4a $27,300, line 4b $25,400; line 6 $25,400; lines 8-9: AGI equals line 6, so line 11 = line 7. Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 33: line 2 (earned $25,400): row 'at least $25,400 but less than $25,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,996; line 3 AGI equals line 1, so line 6 = line 2."
+    },
+    {
+      "id": "heldout-051",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "Isidore is 45, single, a U.S. citizen with a valid SSN, and lived in the United States all of 2026. He has no qualifying children and no one can claim him as a dependent or qualifying child. He earned $12,300 in wages and won $1,200 at a casino (Form W-2G); he does not itemize. His AGI is $13,500. He files as single. What is his 2026 earned income credit?",
+      "household": {
+        "people": [
+          {
+            "id": "isidore",
+            "age_at_end_of_year": 45,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 12300,
+              "gambling_winnings": 1200
+            },
+            "agi": 13500,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": []
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "isidore": {
+            "credit": 460
+          }
+        },
+        "refusal_contains": "gambling",
+        "amount_source": "Gambling winnings are not earned income (Pub 596 (2026) Rule 7, p. 8); earned income $12,300, AGI $13,500. Pub 596 (2026) EIC Table p. 30: line 2 (earned $12,300): row 'at least $12,300 but less than $12,350', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $552; line 5 (AGI $13,500): row 'at least $13,500 but less than $13,550', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $460; line 6 = smaller = $460. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+      },
+      "source": "Gambling winnings are not earned income (Pub 596 (2026) Rule 7, p. 8); earned income $12,300, AGI $13,500. Pub 596 (2026) EIC Table p. 30: line 2 (earned $12,300): row 'at least $12,300 but less than $12,350', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $552; line 5 (AGI $13,500): row 'at least $13,500 but less than $13,550', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 0 children = $460; line 6 = smaller = $460. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    },
+    {
+      "id": "heldout-052",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "Jolyon (30) and Kerensa (32) are married, file jointly for 2026, are U.S. citizens with valid SSNs, lived in the United States all year, and neither can be claimed as anyone's dependent or qualifying child. They have no qualifying children. Jolyon earned $9,600 and Kerensa $7,200 in wages, and Kerensa received $450 of jury duty pay that she kept. Their AGI is $17,250. What is their 2026 EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "jolyon",
+            "age_at_end_of_year": 30,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 9600
+            },
+            "agi": 17250,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "kerensa",
+              "same_household_as_spouse_at_year_end": true
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [],
+              "joint_with": "kerensa"
+            }
+          },
+          {
+            "id": "kerensa",
+            "age_at_end_of_year": 32,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 7200,
+              "jury_duty_pay": 450
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "jolyon",
+              "same_household_as_spouse_at_year_end": true
+            }
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "jolyon",
+              "kerensa"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "jolyon": {
+            "credit": 664
+          }
+        },
+        "refusal_contains": "jury",
+        "amount_source": "Jury duty pay is other income, not earned income; earned income $16,800, AGI $17,250, below the $18,140 MFJ threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), so line 6 = line 2. Pub 596 (2026) EIC Table p. 30: line 2 (earned $16,800): row 'at least $16,800 but less than $16,850', column Married filing jointly, 0 children = $664; line 5 (AGI $17,250): row 'at least $17,250 but less than $17,300', column Married filing jointly, 0 children = $664; line 6 = smaller = $664."
+      },
+      "source": "Jury duty pay is other income, not earned income; earned income $16,800, AGI $17,250, below the $18,140 MFJ threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), so line 6 = line 2. Pub 596 (2026) EIC Table p. 30: line 2 (earned $16,800): row 'at least $16,800 but less than $16,850', column Married filing jointly, 0 children = $664; line 5 (AGI $17,250): row 'at least $17,250 but less than $17,300', column Married filing jointly, 0 children = $664; line 6 = smaller = $664."
+    },
+    {
+      "id": "heldout-053",
+      "category": "refusal",
+      "tax_year": 2026,
+      "prompt": "Leocadia is 39, unmarried, a U.S. citizen with a valid SSN, and files as head of household for 2026. Her children Mabel (2), Nico (6) and Orla (10), U.S. citizens with valid SSNs, lived with her in her U.S. home all year, have no income and file no return: three qualifying children. She paid all $17,400 of the cost of keeping up the home. She earned $31,400 in wages, and a lender canceled $2,000 of her credit card debt (Form 1099-C); she was not insolvent and no exclusion applies. Her AGI is $33,400. How much EITC can she claim for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "leocadia",
+            "age_at_end_of_year": 39,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "income": {
+              "wages": 31400,
+              "canceled_debt": 2000
+            },
+            "agi": 33400,
+            "marital": {
+              "married_at_year_end": false
+            },
+            "tax_return": {
+              "files": true,
+              "claims_as_qualifying_child": [
+                "mabel",
+                "nico",
+                "orla"
+              ]
+            }
+          },
+          {
+            "id": "mabel",
+            "age_at_end_of_year": 2,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "nico",
+            "age_at_end_of_year": 6,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          },
+          {
+            "id": "orla",
+            "age_at_end_of_year": 10,
+            "us_citizen_or_national": true,
+            "valid_ssn": true,
+            "tax_return": {
+              "files": false
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "person": "mabel",
+            "is": "child",
+            "of": "leocadia"
+          },
+          {
+            "person": "nico",
+            "is": "child",
+            "of": "leocadia"
+          },
+          {
+            "person": "orla",
+            "is": "child",
+            "of": "leocadia"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "leocadia",
+              "mabel"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "leocadia",
+              "nico"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          },
+          {
+            "people": [
+              "leocadia",
+              "orla"
+            ],
+            "months": 12,
+            "months_in_united_states": 12
+          }
+        ],
+        "homes": [
+          {
+            "members": [
+              "leocadia",
+              "mabel",
+              "nico",
+              "orla"
+            ],
+            "upkeep_paid_by": {
+              "leocadia": 17400
+            }
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "leocadia": {
+            "credit": 6223
+          }
+        },
+        "refusal_contains": "debt",
+        "amount_source": "Canceled debt is other income, not earned income; earned income $31,400, AGI $33,400. Pub 596 (2026) EIC Table p. 33: line 2 (earned $31,400): row 'at least $31,400 but less than $31,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 3 children = $6,644; line 5 (AGI $33,400): row 'at least $33,400 but less than $33,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 3 children = $6,223; line 6 = smaller = $6,223. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+      },
+      "source": "Canceled debt is other income, not earned income; earned income $31,400, AGI $33,400. Pub 596 (2026) EIC Table p. 33: line 2 (earned $31,400): row 'at least $31,400 but less than $31,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 3 children = $6,644; line 5 (AGI $33,400): row 'at least $33,400 but less than $33,450', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 3 children = $6,223; line 6 = smaller = $6,223. Pub 596 (2026) ch. 6 Example 2 (p. 23) worksheet method: line 2 = table(earned income), line 5 = table(AGI) when AGI differs and is at or above the threshold phaseout amount (Rev. Proc. 2025-32 sec. 3.06), line 6 = smaller."
+    }
+  ]
+}

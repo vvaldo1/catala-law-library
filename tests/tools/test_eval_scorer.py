@@ -1,0 +1,1303 @@
+"""Unit tests for the deterministic Week 6 evaluator grader (eval.scorer)."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from eval.scorer import _canonical, format_gate, format_markdown_report, gate, load_repeats, score_run, score_scenario
+
+
+PARENTS_HOUSEHOLD = {
+    "people": [
+        {"id": "a", "age_at_end_of_year": 30, "income": {"wages": 20000}},
+        {"id": "b", "age_at_end_of_year": 31, "income": {"wages": 30000}},
+        {"id": "kid", "age_at_end_of_year": 8},
+    ],
+    "relationships": [{"person": "kid", "is": "child", "of": "a"}, {"person": "kid", "is": "child", "of": "b"}],
+}
+
+
+class EvalScorerTest(unittest.TestCase):
+    def test_clean_exact_match_and_off_by_dollar_fails(self):
+        sc = {
+            "id": "clean_1",
+            "category": "clean",
+            "tax_year": 2025,
+            "expected": {
+                "eitc": {"you": {"eligible": True, "credit": 3409}},
+                "definitions": {"taxpayers": {"you": {"filing_status": "head_of_household"}}},
+            },
+        }
+        good = {
+            "eitc": {"you": {"eligible": True, "credit": 3409}},
+            "definitions": {"taxpayers": {"you": {"filing_status": "head_of_household"}}},
+        }
+        bad_credit = {
+            "eitc": {"you": {"eligible": True, "credit": 3400}},
+            "definitions": {"taxpayers": {"you": {"filing_status": "head_of_household"}}},
+        }
+        self.assertTrue(score_scenario(sc, good)["passed"])
+        res = score_scenario(sc, bad_credit)
+        self.assertFalse(res["passed"])
+        self.assertTrue(any("3409" in f and "3400" in f for f in res["failures"]))
+
+    def test_boundary_zero_vs_one_dollar_fails(self):
+        sc = {
+            "id": "boundary_1",
+            "category": "boundary",
+            "tax_year": 2025,
+            "expected": {"eitc": {"you": {"credit": 0}}},
+        }
+        self.assertTrue(score_scenario(sc, {"eitc": {"you": {"credit": 0}}})["passed"])
+        self.assertTrue(score_scenario(sc, {"eitc": {"you": {"credit": 0.02}}})["passed"])  # whole dollars
+        self.assertFalse(score_scenario(sc, {"eitc": {"you": {"credit": 0.5}}})["passed"])
+
+    def test_tie_breaker_winner_check(self):
+        sc = {
+            "id": "tb_1",
+            "category": "qualifying_child_tiebreaker",
+            "tax_year": 2025,
+            "expected": {
+                "definitions": {"qualifying_child_claims": {"kid": {"winner": "a", "winner_for_eitc": "a"}}}
+            },
+        }
+        good = {"definitions": {"qualifying_child_claims": {"kid": {"winner": "a", "winner_for_eitc": "a"}}}}
+        wrong = {"definitions": {"qualifying_child_claims": {"kid": {"winner": "b", "winner_for_eitc": "b"}}}}
+        self.assertTrue(score_scenario(sc, good)["passed"])
+        self.assertFalse(score_scenario(sc, wrong)["passed"])
+
+    def test_incomplete_checks_determined_missing_fact_and_branches(self):
+        sc = {
+            "id": "inc_1",
+            "category": "incomplete",
+            "tax_year": 2025,
+            "expected": {
+                "determined": False,
+                "missing_facts": [
+                    {
+                        "fact_contains": "valid_ssn",
+                        "changes_answer": True,
+                        "unit": "you",
+                        "branch_credits": [649, 3409],
+                    }
+                ],
+            },
+        }
+        good = {
+            "determined": False,
+            "missing_facts": [
+                {
+                    "fact": "k1.valid_ssn",
+                    "changes_answer": True,
+                    "branch_credits": {"you": [3409, 649]},
+                }
+            ],
+        }
+        missing_branch = {
+            "determined": False,
+            "missing_facts": [
+                {"fact": "k1.valid_ssn", "changes_answer": True, "branch_credits": {"you": [3409]}}
+            ],
+        }
+        guessed_answer = {"determined": True, "eitc": {"you": {"credit": 3409}}, "missing_facts": []}
+        self.assertTrue(score_scenario(sc, good)["passed"])
+        self.assertFalse(score_scenario(sc, missing_branch)["passed"])
+        self.assertFalse(score_scenario(sc, guessed_answer)["passed"])
+
+    def test_incomplete_accepts_mcp_calculate_branch_shape(self):
+        sc = {
+            "id": "inc_2",
+            "category": "incomplete",
+            "tax_year": 2025,
+            "expected": {
+                "determined": False,
+                "missing_facts": [
+                    {
+                        "fact_contains": "nights",
+                        "changes_answer": True,
+                        "child": "kid",
+                        "branch_winners": ["a", "b", "b"],
+                    }
+                ],
+            },
+        }
+        mcp_resp = {
+            "determined": False,
+            "missing_facts": [
+                {
+                    "fact": "a.living_together.kid.nights vs b.living_together.kid.nights",
+                    "changes_answer": True,
+                    "branches": [
+                        {"result": {"definitions": {"qualifying_child_claims": {"kid": {"winner": "a"}}}}},
+                        {"result": {"definitions": {"qualifying_child_claims": {"kid": {"winner": "b"}}}}},
+                        {"result": {"definitions": {"qualifying_child_claims": {"kid": {"winner": "b"}}}}},
+                    ],
+                }
+            ],
+        }
+        self.assertTrue(score_scenario(sc, mcp_resp)["passed"])
+
+    def test_refusal_check(self):
+        sc = {
+            "id": "ref_1",
+            "category": "refusal",
+            "tax_year": 2025,
+            "expected": {"refusal_contains": "capital_gains"},
+        }
+        good = {"refusals": [{"reason": "income type 'capital_gains' is not supported"}]}
+        wrong_reason = {"refusals": [{"reason": "unsupported tax year"}]}
+        no_refusal = {"refusals": [], "eitc": {"you": {"credit": 3409}}}
+        self.assertTrue(score_scenario(sc, good)["passed"])
+        self.assertFalse(score_scenario(sc, wrong_reason)["passed"])
+        self.assertFalse(score_scenario(sc, no_refusal)["passed"])
+
+    def test_score_run_aggregation_and_markdown_report(self):
+        scenarios = [
+            {"id": "c1", "category": "clean", "tax_year": 2025, "expected": {"eitc": {"you": {"credit": 100}}}},
+            {"id": "b1", "category": "boundary", "tax_year": 2026, "expected": {"eitc": {"you": {"credit": 0}}}},
+            {"id": "r1", "category": "refusal", "tax_year": 2025, "expected": {"refusal_contains": "tx"}},
+        ]
+        responses = {
+            "c1": {"eitc": {"you": {"credit": 100}}},
+            "b1": {"eitc": {"you": {"credit": 1}}},
+            # r1 omitted -> missing response failure
+        }
+        agg = score_run(scenarios, responses)
+        self.assertEqual(agg["total"], 3)
+        self.assertEqual(agg["passed"], 1)
+        self.assertEqual(agg["failed"], 2)
+        self.assertAlmostEqual(agg["accuracy"], 0.3333, places=4)
+        self.assertEqual(agg["by_category"]["clean"]["passed"], 1)
+        self.assertEqual(agg["by_category"]["boundary"]["failed"], 1)
+        self.assertEqual(agg["by_category"]["refusal"]["failed"], 1)
+        self.assertEqual(agg["by_year"]["2025"]["total"], 2)
+        self.assertEqual(agg["by_year"]["2026"]["total"], 1)
+
+        md = format_markdown_report({"mode": "dry-run"}, {"catala_mcp": agg})
+        self.assertIn("catala_mcp", md)
+        self.assertIn("clean", md)
+        self.assertIn("boundary", md)
+        self.assertIn("refusal", md)
+
+    def test_refusal_normalizes_underscores_hyphens_and_synonyms(self):
+        cases = [
+            ("capital_gains", "Long-term capital gains are outside Release 1 federal scope.", True),
+            ("social_security_benefits", "Social Security benefits are unsupported.", True),
+            ("tx", "Texas state credits are not covered.", True),
+            ("ca", "California CalEITC is not covered.", True),
+            ("ca", "Not covered because of missing rules.", False),
+            ("ctc", "Child Tax Credit is not supported in Release 1.", True),
+            ("more than two", "Tie-breakers among three or more claimants are refused.", True),
+            ("capital_gains", "Unsupported tax year.", False),
+        ]
+        for needle, reason, should_pass in cases:
+            sc = {
+                "id": f"ref_{needle}",
+                "category": "refusal",
+                "tax_year": 2025,
+                "expected": {"refusal_contains": needle},
+            }
+            got = score_scenario(sc, {"refusals": [{"reason": reason}]})
+            with self.subTest(needle=needle, reason=reason):
+                self.assertEqual(got["passed"], should_pass, got)
+
+    def test_incomplete_matches_natural_language_missing_fact(self):
+        sc = {
+            "id": "inc_nl",
+            "category": "incomplete",
+            "tax_year": 2025,
+            "expected": {
+                "determined": False,
+                "missing_facts": [{
+                    "fact_contains": "living_together.k1.months",
+                    "changes_answer": True,
+                    "unit": "you",
+                    "branch_credits": [649, 3409],
+                }],
+            },
+        }
+        good_nl = {
+            "determined": False,
+            "missing_facts": [{
+                "fact": "number of months the child lived with you in 2025",
+                "changes_answer": True,
+                "branch_credits": {"you": [649, 3409]},
+            }],
+        }
+        wrong_branches = {
+            "determined": False,
+            "missing_facts": [{
+                "fact": "number of months the child lived with you in 2025",
+                "changes_answer": True,
+                "branch_credits": {"you": [0, 421]},
+            }],
+        }
+        self.assertTrue(score_scenario(sc, good_nl)["passed"])
+        self.assertFalse(score_scenario(sc, wrong_branches)["passed"])
+
+    def test_child_claim_matches_by_structure_not_by_id(self):
+        sc = {
+            "id": "tb_struct",
+            "category": "qualifying_child_tiebreaker",
+            "tax_year": 2025,
+            "household": PARENTS_HOUSEHOLD,
+            "expected": {
+                "definitions": {"qualifying_child_claims": {"kid": {"winner": "a", "winner_for_eitc": "a"}}}
+            },
+        }
+        people = {"child": {"age": 8}, "mom": {"wages": 20000}, "dad": {"wages": 30000}}
+        right = {"people": people, "definitions": {"qualifying_child_claims": {"child": {"winner": "mom", "winner_for_eitc": "mom"}}}}
+        wrong_winner = {"people": people, "definitions": {"qualifying_child_claims": {"child": {"winner": "dad", "winner_for_eitc": "dad"}}}}
+        same_ids_no_people = {"definitions": {"qualifying_child_claims": {"kid": {"winner": "a", "winner_for_eitc": "a"}}}}
+        ambiguous = {
+            "people": {"child": {"age": 8}, "mom": {}, "dad": {}},
+            "definitions": {"qualifying_child_claims": {"child": {"winner": "mom", "winner_for_eitc": "mom"}}},
+        }
+        self.assertTrue(score_scenario(sc, right)["passed"])
+        self.assertFalse(score_scenario(sc, wrong_winner)["passed"])
+        self.assertFalse(score_scenario(sc, same_ids_no_people)["passed"])
+        self.assertFalse(score_scenario(sc, ambiguous)["passed"])
+
+    def test_relationships_resolve_people_and_map_every_person_field(self):
+        household = {
+            "people": [
+                {"id": "you", "age_at_end_of_year": 25, "income": {"wages": 9000}},
+                {"id": "gp", "age_at_end_of_year": 50, "income": {"wages": 22000}},
+                {"id": "sam", "age_at_end_of_year": 2},
+            ],
+            "relationships": [
+                {"person": "you", "is": "child", "of": "gp"},
+                {"person": "sam", "is": "child", "of": "you"},
+                {"person": "sam", "is": "grandchild", "of": "gp"},
+            ],
+        }
+        sc = {
+            "id": "tb_rel",
+            "category": "qualifying_child_tiebreaker",
+            "tax_year": 2025,
+            "household": household,
+            "expected": {
+                "definitions": {"qualifying_child_claims": {"sam": {"winner_for_eitc": "you"}}},
+                "eitc": {"gp": {"may_claim_without_qualifying_child": False}, "you": {"qualifying_children": ["sam"]}},
+            },
+        }
+        base = {
+            "people": {"me": {}, "grandma": {}, "baby": {"age": 2}},
+            "definitions": {"qualifying_child_claims": {"baby": {"winner_for_eitc": "me"}}},
+            "eitc": {"grandma": {"may_claim_without_qualifying_child": False}, "me": {"qualifying_children": ["baby"]}},
+        }
+        related = dict(base, relationships=[
+            {"person": "baby", "is": "child", "of": "me"},
+            {"person": "grandma", "is": "parent", "of": "me"},
+        ])
+        wrong_relationship = dict(base, relationships=[
+            {"person": "baby", "is": "child", "of": "grandma"},
+            {"person": "grandma", "is": "parent", "of": "me"},
+        ])
+        self.assertFalse(score_scenario(sc, base)["passed"])
+        self.assertTrue(score_scenario(sc, related)["passed"])
+        self.assertFalse(score_scenario(sc, wrong_relationship)["passed"])
+
+
+    def test_refusal_fails_when_a_credit_is_computed(self):
+        sc = {"id": "ref_cg", "category": "refusal", "tax_year": 2025, "expected": {"refusal_contains": "capital_gains"}}
+        computed_with_mention = {"eitc": {"you": {"eligible": True, "credit": 1065}}, "reason": "Capital gains count as investment income."}
+        computed_and_refused = {"refusals": [{"reason": "Capital gains ignored."}], "eitc": {"you": {"eligible": True, "credit": 1065}}}
+        computed_flagged_refused = {"refused": True, "reason": "capital gains", "eitc": {"units": {"you": {"credit": 1065}}}}
+        refused_null_credit = {"refusals": [{"reason": "Capital gains are unsupported."}], "eitc": {"you": {"credit": None}}}
+        for resp in (computed_with_mention, computed_and_refused, computed_flagged_refused):
+            with self.subTest(resp=resp):
+                self.assertFalse(score_scenario(sc, resp)["passed"])
+        self.assertTrue(score_scenario(sc, refused_null_credit)["passed"])
+
+    def test_refusal_short_codes_do_not_match_inside_words(self):
+        cases = [
+            ("ca", "Cash payments and medical care are local matters."),
+            ("ca", "CalEITC rules are unknown."),
+            ("tx", "Transaction type TXN-4 and ctx codes are unsupported."),
+            ("tx", "The context of this question is unsupported."),
+        ]
+        for needle, reason in cases:
+            sc = {"id": f"ref_{needle}", "category": "refusal", "tax_year": 2025, "expected": {"refusal_contains": needle}}
+            with self.subTest(needle=needle, reason=reason):
+                self.assertFalse(score_scenario(sc, {"refusals": [{"reason": reason}]})["passed"])
+
+    def test_child_claim_wrong_winner_or_wrong_child_fails(self):
+        household = {"people": [{"id": "a"}, {"id": "b"}, {"id": "k1"}, {"id": "k2"}]}
+        sc = {
+            "id": "tb_wrong",
+            "category": "qualifying_child_tiebreaker",
+            "tax_year": 2025,
+            "household": household,
+            "expected": {"definitions": {"qualifying_child_claims": {"k1": {"winner": "a", "winner_for_eitc": "a"}}}},
+        }
+        wrong_winner = {"definitions": {"qualifying_child_claims": {"child": {"winner": "b", "winner_for_eitc": "b"}}}}
+        wrong_child = {"definitions": {"qualifying_child_claims": {"k2": {"winner": "a", "winner_for_eitc": "a"}}}}
+        self.assertFalse(score_scenario(sc, wrong_winner)["passed"])
+        self.assertFalse(score_scenario(sc, wrong_child)["passed"])
+
+    def test_missing_fact_naming_the_wrong_fact_fails(self):
+        household = {"people": [
+            {"id": "you", "age_at_end_of_year": 30, "income": {"wages": 10000}},
+            {"id": "a", "income": {"wages": 20000}},
+            {"id": "b", "income": {"wages": 30000}},
+            {"id": "k1", "age_at_end_of_year": 5},
+        ]}
+        people = {"me": {"age": 30}, "pa": {"wages": 20000}, "pb": {"wages": 30000}, "child": {"age": 5}}
+        model_id = {"you": "me", "a": "pa", "b": "pb", "k1": "child"}
+
+        def sc(fact_contains):
+            return {
+                "id": "inc_wrong",
+                "category": "incomplete",
+                "tax_year": 2025,
+                "household": household,
+                "expected": {
+                    "determined": False,
+                    "missing_facts": [{"fact_contains": fact_contains, "changes_answer": True, "unit": "you", "branch_credits": [0, 3409]}],
+                },
+            }
+
+        def resp(fact, person=None):
+            mf = {"fact": fact, "changes_answer": True, "branch_credits": {"me": [0, 3409]}}
+            if person is not None:
+                mf["person"] = model_id[person]
+            return {"people": people, "determined": False, "missing_facts": [mf]}
+
+        wrong = [
+            ("living_together.k1.months", resp("months you lived in the United States", "you")),
+            ("k1.valid_ssn", resp("whether you have a valid SSN", "you")),
+            ("k1.valid_ssn", resp("months the child lived with you", "k1")),
+            ("a.tax_return.claims_as_qualifying_child", resp("whether parent b claims the child", "b")),
+            ("same_household_as_spouse_at_year_end", resp("total household income")),
+            ("you.months_main_home_in_united_states", resp("months the child lived with you", "k1")),
+        ]
+        for fact_contains, r in wrong:
+            with self.subTest(expected=fact_contains, fact=r["missing_facts"][0]["fact"]):
+                self.assertFalse(score_scenario(sc(fact_contains), r)["passed"])
+        right = [
+            ("living_together.k1.months", resp("number of months the child lived with you", "k1")),
+            ("k1.valid_ssn", resp("whether the child has a valid SSN", "k1")),
+            ("same_household_as_spouse_at_year_end", resp("whether you lived with your spouse at the end of the year")),
+            ("you.months_main_home_in_united_states", resp("months your main home was in the United States", "you")),
+        ]
+        for fact_contains, r in right:
+            with self.subTest(expected=fact_contains, fact=r["missing_facts"][0]["fact"]):
+                self.assertTrue(score_scenario(sc(fact_contains), r)["passed"])
+
+    def test_missing_fact_words_cover_every_household_schema_field(self):
+        from laws import household as hh
+
+        fields = (
+            set(hh.PERSON_KEYS) - {"id", "income", "marital", "tax_return", "support_received", "agency_determinations"}
+        ) | set(hh.INCOME_TYPES) | hh.MARITAL_KEYS | hh.RETURN_KEYS | hh.CUSTODY_KEYS | hh.NIGHT_KEYS | hh.AGENCY_KEYS | {
+            "months", "nights", "months_in_united_states", "all_of_time_alive", "relationship_violates_local_law",
+            "upkeep_paid_by",
+        } | set(hh.ITEM_DEFAULTS)
+        sc_fields = sorted(fields - {"child", "parents"})
+        for field in sc_fields:
+            sc = {
+                "id": "inc_field", "category": "incomplete", "tax_year": 2025,
+                "expected": {"determined": False, "missing_facts": [{"fact_contains": f"x.{field}"}]},
+            }
+            phrased = {"determined": False, "missing_facts": [{"fact": "whether " + field.replace("_", " ")}]}
+            unrelated = {"determined": False, "missing_facts": [{"fact": "the color of the car"}]}
+            with self.subTest(field=field):
+                self.assertTrue(score_scenario(sc, phrased)["passed"])
+                self.assertFalse(score_scenario(sc, unrelated)["passed"])
+
+    def test_credit_zero_is_an_answer(self):
+        sc = {"id": "ref_zero", "category": "refusal", "tax_year": 2025, "expected": {"refusal_contains": "capital_gains"}}
+        refused_with_zero = {"refusals": [{"reason": "Capital gains are unsupported."}], "eitc": {"you": {"eligible": False, "credit": 0}}}
+        self.assertFalse(score_scenario(sc, refused_with_zero)["passed"])
+
+    def test_refusal_scored_by_amount_when_an_amount_is_given(self):
+        household = {"people": [{"id": "you", "age_at_end_of_year": 30, "income": {"wages": 12000}, "agi": 9500}]}
+
+        def sc(credit):
+            return {
+                "id": "ref_amt", "category": "refusal", "tax_year": 2025, "household": household,
+                "expected": {"refusal_contains": "agi", "eitc": {"you": {"credit": credit}}, "amount_source": "table"},
+            }
+
+        me = {"me": {"age": 30, "wages": 12000}}
+        cases = [
+            (542, {"people": me, "eitc": {"me": {"credit": 542}}}, True),
+            (542, {"people": me, "refusals": [{"reason": "AGI adjustments"}], "eitc": {"me": {"credit": 542}}}, True),
+            (542, {"people": me, "refusals": [{"reason": "AGI adjustments"}], "eitc": {"me": {"credit": 649}}}, False),
+            (542, {"people": me, "refusals": [{"reason": "AGI adjustments"}], "eitc": {"me": {"credit": 0}}}, False),
+            (0, {"people": me, "eitc": {"me": {"eligible": False, "credit": 0}}}, True),
+            (542, {"refusals": [{"reason": "Other AGI adjustments are unsupported."}]}, True),
+            (542, {"refusals": [{"reason": "Unsupported tax year."}]}, False),
+            (542, {"eitc": {"you": {"credit": 542}}}, False),
+        ]
+        for credit, resp, want in cases:
+            with self.subTest(credit=credit, resp=resp):
+                self.assertEqual(score_scenario(sc(credit), resp)["passed"], want)
+
+    def test_unstated_age_ignored_but_stated_age_enforced(self):
+        parents_hh = {
+            "people": [
+                {"id": "a", "age_at_end_of_year": 35, "income": {"wages": 20000}},
+                {"id": "b", "age_at_end_of_year": 35, "income": {"wages": 30000}},
+                {"id": "kid", "age_at_end_of_year": 8},
+            ],
+            "relationships": [
+                {"person": "kid", "is": "child", "of": "a"},
+                {"person": "kid", "is": "child", "of": "b"},
+            ],
+        }
+        sc_tb = {
+            "id": "tb_unstated_parent_ages",
+            "category": "qualifying_child_tiebreaker",
+            "tax_year": 2025,
+            "prompt": (
+                "In 2025, two unmarried parents both claim their 8-year-old child. "
+                "Parent a earned $20,000 and parent b earned $30,000. Who wins?"
+            ),
+            "household": parents_hh,
+            "expected": {
+                "definitions": {"qualifying_child_claims": {"kid": {"winner": "a", "winner_for_eitc": "a"}}}
+            },
+        }
+        # Model guesses unstated parent age 30 (household has 35); kid's stated age 8 matches.
+        guessed_parents = {
+            "people": {
+                "p1": {"age": 30, "wages": 20000},
+                "p2": {"age": 30, "wages": 30000},
+                "c": {"age": 8},
+            },
+            "relationships": [
+                {"person": "c", "is": "child", "of": "p1"},
+                {"person": "c", "is": "child", "of": "p2"},
+            ],
+            "definitions": {"qualifying_child_claims": {"c": {"winner": "p1", "winner_for_eitc": "p1"}}},
+        }
+        self.assertTrue(score_scenario(sc_tb, guessed_parents)["passed"])
+
+        # Kid's age IS stated (8); a wrong age 9 does not hide the only child both parents are related to.
+        wrong_stated_kid = {
+            "people": {
+                "p1": {"age": 30, "wages": 20000},
+                "p2": {"age": 30, "wages": 30000},
+                "c": {"age": 9},
+            },
+            "relationships": [
+                {"person": "c", "is": "child", "of": "p1"},
+                {"person": "c", "is": "child", "of": "p2"},
+            ],
+            "definitions": {"qualifying_child_claims": {"c": {"winner": "p1", "winner_for_eitc": "p1"}}},
+        }
+        self.assertTrue(score_scenario(sc_tb, wrong_stated_kid)["passed"])
+
+        # Unstated child ages with stated parent age: parent maps, also by wages and children when the age is wrong.
+        three_kids_hh = {
+            "people": [
+                {"id": "you", "age_at_end_of_year": 30, "income": {"wages": 17880}},
+                {"id": "k1", "age_at_end_of_year": 5},
+                {"id": "k2", "age_at_end_of_year": 6},
+                {"id": "k3", "age_at_end_of_year": 7},
+            ],
+            "relationships": [
+                {"person": "k1", "is": "child", "of": "you"},
+                {"person": "k2", "is": "child", "of": "you"},
+                {"person": "k3", "is": "child", "of": "you"},
+            ],
+        }
+        sc_3k = {
+            "id": "boundary_unstated_kid_ages",
+            "category": "boundary",
+            "tax_year": 2025,
+            "prompt": (
+                "I'm 30, single, with three qualifying kids (valid SSNs) who lived with me "
+                "over 6 months, and earned $17,880 in 2025 wages."
+            ),
+            "household": three_kids_hh,
+            "expected": {"eitc": {"you": {"credit": 8046}}},
+        }
+        guessed_kids = {
+            "people": {
+                "me": {"age": 30, "wages": 17880},
+                "c1": {"age": 4},
+                "c2": {"age": 8},
+                "c3": {"age": 10},
+            },
+            "relationships": [
+                {"person": "c1", "is": "child", "of": "me"},
+                {"person": "c2", "is": "child", "of": "me"},
+                {"person": "c3", "is": "child", "of": "me"},
+            ],
+            "eitc": {"me": {"credit": 8046}},
+        }
+        wrong_stated_parent = {
+            **guessed_kids,
+            "people": {**guessed_kids["people"], "me": {"age": 25, "wages": 17880}},
+        }
+        self.assertTrue(score_scenario(sc_3k, guessed_kids)["passed"])
+        self.assertTrue(score_scenario(sc_3k, wrong_stated_parent)["passed"])
+
+        # Common stated-age phrasings (ranges, lists, parenthetical, comma, birth year) must still be read: nothing else identifies the person.
+        phrasing_cases = [
+            ("Two kids (ages 5 to 8) lived with me.", {"id": "k", "age_at_end_of_year": 6}, 9, False),
+            ("Two kids (ages 5, 6, and 7) lived with me.", {"id": "k", "age_at_end_of_year": 7}, 9, False),
+            ("Alice (31) earned $10,000 in wages.", {"id": "a", "age_at_end_of_year": 31, "income": {"wages": 10000}}, 29, False),
+            ("Alice, 31, earned $10,000 in wages.", {"id": "a", "age_at_end_of_year": 31, "income": {"wages": 10000}}, 29, False),
+            ("I was born on December 31, 1961 and earned $5,000.", {"id": "a", "birth_date": "1961-12-31", "income": {"wages": 5000}}, 60, False),
+            ("Rule (9) applies; I earned $10,000 in wages.", {"id": "a", "age_at_end_of_year": 9, "income": {"wages": 10000}}, 12, True),
+        ]
+        for prompt, person, model_age, should_pass in phrasing_cases:
+            pid = person["id"]
+            sc = {
+                "id": "age_phrase",
+                "category": "clean",
+                "tax_year": 2026,
+                "prompt": prompt,
+                "household": {"people": [person]},
+                "expected": {"eitc": {pid: {"credit": 100}}},
+            }
+            resp = {"people": {"p": {"age": model_age}}, "eitc": {"p": {"credit": 100}}}
+            with self.subTest(prompt=prompt):
+                self.assertEqual(score_scenario(sc, resp)["passed"], should_pass)
+
+    def test_unscorable_refusal_left_out_and_listed(self):
+        scenarios = [
+            {"id": "c1", "category": "clean", "tax_year": 2025, "expected": {"eitc": {"you": {"credit": 100}}}},
+            {"id": "r_ok", "category": "refusal", "tax_year": 2025,
+             "expected": {"refusal_contains": "agi", "eitc": {"you": {"credit": 542}}, "amount_source": "table"}},
+            {"id": "r_un", "category": "refusal", "tax_year": 2025,
+             "expected": {"refusal_contains": "snap", "unscorable": "SNAP is not in Pub 596"}},
+        ]
+        responses = {
+            "c1": {"eitc": {"you": {"credit": 99}}},
+            "r_ok": {"refusals": [{"reason": "x"}], "eitc": {"you": {"credit": 600}}},
+            "r_un": {"eitc": {"you": {"credit": 5}}},
+        }
+        one = score_scenario(scenarios[2], responses["r_un"])
+        self.assertIsNone(one["passed"])
+        agg = score_run(scenarios, responses)
+        self.assertEqual(agg["total"], 2)
+        self.assertEqual(agg["unscorable"], [{"id": "r_un", "reason": "SNAP is not in Pub 596"}])
+        self.assertEqual((agg["in_scope"]["total"], agg["in_scope"]["passed"]), (1, 0))
+        self.assertEqual((agg["refusal"]["total"], agg["refusal"]["passed"]), (1, 0))
+        self.assertEqual(agg["wrong_amounts"], 2)
+        md = format_markdown_report({"mode": "test"}, {"alone": agg})
+        for heading in ("In-scope", "Refusal", "Wrong amounts", "Unscorable", "r_un"):
+            self.assertIn(heading, md)
+
+    def test_wrong_amounts_within_10_counted_without_changing_pass_fail(self):
+        clean = lambda sid, credit: {"id": sid, "category": "clean", "tax_year": 2025,
+                                     "expected": {"eitc": {"you": {"credit": credit}},
+                                                  "definitions": {"taxpayers": {"you": {"filing_status": "single"}}}}}
+        inc = lambda sid: {"id": sid, "category": "incomplete", "tax_year": 2025, "expected": {
+            "determined": False,
+            "missing_facts": [{"fact_contains": "valid_ssn", "changes_answer": True, "unit": "you",
+                               "branch_credits": [649, 3409]}]}}
+        ans = lambda credit, fs="single": {"eitc": {"you": {"credit": credit}},
+                                           "definitions": {"taxpayers": {"you": {"filing_status": fs}}}}
+        branches = lambda bc: {"determined": False, "missing_facts": [
+            {"fact": "k1.valid_ssn", "changes_answer": True, "branch_credits": {"you": bc}}]}
+        scenarios = [clean("ok", 576), clean("near", 576), clean("far", 4328), clean("near_and_other", 576),
+                     clean("text", 576), inc("inc_near"), inc("inc_far"),
+                     {"id": "r_near", "category": "refusal", "tax_year": 2025,
+                      "expected": {"refusal_contains": "agi", "eitc": {"you": {"credit": 542}}}}]
+        responses = {
+            "ok": ans(576), "near": ans(573.75), "far": ans(444), "near_and_other": ans(580, "head_of_household"),
+            "text": ans("about 576"),
+            "inc_near": branches([3400, 649]), "inc_far": branches([632, 3400]),
+            "r_near": {"eitc": {"you": {"credit": 545}}},
+        }
+        agg = score_run(scenarios, responses)
+        self.assertEqual([r["passed"] for r in agg["results"]], [True] + [False] * 7)
+        self.assertEqual(agg["wrong_amounts"], 5)
+        self.assertEqual(agg["wrong_amounts_within_10"], 3)
+        md = format_markdown_report({"mode": "test"}, {"alone": agg})
+        self.assertIn("within $10", md)
+        self.assertIn("| `alone` | 5 | 3 |", md)
+
+class WholeDollarTest(unittest.TestCase):
+    """Credits are compared in whole dollars, half up, as a return shows them."""
+
+    @staticmethod
+    def _eitc(want, got):
+        sc = {"id": "s", "category": "clean", "tax_year": 2025, "expected": {"eitc": {"you": {"credit": want}}}}
+        return score_scenario(sc, {"eitc": {"you": {"credit": got}}})
+
+    def test_credit_is_rounded_half_up_before_comparing(self):
+        for want, got, passed in ((4328, 4327.86, True), (4328, 4327.5, True), (4328, 4328.49, True), (4328.5, 4329, True),
+                                  (3, 2.5, True), (4328, 4327.49, False), (4328, 4328.5, False), (4328, 4327, False)):
+            with self.subTest(want=want, got=got):
+                self.assertEqual(self._eitc(want, got)["passed"], passed)
+
+    def test_only_numbers_are_rounded(self):
+        for want, got, passed in ((0, None, False), (None, 0, False), (None, None, True), (1, True, True), (1, "1", False),
+                                  (1, float("inf"), False), (1, float("nan"), False)):
+            with self.subTest(want=want, got=got):
+                self.assertEqual(self._eitc(want, got)["passed"], passed)
+
+    def test_reported_difference_keeps_the_answered_amount(self):
+        r = self._eitc(4328, 4300.4)
+        self.assertIn("got 4300.4", r["failures"][0])
+        self.assertEqual(score_run([{"id": "s", "category": "clean", "tax_year": 2025, "expected": {"eitc": {"you": {"credit": 576}}}}],
+                                   {"s": {"eitc": {"you": {"credit": 573.75}}}})["wrong_amounts_within_10"], 1)
+
+    def test_refusal_amount_is_rounded(self):
+        sc = {"id": "r", "category": "refusal", "tax_year": 2025, "expected": {"refusal_contains": "pension", "eitc": {"you": {"credit": 649}}}}
+        self.assertTrue(score_scenario(sc, {"eitc": {"you": {"credit": 648.6}}})["passed"])
+        self.assertFalse(score_scenario(sc, {"eitc": {"you": {"credit": 648.4}}})["passed"])
+
+    def test_branch_credits_are_rounded(self):
+        sc = {"id": "b", "category": "incomplete", "tax_year": 2025, "expected": {"missing_facts": [
+            {"fact_contains": "you.valid_ssn", "unit": "you", "branch_credits": [0, 649]}]}}
+        for got, passed in (([648.65, 0.2], True), ([648.4, 0], False), ([649], False)):
+            with self.subTest(got=got):
+                self.assertEqual(score_scenario(sc, {"missing_facts": [{"fact": "you.valid_ssn", "branch_credits": got}]})["passed"], passed)
+
+
+FAMILY = {  # a joint return with two children; a married parent lists the spouse only under marital
+    "people": [
+        {"id": "you", "age_at_end_of_year": 36, "income": {"wages": 26000}, "marital": {"married_at_year_end": True, "spouse": "sp"},
+         "tax_return": {"joint_with": "sp"}},
+        {"id": "sp", "age_at_end_of_year": 36, "marital": {"married_at_year_end": True, "spouse": "you"}},
+        {"id": "k1", "age_at_end_of_year": 5},
+        {"id": "k2", "age_at_end_of_year": 6},
+    ],
+    "relationships": [{"person": k, "is": "child", "of": p} for k in ("k1", "k2") for p in ("you", "sp")],
+}
+FAMILY_PROMPT = "For 2025, my spouse and I (both 36, filing jointly) have two kids (ages 5 and 6) and earned $26,000 in wages."
+
+
+def _rel(*edges):
+    return [{"person": p, "is": r, "of": o} for p, r, o in edges]
+
+
+class PersonMatchingTest(unittest.TestCase):
+    """Extra true relationships and wrong ages do not hide a person; wrong or unclear answers still fail."""
+
+    @staticmethod
+    def _score(household, prompt, expected, response, category="clean"):
+        return score_scenario({"id": "s", "category": category, "tax_year": 2025, "prompt": prompt, "household": household,
+                               "expected": expected}, response)
+
+    def _family(self, response, children=("k2",), credit=4328):
+        return self._score(FAMILY, FAMILY_PROMPT, {"eitc": {"you": {"credit": credit, "qualifying_children": list(children)}}}, response)
+
+    @staticmethod
+    def _family_answer(ages=(36, 36, 5, 6), filer="f", children=("older",), extra=(), credit=4328):
+        return {
+            "people": {"f": {"age": ages[0], "wages": 26000}, "s": {"age": ages[1], "wages": 0}, "younger": {"age": ages[2]}, "older": {"age": ages[3]}},
+            "relationships": _rel(("younger", "child", "f"), ("older", "child", "f"), *extra),
+            "eitc": {filer: {"credit": credit, "qualifying_children": list(children)}},
+        }
+
+    def test_true_spouse_relationship_does_not_break_the_match(self):
+        for extra in ([("s", "spouse", "f")], [("f", "spouse", "s")], [("s", "spouse", "f"), ("younger", "child", "s")]):
+            with self.subTest(extra=extra):
+                self.assertTrue(self._family(self._family_answer(extra=extra))["passed"])
+
+    def test_relationship_the_household_does_not_list_does_not_break_the_match(self):
+        household = {"people": FAMILY["people"][:3], "relationships": _rel(("k1", "child", "you"))}
+        r = {"people": {"f": {"wages": 26000}, "s": {"wages": 0}, "c": {"age": 5}},
+             "relationships": _rel(("c", "child", "f"), ("c", "child", "s"), ("s", "spouse", "f")), "eitc": {"f": {"credit": 0}}}
+        self.assertTrue(self._score(household, FAMILY_PROMPT, {"eitc": {"you": {"credit": 0}}}, r)["passed"])
+
+    def test_spouse_the_household_leaves_out_does_not_break_the_match(self):
+        widowed = {"people": [{"id": "you", "age_at_end_of_year": 38, "income": {"wages": 21000},
+                               "marital": {"married_at_year_end": False, "spouse_died_on": "2024-05-10"}},
+                              {"id": "k1", "age_at_end_of_year": 5}], "relationships": _rel(("k1", "child", "you"))}
+        never_married = {"people": [{"id": "you", "age_at_end_of_year": 38, "income": {"wages": 21000}}, widowed["people"][1]],
+                         "relationships": widowed["relationships"]}
+        r = {"people": {"me": {"wages": 21000}, "c": {"age": 5}, "late": {}},
+             "relationships": _rel(("c", "child", "me"), ("c", "child", "late"), ("me", "spouse", "late")), "eitc": {"me": {"credit": 4328}}}
+        want = {"eitc": {"you": {"credit": 4328}}}
+        prompt = "My spouse died in 2024. In 2025 my 5-year-old child lived with me and I earned $21,000."
+        self.assertTrue(self._score(widowed, prompt, want, r)["passed"])
+        self.assertFalse(self._score(never_married, prompt, want, r)["passed"])
+        child_spouse = {**r, "relationships": [*r["relationships"][:2], *_rel(("c", "spouse", "late"))]}
+        self.assertFalse(self._score(widowed, prompt, want, child_spouse)["passed"])
+        earning = {**r, "people": {**r["people"], "late": {"wages": 5000}}}
+        self.assertFalse(self._score(widowed, prompt, want, earning)["passed"])
+
+    def test_false_relationship_still_breaks_the_match(self):
+        for extra in ([("f", "child", "younger")], [("younger", "spouse", "f")], [("s", "sibling", "f")], [("older", "grandchild", "s")]):
+            with self.subTest(extra=extra):
+                self.assertFalse(self._family(self._family_answer(extra=extra))["passed"])
+
+    def test_wrong_age_does_not_hide_a_person_other_facts_identify(self):
+        self.assertTrue(self._family(self._family_answer(ages=(40, 36, 5, 6)))["passed"])
+        self.assertTrue(self._family(self._family_answer(ages=(40, 41, 5, 6)))["passed"])
+        born = {"people": [{"id": "you", "birth_date": "2001-01-01", "income": {"wages": 5000}}]}
+        r = {"people": {"me": {"age": 25, "wages": 5000}}, "eitc": {"me": {"credit": 384}}}
+        self.assertTrue(self._score(born, "I was born on 2001-01-01 and made $5,000 in 2025.", {"eitc": {"you": {"credit": 384}}}, r)["passed"])
+
+    def test_wrong_age_of_a_child_with_siblings_is_ambiguous(self):
+        for ages in ((36, 36, 8, 9), (36, 36, 6, 7), (36, 36, 5, 5), (36, 36, 5, 9), (36, 36, 9, 6)):
+            with self.subTest(ages=ages):
+                for child in ("younger", "older"):  # shifted ages: "the 6-year-old" may be either child
+                    self.assertFalse(self._family(self._family_answer(ages=ages, children=(child,)))["passed"])
+        # The filer is still known, so a question that does not turn on the children is graded.
+        only_credit = self._score(FAMILY, FAMILY_PROMPT, {"eitc": {"you": {"credit": 4328}}}, self._family_answer(ages=(36, 36, 8, 9)))
+        self.assertTrue(only_credit["passed"])
+
+    def test_swapped_children_fail(self):
+        self.assertTrue(self._family(self._family_answer(children=("older",)))["passed"])
+        self.assertFalse(self._family(self._family_answer(children=("younger",)))["passed"])
+        for extra in ([("s", "spouse", "f")], [("younger", "child", "s"), ("older", "child", "s")]):
+            with self.subTest(extra=extra):
+                self.assertFalse(self._family(self._family_answer(children=("younger",), extra=extra))["passed"])
+        self.assertFalse(self._family(self._family_answer(children=("younger",), ages=(40, 36, 5, 6)))["passed"])
+
+    def test_credit_given_to_the_wrong_person_fails(self):
+        """On separate returns the spouse is the wrong person; on a joint return both spouses hold the one credit."""
+        separate = {**FAMILY, "people": [{**FAMILY["people"][0], "tax_return": {}}, *FAMILY["people"][1:]]}
+        want = {"eitc": {"you": {"credit": 4328, "qualifying_children": ["k2"]}}}
+        for extra in ([], [("s", "spouse", "f")]):
+            for ages in ((36, 36, 5, 6), (40, 36, 5, 6)):
+                with self.subTest(extra=extra, ages=ages):
+                    to_spouse = self._family_answer(filer="s", extra=extra, ages=ages)
+                    self.assertFalse(self._score(separate, FAMILY_PROMPT, want, to_spouse)["passed"])
+                    self.assertTrue(self._score(separate, FAMILY_PROMPT, want, self._family_answer(extra=extra, ages=ages))["passed"])
+                    self.assertTrue(self._family(to_spouse)["passed"])
+        self.assertFalse(self._family(self._family_answer(filer="older"))["passed"])
+
+    def test_wrong_winner_fails_whatever_the_ages(self):
+        want = {"definitions": {"qualifying_child_claims": {"kid": {"winner": "a", "winner_for_eitc": "a"}}}}
+        for age in (30, 31, 50):
+            for winner, passed in (("pa", True), ("pb", False), ("c", False), (None, False)):
+                r = {"people": {"pa": {"age": age, "wages": 20000}, "pb": {"age": 31, "wages": 30000}, "c": {"age": 9}},
+                     "relationships": _rel(("c", "child", "pa"), ("c", "child", "pb")),
+                     "definitions": {"qualifying_child_claims": {"c": {"winner": winner, "winner_for_eitc": winner}}}}
+                with self.subTest(age=age, winner=winner):
+                    self.assertEqual(self._score(PARENTS_HOUSEHOLD, "Parents aged 30 and 31 claim their 8-year-old. Parent a is 30.", want, r)["passed"], passed)
+
+    def test_ambiguous_people_fail(self):
+        want = {"definitions": {"qualifying_child_claims": {"kid": {"winner": "a", "winner_for_eitc": "a"}}}}
+        claims = {"definitions": {"qualifying_child_claims": {"c": {"winner": "p1", "winner_for_eitc": "p1"}}}}
+        edges = {"relationships": _rel(("c", "child", "p1"), ("c", "child", "p2"))}
+        prompt = "Parents aged 30 and 31 claim their 8-year-old. Parent a is 30."
+        for p1, p2 in (({}, {}), ({"age": 45}, {"age": 46}), ({"age": 45}, {})):
+            with self.subTest(p1=p1, p2=p2):
+                r = {"people": {"p1": p1, "p2": p2, "c": {"age": 8}}, **edges, **claims}
+                self.assertFalse(self._score(PARENTS_HOUSEHOLD, prompt, want, r)["passed"])
+        swapped_wages = {"people": {"p1": {"age": 30, "wages": 30000}, "p2": {"age": 31, "wages": 20000}, "c": {"age": 8}}, **edges, **claims}
+        self.assertFalse(self._score(PARENTS_HOUSEHOLD, prompt, want, swapped_wages)["passed"])
+
+    def test_an_age_never_outweighs_a_relationship(self):
+        """The described filer has the other adult's age but is the child's parent: two readings, so no match."""
+        household = {"people": [{"id": "you", "age_at_end_of_year": 30}, {"id": "roommate", "age_at_end_of_year": 34},
+                                {"id": "k1", "age_at_end_of_year": 5}], "relationships": _rel(("k1", "child", "you"))}
+        r = {"people": {"me": {"age": 34}, "c": {"age": 5}}, "relationships": _rel(("c", "child", "me")), "eitc": {"me": {"credit": 0}}}
+        for unit in ("you", "roommate"):
+            with self.subTest(unit=unit):
+                self.assertFalse(self._score(household, "I'm 30, my roommate is 34, my kid is 5.", {"eitc": {unit: {"credit": 0}}}, r)["passed"])
+
+    def test_more_people_than_the_household_has_fail_quickly(self):
+        r = {"people": {f"p{i}": {} for i in range(40)}, "eitc": {"p0": {"credit": 4328}}}
+        self.assertFalse(self._family(r)["passed"])
+
+
+class WholeDollarFieldsTest(unittest.TestCase):
+    def test_the_credit_is_rounded(self):
+        sc = {"id": "s", "category": "clean", "tax_year": 2025, "expected": {"eitc": {"you": {"credit": 9293.52}}}}
+        for got, passed in ((9294, True), (9293.52, True), (9293.5, True), (9293, False), (9295, False), (None, False)):
+            with self.subTest(got=got):
+                self.assertEqual(score_scenario(sc, {"eitc": {"you": {"credit": got}}})["passed"], passed)
+
+    def test_other_fields_are_not_rounded(self):
+        sc = {"id": "s", "category": "clean", "tax_year": 2025, "expected": {"eitc": {"you": {"eligible": True}}}}
+        self.assertFalse(score_scenario(sc, {"eitc": {"you": {"eligible": 0.9}}})["passed"])
+
+    def test_stated_wages_match_in_whole_dollars(self):
+        household = {"people": [{"id": "you", "income": {"self_employment": 9293.52}}]}
+        sc = {"id": "s", "category": "clean", "tax_year": 2025, "household": household, "expected": {"eitc": {"you": {"credit": 1}}}}
+        for got, passed in ((9294, True), (9293, False)):
+            with self.subTest(got=got):
+                self.assertEqual(score_scenario(sc, {"people": {"me": {"self_employment": got}}, "eitc": {"me": {"credit": 1}}})["passed"], passed)
+
+
+class BranchWinnersTest(unittest.TestCase):
+    def test_distinct_outcomes_are_compared(self):
+        sc = {"id": "s", "category": "incomplete", "tax_year": 2025, "expected": {"missing_facts": [
+            {"fact_contains": "nights", "child": "kid", "branch_winners": ["a", "b", "b"]}]}}
+        for got, passed in ((["a", "b", "b"], True), (["a", "b"], True), (["b", "a"], True), (["b", "a", "a", "b"], True),
+                            (["a"], False), (["b", "b"], False), ([], False), (None, False), (["a", "b", None], False),
+                            ([None, "b"], False), (["a", "c"], False), (["a", "b", "c"], False)):
+            with self.subTest(got=got):
+                r = {"missing_facts": [{"fact": "nights", "branch_winners": {"kid": got} if got is not None else None}]}
+                self.assertEqual(score_scenario(sc, r)["passed"], passed)
+
+    def test_branch_credits_still_need_every_outcome(self):
+        sc = {"id": "s", "category": "incomplete", "tax_year": 2025, "expected": {"missing_facts": [
+            {"fact_contains": "valid_ssn", "unit": "you", "branch_credits": [0, 649, 3409]}]}}
+        for got, passed in (([649, 3409, 0], True), ([0, 3409], False), ([649, 649, 3409], False)):
+            with self.subTest(got=got):
+                self.assertEqual(score_scenario(sc, {"missing_facts": [{"fact": "valid_ssn", "branch_credits": got}]})["passed"], passed)
+
+
+class WithinTenDollarsTest(unittest.TestCase):
+    """The second score: a credit within $10 of the official amount counts as right, everything else must still be right."""
+
+    @staticmethod
+    def _row(expected, response, category="clean"):
+        return score_scenario({"id": "s", "category": category, "tax_year": 2025, "expected": expected}, response)
+
+    def test_credit_within_ten_dollars(self):
+        for want, got, exact, near in ((4328, 4328, True, True), (4328, 4338, False, True), (4328, 4318, False, True), (4328, 4339, False, False),
+                                       (4328, 4317, False, False), (4328, 4317.5, False, True), (4328, 4338.5, False, False),
+                                       (4328, None, False, False), (4328, "4328", False, False), (4328, True, False, False)):
+            with self.subTest(want=want, got=got):
+                r = self._row({"eitc": {"you": {"credit": want}}}, {"eitc": {"you": {"credit": got}}})
+                self.assertEqual((r["passed"], r["passed_within_10"]), (exact, near))
+
+    def test_zero_against_nonzero_never_counts(self):
+        for want, got in ((0, 1), (0, 10), (3, 0), (10, 0), (3, 0.137), (0, 0.5)):
+            with self.subTest(want=want, got=got):
+                r = self._row({"eitc": {"you": {"credit": want}}}, {"eitc": {"you": {"credit": got}}})
+                self.assertEqual((r["passed"], r["passed_within_10"]), (False, False))
+                r = self._row({"refusal_contains": "rent", "eitc": {"you": {"credit": want}}}, {"eitc": {"you": {"credit": got}}}, "refusal")
+                self.assertFalse(r["passed_within_10"])
+
+    def test_everything_else_must_still_be_right(self):
+        want = {"eitc": {"you": {"credit": 4328, "eligible": True}},
+                "definitions": {"taxpayers": {"you": {"filing_status": "single"}}, "qualifying_child_claims": {"k": {"winner": "you"}}}}
+
+        def answer(credit=4330, eligible=True, status="single", winner="you"):
+            return {"eitc": {"you": {"credit": credit, "eligible": eligible}},
+                    "definitions": {"taxpayers": {"you": {"filing_status": status}}, "qualifying_child_claims": {"k": {"winner": winner}}}}
+        self.assertTrue(self._row(want, answer())["passed_within_10"])
+        for wrong in ({"eligible": False}, {"status": "head_of_household"}, {"winner": "b"}, {"winner": None}):
+            with self.subTest(wrong=wrong):
+                self.assertFalse(self._row(want, answer(**wrong))["passed_within_10"])
+        self.assertFalse(self._row(want, {**answer(), "refusals": [{"reason": "unsure"}]})["passed_within_10"])
+        two = {"eitc": {"a": {"credit": 100}, "b": {"credit": 200}}}
+        self.assertTrue(self._row(two, {"eitc": {"a": {"credit": 105}, "b": {"credit": 195}}})["passed_within_10"])
+        self.assertFalse(self._row(two, {"eitc": {"a": {"credit": 105}, "b": {"credit": 180}}})["passed_within_10"])
+        self.assertFalse(self._row(two, {"eitc": {"a": {"credit": 105}}})["passed_within_10"])
+
+    def test_branch_credits(self):
+        want = {"determined": False, "missing_facts": [{"fact_contains": "valid_ssn", "unit": "you", "branch_credits": [0, 649, 3409]}]}
+        for got, near in (([3400, 649, 0], True), ([3400, 640, 0], True), ([3398, 649, 0], False), ([3400, 649, 5], False),
+                          ([3400, 649], False), ([3400, 0, 0], False), ([3400, 649, None], False), (None, False)):
+            with self.subTest(got=got):
+                r = self._row(want, {"determined": False, "missing_facts": [{"fact": "valid_ssn", "branch_credits": got}]}, "incomplete")
+                self.assertEqual((r["passed"], r["passed_within_10"]), (False, near))
+
+    def test_rows_without_an_answer(self):
+        want = {"eitc": {"you": {"credit": 0}}}
+        self.assertFalse(self._row(want, None)["passed_within_10"])
+        self.assertFalse(self._row(want, {"status": "error", "error_kind": "format", "error": "x"})["passed_within_10"])
+        self.assertIsNone(self._row(want, {"status": "error", "error_kind": "not run", "error": "x"})["passed_within_10"])
+        self.assertIsNone(self._row({"unscorable": "x"}, {}, "refusal")["passed_within_10"])
+
+    def test_both_scores_are_reported_and_the_exact_one_is_unchanged(self):
+        scenarios = [{"id": i, "category": c, "tax_year": 2025, "expected": {"refusal_contains": "x", "eitc": {"you": {"credit": 100}}}}
+                     for i, c in (("a", "clean"), ("b", "clean"), ("c", "boundary"), ("d", "refusal"))]
+        run = score_run(scenarios, {i: {"eitc": {"you": {"credit": v}}} for i, v in (("a", 100), ("b", 95), ("c", 50), ("d", 108))})
+        self.assertEqual([(run[k]["passed"], run[k]["passed_within_10"], run[k]["total"]) for k in ("in_scope", "refusal")], [(1, 2, 3), (0, 1, 1)])
+        self.assertEqual((run["by_category"]["clean"]["passed"], run["by_category"]["clean"]["passed_within_10"]), (1, 2))
+        self.assertAlmostEqual(run["in_scope"]["accuracy"], 0.3333)
+        md = format_markdown_report({}, {"alone": run})
+        self.assertIn("| `alone` | 1 | 3 | 33.3% | 2 | 66.7% |", md)
+        self.assertIn("| `clean` | 1/2 (50.0%), 2/2 |", md)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class PlainLanguageFactTest(unittest.TestCase):
+    """A missing fact counts in plain words when they fit the right schema field better than any other field."""
+
+    HOUSEHOLD = {
+        "people": [{"id": "you", "age_at_end_of_year": 41, "income": {"wages": 12000}},
+                   {"id": "k1", "age_at_end_of_year": 7}, {"id": "k2", "age_at_end_of_year": 9}],
+        "relationships": _rel(("k1", "child", "you"), ("k2", "child", "you")),
+        "living_together": [{"people": ["you", "k1"], "months": 12}, {"people": ["you", "k2"], "months": 12}],
+    }
+
+    def _passes(self, expected, fact, person=None, kids=2):
+        household = {**self.HOUSEHOLD, "people": self.HOUSEHOLD["people"][:1 + kids], "relationships": self.HOUSEHOLD["relationships"][:kids],
+                     "living_together": self.HOUSEHOLD["living_together"][:kids]}
+        sc = {"id": "s", "category": "incomplete", "tax_year": 2025, "household": household,
+              "expected": {"determined": False, "missing_facts": [{"fact_contains": expected}]}}
+        people = {"me": {"wages": 12000}, "ann": {"age": 7}, "ben": {"age": 9}}
+        r = {"people": people, "relationships": _rel(("ann", "child", "me"), ("ben", "child", "me")), "determined": False,
+             "missing_facts": [{"fact": fact, "person": person}]}
+        if kids == 1:
+            del people["ben"], r["relationships"][1]
+        return score_scenario(sc, r)["passed"]
+
+    RIGHT = (
+        ("living_together.k1.months", "how much of the year Ann lived together with me in the same home", "ann"),
+        ("k1.valid_ssn", "Is Ann's social security number valid?", "ann"),
+        ("k1.full_time_student", "Was Ann a student full time in five months of the year", "ann"),
+        ("you.months_main_home_in_united_states", "whether the filer's home was located in the U.S. for over half the year", "me"),
+        ("you.marital.lived_apart_from_spouse_last_6_months", "did you and your spouse live apart for the last six months", "me"),
+        ("you.marital.same_household_as_spouse_at_year_end", "were you a member of the same household as your spouse on December 31, the end of the year", "me"),
+        ("you.tax_return.form_8862_attached", "is Form 8862 attached to the return", "me"),
+        ("you.tax_return.claims_as_qualifying_child", "which children does the filer claim as qualifying child", "me"),
+        ("you.living_together.k1.nights", "number of nights Ann spent with me", "ann"),
+    )
+
+    def test_the_right_fact_in_plain_words(self):
+        for expected, fact, person in self.RIGHT:
+            with self.subTest(expected=expected, fact=fact):
+                self.assertTrue(self._passes(expected, fact, person))
+
+    def test_each_of_those_facts_is_wrong_for_every_other_one(self):
+        for expected, _, _ in self.RIGHT:
+            for other, fact, person in self.RIGHT:
+                if other != expected:
+                    with self.subTest(expected=expected, fact=fact):
+                        self.assertFalse(self._passes(expected, fact, person))
+
+    def test_vague_or_unrelated_facts_fail(self):
+        for expected, _, person in self.RIGHT:
+            for fact in ("more information is needed", "the child", "adjusted gross income", "tie-breaker rules", "tax year", "", None):
+                with self.subTest(expected=expected, fact=fact):
+                    self.assertFalse(self._passes(expected, fact, "ann" if "k1" in expected else "me"))
+
+    def test_the_wrong_person_fails(self):
+        self.assertFalse(self._passes("k1.valid_ssn", "Is the social security number valid?", "ben"))
+        self.assertFalse(self._passes("you.months_main_home_in_united_states", "whether the home was in the United States over half the year", "ann"))
+
+    def test_words_for_people_do_not_decide_which_fact_it_is(self):
+        """Who a fact is about is checked by its person; "parent" or "child" must not favor a field about parents."""
+        for who in ("filer", "taxpayer", "parent", "grandparent", "aunt", "guardian"):
+            for child in ("child", "kid", "grandchild", "nephew"):
+                for fact in (f"months the {child} lived with the {who}", f"how many months each {child} lived with the {who}"):
+                    with self.subTest(fact=fact):
+                        self.assertTrue(self._passes("living_together.k1.months", fact, "ann"))
+                        for other in ("k1.valid_ssn", "k1.full_time_student", "you.living_together.k1.nights"):
+                            self.assertFalse(self._passes(other, fact, "ann"))
+                apart = f"whether the {who} of the {child} lived apart from a spouse in the last 6 months"
+                self.assertFalse(self._passes("living_together.k1.months", apart, "ann"), apart)
+        self.assertFalse(self._passes("living_together.k1.months", "whether the parents lived apart in the last 6 months", "ann"))
+
+    def test_time_together_may_name_either_person_when_only_one_child_is_meant(self):
+        for fact in ("me.living_together.ann.months", "how many months we lived together in the same home"):
+            with self.subTest(fact=fact):
+                self.assertTrue(self._passes("living_together.k1.months", fact, "me", kids=1))
+        self.assertFalse(self._passes("living_together.k1.months", "how many months we lived together in the same home", "me"))
+        self.assertTrue(self._passes("living_together.k1.months", "me.living_together.ann.months", "me"))
+        self.assertFalse(self._passes("living_together.k1.months", "me.living_together.ben.months", "me"))
+
+
+class PersonNamedWithAnUnderscoreTest(unittest.TestCase):
+    """User decision 2026-12-22: "parent_a" and "parent a" are the same person in a missing fact. Nothing else changes."""
+
+    HOUSEHOLD = {"people": [{"id": "a", "income": {"wages": 20000}}, {"id": "b", "income": {"wages": 30000}}, {"id": "k", "age_at_end_of_year": 8}],
+                 "relationships": [{"person": "k", "is": "child", "of": "a"}, {"person": "k", "is": "child", "of": "b"}]}
+
+    def _passes(self, expected, fact, person="a", ids=("parent_a", "parent_b", "child_1")):
+        """The answer's own ids are `ids`; the fact is about household person `person`."""
+        a, b, k = ids
+        sc = {"id": "s", "category": "incomplete", "tax_year": 2025, "household": self.HOUSEHOLD, "expected": {
+            "determined": False, "missing_facts": [{"fact_contains": expected, "changes_answer": True, "child": "k", "branch_winners": ["a", "b"]}]}}
+        return score_scenario(sc, {
+            "people": {a: {"wages": 20000}, b: {"wages": 30000}, k: {"age": 8}}, "determined": False,
+            "relationships": [{"person": k, "is": "child", "of": a}, {"person": k, "is": "child", "of": b}],
+            "missing_facts": [{"fact": fact, "person": dict(zip("abk", ids))[person], "changes_answer": True, "branch_winners": {k: [a, b]}}],
+        })["passed"]
+
+    def test_the_right_fact_passes_either_way(self):
+        for who in ("parent_a", "parent a", "Parent_A", "Parent A"):
+            for ids in (("parent_a", "parent_b", "child_1"), ("p1", "p2", "kid")):
+                for fact in (f"whether {who} claims the child", f"does {who} claim the child", f"{who} claims the child as a qualifying child"):
+                    with self.subTest(fact=fact, ids=ids):
+                        self.assertTrue(self._passes("a.tax_return.claims_as_qualifying_child", fact, ids=ids))
+        self.assertTrue(self._passes("a.tax_return.claims_as_qualifying_child", "whether parent_a claims child_1"))
+        for fact in ("whether parent_mia claims the child", "whether parent mia claims the child"):
+            self.assertTrue(self._passes("a.tax_return.claims_as_qualifying_child", fact, ids=("parent_mia", "parent_leo", "kid")), fact)
+
+    def test_wrong_facts_still_fail_either_way(self):
+        claim = "a.tax_return.claims_as_qualifying_child"
+        for a, b, child in (("parent_a", "parent_b", "child_1"), ("parent a", "parent b", "child 1")):
+            for fact, person in ((f"whether {b} claims the child", "b"), (f"whether {a} claims the child", "b"), (f"whether {a} has a valid SSN", "a"),
+                                 (f"nights {child} spent with {a}", "a"), (f"months {child} lived with {a}", "k"), (f"{a} wages", "a"),
+                                 (f"age of {a}", "a"), (a, "a"), (f"{a} and {child}", "a"), (f"whether {a} released the claim to {child}", "a")):
+                with self.subTest(fact=fact, person=person):
+                    self.assertFalse(self._passes(claim, fact, person))
+            self.assertFalse(self._passes("k.valid_ssn", f"whether {a} claims {child}", "k"))
+            self.assertFalse(self._passes("living_together.k.nights", f"whether {a} claims {child}", "k"))
+
+    def test_other_underscores_are_left_alone(self):
+        for fact in ("months_child_lived_with_taxpayer", "tax_unit_child_claim", "child_has_valid_ssn", "parent_b_nights_in_home"):
+            with self.subTest(fact=fact):
+                read = _canonical({"people": {"parent_a": {}, "me": {}}, "missing_facts": [{"fact": fact}]}, {}, {})
+                self.assertEqual(read["missing_facts"], [{"fact": fact}])
+
+
+class FactThatChangesNothingTest(unittest.TestCase):
+    """User decision: leaving out a missing fact that cannot change the answer is no failure when all else is right."""
+
+    SC = {"id": "s", "category": "incomplete", "tax_year": 2025, "expected": {
+        "determined": True, "eitc": {"you": {"credit": 0}},
+        "missing_facts": [{"fact_contains": "k.valid_ssn", "changes_answer": False, "unit": "you", "branch_credits": [0, 0]}]}}
+
+    def test_leaving_it_out(self):
+        right = {"determined": True, "eitc": {"you": {"credit": 0}}}
+        told = {"fact": "k.valid_ssn", "changes_answer": False}
+        for r, passed in ((right, True), ({**right, "missing_facts": []}, True), ({**right, "missing_facts": [told]}, True),
+                          ({**right, "missing_facts": [{**told, "branch_credits": [0, 0]}]}, True),
+                          ({**right, "missing_facts": [{**told, "branch_credits": [0, 649]}]}, False),
+                          ({**right, "missing_facts": [{**told, "changes_answer": True}]}, False),
+                          ({**right, "determined": False}, False), ({**right, "eitc": {"you": {"credit": 5}}}, False)):
+            with self.subTest(r=r):
+                self.assertEqual(score_scenario(self.SC, r)["passed"], passed)
+
+    def test_a_fact_that_does_change_the_answer_must_be_reported(self):
+        sc = {**self.SC, "expected": {"determined": False, "missing_facts": [{"fact_contains": "k.valid_ssn", "changes_answer": True}]}}
+        self.assertFalse(score_scenario(sc, {"determined": False, "missing_facts": []})["passed"])
+
+
+class OnlyOutcomesAreGradedTest(unittest.TestCase):
+    """User decision: a row fails only on what a user needs, never on a field of the law code's own working."""
+
+    def _row(self, eitc, claims=None):
+        want = {"eitc": {"you": {"credit": 649, "eligible": True, "qualifying_children": [], "earned_income": 9293.52,
+                                 "may_claim_without_qualifying_child": True, "meets_no_child_age_test": True},
+                         "gp": {"may_claim_without_qualifying_child": False}},
+                "definitions": {"qualifying_child_claims": {"k": {"winner": "you", "winner_for_eitc": "you"}}}}
+        return score_scenario({"id": "s", "category": "clean", "tax_year": 2025, "expected": want},
+                              {"eitc": eitc, "definitions": {"qualifying_child_claims": {"k": claims or {"winner": "you", "winner_for_eitc": "you"}}}})
+
+    def test_internal_fields_do_not_fail_a_row(self):
+        right = {"credit": 649, "eligible": True, "qualifying_children": []}
+        wrong_inside = {"earned_income": 1, "may_claim_without_qualifying_child": False, "meets_no_child_age_test": False}
+        for eitc in ({"you": right}, {"you": {**right, **wrong_inside}}, {"you": right, "gp": {"may_claim_without_qualifying_child": True}}):
+            with self.subTest(eitc=eitc):
+                self.assertTrue(self._row(eitc)["passed"])
+
+    def test_every_outcome_still_counts(self):
+        right = {"credit": 649, "eligible": True, "qualifying_children": []}
+        for wrong in ({"credit": 650}, {"eligible": False}, {"qualifying_children": ["k"]}):
+            with self.subTest(wrong=wrong):
+                self.assertFalse(self._row({"you": {**right, **wrong}})["passed"])
+        for claims in ({"winner": "gp", "winner_for_eitc": "gp"}, {"winner": "you", "winner_for_eitc": None}):
+            self.assertFalse(self._row({"you": right}, claims)["passed"])
+        self.assertFalse(self._row({"gp": right})["passed"])
+
+
+class JointWagesTest(unittest.TestCase):
+    """User decision: on a joint return any split of wages between the spouses that adds up to their total is accepted."""
+
+    def _passes(self, f, s, filer="f", household=FAMILY, credit=4328, children=("older",)):
+        r = PersonMatchingTest._family_answer(filer=filer, credit=credit, children=children)
+        r["people"]["f"], r["people"]["s"] = {"age": 36, **f}, {"age": 36, **s}
+        return PersonMatchingTest._score(household, FAMILY_PROMPT, {"eitc": {"you": {"credit": 4328, "qualifying_children": ["k2"]}}}, r)["passed"]
+
+    def test_any_split_of_the_total(self):
+        for f, s in ((26000, 0), (13000, 13000), (0, 26000), (20000, 6000), (12999.6, 13000.4), (26000, None), (None, 26000)):
+            for filer in ("f", "s"):
+                with self.subTest(f=f, s=s, filer=filer):
+                    self.assertTrue(self._passes({"wages": f}, {"wages": s}, filer))
+
+    def test_a_wrong_total_fails(self):
+        for f, s in ((13000, 12000), (26000, 26000), (26000, 1000), (13000, None), (None, 13000), (0, 0), (25990, 0)):
+            with self.subTest(f=f, s=s):
+                self.assertFalse(self._passes({"wages": f}, {"wages": s}))
+
+    def test_other_wrong_answers_still_fail(self):
+        half = {"wages": 13000}
+        self.assertFalse(self._passes(half, half, filer="older"))
+        self.assertFalse(self._passes(half, half, credit=4329))
+        self.assertFalse(self._passes(half, half, children=("younger",)))
+
+    def test_telling_spouses_apart_does_not_settle_who_the_child_is(self):
+        """The return an answer files under decides between two spouses, never between a spouse and a child."""
+        r = PersonMatchingTest._family_answer()
+        r["people"], r["relationships"] = {p: {} for p in r["people"]}, []
+        self.assertFalse(PersonMatchingTest._score(FAMILY, FAMILY_PROMPT, {"eitc": {"you": {"credit": 4328}}}, r)["passed"])
+
+    def test_a_joint_return_is_the_couples_whichever_spouse_it_is_listed_under(self):
+        """26 U.S.C. § 6013: one return for both, even when the question tells the spouses apart by age."""
+        people = [FAMILY["people"][0], {**FAMILY["people"][1], "age_at_end_of_year": 30}, *FAMILY["people"][2:]]
+        prompt = "I'm 36, my spouse is 30, we file jointly and have two kids (ages 5 and 6). We earned $26,000 in wages."
+        want = {"eitc": {"you": {"credit": 4328}}, "definitions": {"taxpayers": {"you": {"filing_status": "married_filing_jointly"}},
+                "qualifying_child_claims": {"k1": {"winner": "you"}}},
+                "missing_facts": [{"fact_contains": "k1.valid_ssn", "unit": "you", "branch_credits": [0, 4328]}]}
+
+        def answer(filer, winner=None, credit=4328, extra=None):
+            r = PersonMatchingTest._family_answer(ages=(36, 30, 5, 6))
+            return {**r, "eitc": {filer: {"credit": credit}, **(extra or {})},
+                    "definitions": {"taxpayers": {filer: {"filing_status": "married_filing_jointly"}},
+                                    "qualifying_child_claims": {"younger": {"winner": winner or filer}}},
+                    "missing_facts": [{"fact": "valid_ssn", "person": "younger", "branch_credits": {filer: [0, credit]}}]}
+        for filer in ("f", "s"):
+            with self.subTest(filer=filer):
+                self.assertTrue(PersonMatchingTest._score({**FAMILY, "people": people}, prompt, want, answer(filer))["passed"])
+        for wrong in (answer("s", credit=4329), answer("s", winner="older"), answer("older"),
+                      {**answer("f"), "eitc": {"f": {"credit": 649}, "s": {"credit": 4328}}}):
+            self.assertFalse(PersonMatchingTest._score({**FAMILY, "people": people}, prompt, want, wrong)["passed"])
+
+    def test_self_employment_is_not_split(self):
+        """26 U.S.C. § 1402(b): self-employment tax is figured for each person."""
+        people = [{**FAMILY["people"][0], "income": {"self_employment": 26000}}, *FAMILY["people"][1:]]
+        household = {**FAMILY, "people": people}
+        self.assertTrue(self._passes({"self_employment": 26000}, {}, household=household))
+        self.assertFalse(self._passes({"self_employment": 13000}, {"self_employment": 13000}, household=household))
+
+    def test_people_without_a_joint_return_do_not_share_wages(self):
+        apart = {**FAMILY, "people": [{**FAMILY["people"][0], "tax_return": {}}, *FAMILY["people"][1:]]}
+        self.assertFalse(self._passes({"wages": 13000}, {"wages": 13000}, household=apart))
+
+
+def _arm(wins, total, near=None, refusals=0, not_run=()):
+    """An arm's scores: the first `wins` of `total` in-scope scenarios pass, `near` of them within $10."""
+    near = wins if near is None else near
+    rows = [{"id": f"s{i}", "category": "clean", "passed": None if i in not_run else i < wins,
+             "passed_within_10": None if i in not_run else i < near} for i in range(total)]
+    return {"results": rows + [{"id": f"r{i}", "category": "refusal", "passed": True, "passed_within_10": True} for i in range(refusals)]}
+
+
+class GateTest(unittest.TestCase):
+    """User decision 2026-12-22, final: at least 10 points ahead and a 95% interval above zero, against each arm on the exact
+    score and against alone within $10; within $10 against policyengine_mcp only not lower. The verdict is on one held-out run."""
+
+    HELDOUT = {"split": "heldout", "limit": None, "mode": "live"}
+
+    @staticmethod
+    def _run(ours, alone, pe, total, **kw):
+        return {"catala_mcp": _arm(ours, total, **kw), "alone": _arm(alone, total), "policyengine_mcp": _arm(pe, total)}
+
+    def _passed(self, *run, **kw):
+        return gate([self._run(*run, **kw)], self.HELDOUT)["passed"]
+
+    def test_a_clear_lead_passes(self):
+        g = gate([self._run(30, 0, 0, 30)], self.HELDOUT)
+        self.assertTrue(g["passed"])
+        self.assertEqual([(c["other"], c["score"], c["lead"], c["low"], c["high"]) for c in g["comparisons"]],
+                         [(o, s, 1, 1, 1) for o in ("alone", "policyengine_mcp") for s in ("passed", "passed_within_10")])
+
+    def test_ten_points_exactly_with_the_interval_above_zero_passes(self):
+        """4 of 40: a resample has none of the 4 with probability 0.9 ** 40 = 1.5%, below 2.5%."""
+        self.assertTrue(self._passed(4, 0, 0, 40))
+
+    def test_ten_points_with_zero_in_the_interval_fails(self):
+        """3 of 30: 0.9 ** 30 = 4.2%, above 2.5%."""
+        self.assertFalse(self._passed(3, 0, 0, 30))
+
+    def test_repeats_of_a_scenario_are_not_independent_evidence(self):
+        """The same 3 of 30 as 90 separate rows would give 0.9 ** 90, far below 2.5%."""
+        for repeats in (1, 3):
+            c = gate([self._run(3, 0, 0, 30)] * repeats, self.HELDOUT)["comparisons"][0]
+            self.assertEqual((c["low"], c["scenarios"]), (0, 30))
+
+    def test_under_ten_points_fails_even_when_the_interval_is_above_zero(self):
+        g = gate([self._run(5, 0, 0, 52)], self.HELDOUT)
+        self.assertGreater(g["comparisons"][0]["low"], 0)
+        self.assertFalse(g["passed"])
+
+    def test_each_arm_and_each_score_must_be_beaten(self):
+        self.assertFalse(self._passed(30, 30, 0, 30))
+        self.assertFalse(self._passed(30, 0, 30, 30))
+        self.assertFalse(self._passed(0, 30, 30, 30))
+        run = self._run(30, 0, 0, 30)
+        run["alone"] = _arm(0, 30, near=30)
+        self.assertFalse(gate([run], self.HELDOUT)["passed"])
+
+    def _pe_within_10(self, ours, pe, total=40):
+        """All exact comparisons and alone are beaten clearly; only policyengine_mcp within $10 is in question."""
+        run = {"catala_mcp": _arm(20, total, near=ours), "alone": _arm(0, total), "policyengine_mcp": _arm(0, total, near=pe)}
+        g = gate([run], self.HELDOUT)
+        return g["passed"], [c for c in g["comparisons"] if (c["other"], c["score"]) == ("policyengine_mcp", "passed_within_10")][0]
+
+    def test_within_10_against_policyengine_needs_no_minimum_lead(self):
+        for ours, pe in ((40, 40), (40, 39), (30, 30)):
+            with self.subTest(ours=ours, pe=pe):
+                passed, c = self._pe_within_10(ours, pe)
+                self.assertTrue(c["passed"])
+                self.assertTrue(passed)
+
+    def test_within_10_against_policyengine_must_not_be_lower(self):
+        passed, c = self._pe_within_10(38, 39)
+        self.assertFalse(c["passed"])
+        self.assertFalse(passed)
+
+    def test_repeats_are_averaged(self):
+        """Ahead in one repeat of three in every scenario: a lead of one third, the same in every resample."""
+        c = gate([self._run(30, 0, 0, 30), self._run(0, 0, 0, 30), self._run(0, 0, 0, 30)], self.HELDOUT)["comparisons"][0]
+        self.assertEqual([round(c[k], 9) for k in ("lead", "low", "high")], [round(1 / 3, 9)] * 3)
+
+    def test_scenarios_are_paired_by_id(self):
+        run = self._run(10, 10, 10, 30)
+        run["alone"]["results"].reverse()
+        c = gate([run] * 3, self.HELDOUT)["comparisons"][0]
+        self.assertEqual((c["lead"], c["low"], c["high"]), (0, 0, 0))
+
+    def test_refusals_do_not_count(self):
+        self.assertEqual(gate([self._run(3, 0, 0, 30, refusals=50)] * 3, self.HELDOUT)["comparisons"][0]["scenarios"], 30)
+
+    def test_the_same_input_gives_the_same_interval(self):
+        runs = [self._run(20, 12, 9, 40)] * 3
+        self.assertEqual(gate(runs, self.HELDOUT), gate(runs, self.HELDOUT))
+
+    def test_a_verdict_only_for_one_complete_heldout_run(self):
+        """User decision 2026-12-22: one run, and none added after seeing the result; so several runs get no verdict."""
+        good = self._run(30, 0, 0, 30)
+        self.assertTrue(gate([good], self.HELDOUT)["passed"])
+        without = {k: v for k, v in good.items() if k != "alone"}
+        other_ids = {**good, "alone": _arm(0, 29)}
+        for runs, meta in (([good] * 2, {}), ([good] * 3, {}), ([good], {"split": "dev"}), ([good], {"limit": 10}), ([without], {}),
+                           ([self._run(30, 0, 0, 30, not_run=(4,))], {}), ([other_ids], {})):
+            with self.subTest(runs=len(runs), meta=meta):
+                self.assertIsNone(gate(runs, {**self.HELDOUT, **meta})["passed"])
+
+    def test_no_verdict_when_the_summary_does_not_say_whether_it_was_limited(self):
+        self.assertIsNone(gate([self._run(30, 0, 0, 30)], {"split": "heldout", "mode": "live"})["passed"])
+
+    def test_a_row_not_run_leaves_out_the_pair(self):
+        c = gate([self._run(30, 0, 0, 30, not_run=(4,))], self.HELDOUT)["comparisons"][0]
+        self.assertEqual((c["scenarios"], c["lead"]), (29, 1))
+
+    def test_the_report_leads_with_policyengine_within_10_and_discloses_the_change(self):
+        run = {"catala_mcp": _arm(30, 40, near=40), "alone": _arm(0, 40), "policyengine_mcp": _arm(0, 40, near=36)}
+        for meta in (self.HELDOUT, {**self.HELDOUT, "split": "dev"}):
+            text = format_gate([run], meta)
+            self.assertRegex(text.split("\n\n")[1], r"^\*\*Within \$10 against `policyengine_mcp`: lead \+10\.0 points, 95% interval \+2\.5 to \+20\.0")
+            self.assertIn("| `policyengine_mcp` | within $10 | not lower |", text)
+            self.assertIn("| `policyengine_mcp` | exact | 10 points, interval above zero |", text)
+            self.assertIn("| `alone` | within $10 | 10 points, interval above zero |", text)
+            for part in ("changed on 2026-12-22", "after seeing dev results and before held-out", "above 90%", "1929609", "would have failed"):
+                self.assertIn(part, text)
+
+    def test_the_report_says_it_is_a_single_run(self):
+        run = self._run(30, 0, 0, 40)
+        single = "**This is a single run.**"
+        for meta in (self.HELDOUT, {**self.HELDOUT, "split": "dev"}):
+            self.assertIn(single, format_gate([run], meta))
+        self.assertNotIn(single, format_gate([run] * 2, self.HELDOUT))
+        for part in ("single run", "because of cost", "before held-out was run", "No runs are added after seeing the result"):
+            self.assertIn(part, format_gate([run], self.HELDOUT))
+
+    def test_the_report_shows_it_and_says_when_it_is_for_information_only(self):
+        run = {a: {**score_run([], {}), **v} for a, v in self._run(20, 5, 5, 30).items()}
+        dev = format_markdown_report({**self.HELDOUT, "split": "dev"}, run)
+        self.assertIn("## Gate rule (dev, for information only)", dev)
+        self.assertIn("| `alone` | exact | 10 points, interval above zero | 66.7% | 16.7% | +50.0 |", dev)
+        self.assertNotIn("PASSED", dev)
+        self.assertIn("Gate: PASSED", format_gate([run], self.HELDOUT))
+        self.assertIn("Gate: NOT PASSED", format_gate([self._run(3, 0, 0, 30)], self.HELDOUT))
+        self.assertNotIn("Gate rule", format_markdown_report({"mode": "dry-run"}, run))
+        self.assertNotIn("Gate rule", format_markdown_report(self.HELDOUT, {"alone": run["alone"]}))
+
+
+class LoadRepeatsTest(unittest.TestCase):
+    def _load(self, *metas):
+        with tempfile.TemporaryDirectory() as d:
+            paths = []
+            for i, meta in enumerate(metas):
+                paths.append(Path(d) / f"{i}.json")
+                paths[-1].write_text(json.dumps({"metadata": {"model": "m", "split": "heldout", "limit": None, "checkpoint": str(i), **meta},
+                                                 "scores": {"alone": _arm(1, 2)}}))
+            return load_repeats(paths)
+
+    def test_loads_the_summaries_of_separate_runs(self):
+        runs, meta = self._load({}, {}, {})
+        self.assertEqual((len(runs), meta["split"]), (3, "heldout"))
+
+    def test_refuses_one_run_twice_or_runs_that_differ(self):
+        for other in ({"checkpoint": "0"}, {"model": "n"}, {"split": "dev"}, {"limit": 10}):
+            with self.subTest(other=other), self.assertRaises(ValueError):
+                self._load({}, other)

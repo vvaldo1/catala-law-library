@@ -1,0 +1,435 @@
+# Earned income credit, 26 U.S.C. § 32
+
+Statute text: lawtext/usc/26_usc_32.txt. Amounts for 2025: Rev. Proc. 2024-40
+§ 2.06 (lawtext/irs/2025/rp-24-40.pdf). Amounts for 2026: Rev. Proc. 2025-32
+§ 4.06 (lawtext/irs/2026/rp-25-32.pdf).
+
+```catala
+declaration structure TaxPeriod:
+  data tax_year content integer
+  data year_start content date
+  data year_end content date
+
+declaration enumeration EitcAge:
+  -- BornOn content date
+  -- StatedAgeAtYearEnd content integer
+
+declaration enumeration OptionalDate:
+  -- NoDate
+  -- OnDate content date
+
+declaration enumeration Form8862:
+  -- Unknown
+  -- Attached
+  -- NotAttached
+
+declaration structure EitcPerson:
+  data age content EitcAge
+  data died_on content OptionalDate
+  data valid_ssn content boolean
+  data nonresident_alien content boolean
+  data claims_foreign_earned_income_exclusion content boolean
+  data months_main_home_in_united_states content integer
+  data wages content money
+  data self_employment content money
+  data self_employment_tax_deduction content money
+  data unemployment content money
+  data taxable_interest content money
+  data tax_exempt_interest content money
+  data dividends content money
+
+declaration structure EitcChild:
+  data valid_ssn content boolean
+  data married_at_year_end content boolean
+  data taxpayer_may_claim_as_dependent content boolean
+
+# 26 U.S.C. § 32(c)(3)(A)-(B): a married child is not a qualifying child unless
+# the taxpayer may claim a deduction under § 151 (or would but for § 152(e))
+declaration is_qualifying_child content boolean depends on c content EitcChild equals
+  (not c.married_at_year_end) or c.taxpayer_may_claim_as_dependent
+
+# 26 U.S.C. § 32(c)(3)(D)(i), (m): a qualifying child without a valid SSN is not
+# taken into account under subsection (b), though still a qualifying child for
+# § 32(c)(1)(A)(i)
+declaration is_counted content boolean depends on c content EitcChild equals
+  (is_qualifying_child of c) and c.valid_ssn
+
+declaration structure EitcInput:
+  data joint_return content boolean
+  data married_filing_separately content boolean
+  data lived_apart_from_spouse_last_6_months content boolean
+  data written_separation_agreement content boolean
+  data same_household_as_spouse_at_year_end content boolean
+  data resides_with_qualifying_child_over_half_year content boolean
+  data taxpayer content EitcPerson
+  data spouse content EitcPerson
+  data qualifying_children content list of EitcChild
+  data is_qualifying_child_of_another content boolean
+  data can_be_claimed_as_dependent content boolean
+  data disallowance_years content list of integer
+  data form_8862_years content list of integer
+  data form_8862_only_with_qualifying_child content boolean
+  data form_8862 content Form8862
+
+declaration scope EitcCoverage:
+  input period content TaxPeriod
+  output year_supported content boolean
+
+scope EitcCoverage:
+  definition year_supported equals
+    period.year_end >= |2025-01-01| and period.year_end <= |2026-12-31|
+
+declaration scope EitcParameters:
+  input period content TaxPeriod
+  input children content integer
+  input joint_return content boolean
+  internal is_2025 content boolean
+  internal is_2026 content boolean
+  output credit_percentage content decimal
+  output phaseout_percentage content decimal
+  output earned_income_amount content money
+  output maximum_credit content money
+  output phaseout_amount content money
+  output completed_phaseout_amount content money
+  output disqualified_income_limit content money
+
+scope EitcParameters:
+  definition is_2025 equals
+    period.year_end >= |2025-01-01| and period.year_end <= |2025-12-31|
+
+  definition is_2026 equals
+    period.year_end >= |2026-01-01| and period.year_end <= |2026-12-31|
+
+  # 26 U.S.C. § 32(b)(1); in force since Pub. L. 111-5 § 1002 (2009 onward)
+  definition credit_percentage equals
+    if children = 0 then 0.0765
+    else if children = 1 then 0.34
+    else if children = 2 then 0.40
+    else 0.45
+
+  definition phaseout_percentage equals
+    if children = 0 then 0.0765
+    else if children = 1 then 0.1598
+    else 0.2106
+
+  # 26 U.S.C. § 32(b)(2)(A), (j); Rev. Proc. 2024-40 § 2.06(1), taxable years beginning in 2025
+  definition earned_income_amount under condition is_2025 consequence equals
+    if children = 0 then $8,490
+    else if children = 1 then $12,730
+    else $17,880
+
+  # Rev. Proc. 2024-40 § 2.06(1), "Maximum Amount of Credit", 2025
+  definition maximum_credit under condition is_2025 consequence equals
+    if children = 0 then $649
+    else if children = 1 then $4,328
+    else if children = 2 then $7,152
+    else $8,046
+
+  # 26 U.S.C. § 32(b)(2)(A)-(B), (j); Rev. Proc. 2024-40 § 2.06(1), 2025
+  definition phaseout_amount under condition is_2025 consequence equals
+    if children = 0 then (if joint_return then $17,730 else $10,620)
+    else (if joint_return then $30,470 else $23,350)
+
+  # Rev. Proc. 2024-40 § 2.06(1), "Completed Phaseout Amount", 2025
+  definition completed_phaseout_amount under condition is_2025 consequence equals
+    if children = 0 then (if joint_return then $26,214 else $19,104)
+    else if children = 1 then (if joint_return then $57,554 else $50,434)
+    else if children = 2 then (if joint_return then $64,430 else $57,310)
+    else (if joint_return then $68,675 else $61,555)
+
+  # 26 U.S.C. § 32(i)(1), (j); Rev. Proc. 2024-40 § 2.06(2), 2025
+  definition disqualified_income_limit under condition is_2025 consequence equals $11,950
+
+  # 26 U.S.C. § 32(b)(2)(A), (j); Rev. Proc. 2025-32 § 4.06(1), taxable years beginning in 2026
+  definition earned_income_amount under condition is_2026 consequence equals
+    if children = 0 then $8,680
+    else if children = 1 then $13,020
+    else $18,290
+
+  # Rev. Proc. 2025-32 § 4.06(1), "Maximum Amount of Credit", 2026
+  definition maximum_credit under condition is_2026 consequence equals
+    if children = 0 then $664
+    else if children = 1 then $4,427
+    else if children = 2 then $7,316
+    else $8,231
+
+  # 26 U.S.C. § 32(b)(2)(A)-(B), (j); Rev. Proc. 2025-32 § 4.06(1), 2026
+  definition phaseout_amount under condition is_2026 consequence equals
+    if children = 0 then (if joint_return then $18,140 else $10,860)
+    else (if joint_return then $31,160 else $23,890)
+
+  # Rev. Proc. 2025-32 § 4.06(1), "Completed Phaseout Amount", 2026
+  definition completed_phaseout_amount under condition is_2026 consequence equals
+    if children = 0 then (if joint_return then $26,820 else $19,540)
+    else if children = 1 then (if joint_return then $58,863 else $51,593)
+    else if children = 2 then (if joint_return then $65,899 else $58,629)
+    else (if joint_return then $70,244 else $62,974)
+
+  # 26 U.S.C. § 32(i)(1), (j); Rev. Proc. 2025-32 § 4.06(2), 2026
+  definition disqualified_income_limit under condition is_2026 consequence equals $12,200
+
+# 26 U.S.C. § 32(f): the credit is the amount in the IRS table, whose income
+# brackets are at most $50 wide. Each bracket's amount is § 32(a)-(b) applied
+# at the bracket's midpoint without intermediate rounding, rounded to the
+# nearest dollar, using the Rev. Proc. maximum credit; the bracket holding the
+# completed phaseout amount is split there (2025 EIC Table, Form 1040
+# instructions pp. 49-60). The midpoint convention is not stated in any source
+# pulled: check. With the breakpoint rule below it reproduces every cell of the
+# 2024, 2025 and 2026 EIC Tables (scripts/check_eic_bracket_rule.py).
+declaration scope EicTable:
+  input period content TaxPeriod
+  input children content integer
+  input joint_return content boolean
+  input amount content money
+  params scope EitcParameters
+  internal x content decimal
+  internal bracket_low content decimal
+  internal bracket_high content decimal
+  internal completed content decimal
+  internal midpoint content decimal
+  internal phase_in content decimal
+  internal reduction content decimal
+  internal computed content decimal
+  internal contains_breakpoint content boolean
+  output table_amount content money
+
+scope EicTable:
+  definition params.period equals period
+  definition params.children equals children
+  definition params.joint_return equals joint_return
+
+  definition x equals amount / $1
+
+  # The table's first bracket is "at least $1 but less than $50"
+  definition bracket_low equals
+    if x < 50.0 then 1.0 else 50.0 * (round of (x / 50.0 - 0.5))
+  definition bracket_high equals
+    if x < 50.0 then 50.0 else bracket_low + 50.0
+
+  definition completed equals params.completed_phaseout_amount / $1
+
+  definition midpoint equals
+    if completed > bracket_low and completed < bracket_high
+    then (bracket_low + completed) / 2.0
+    else (bracket_low + bracket_high) / 2.0
+
+  # 26 U.S.C. § 32(a)(1)
+  definition phase_in equals
+    params.credit_percentage
+    * (if midpoint < params.earned_income_amount / $1 then midpoint
+       else params.earned_income_amount / $1)
+
+  # 26 U.S.C. § 32(a)(2)(B)
+  definition reduction equals
+    if midpoint > params.phaseout_amount / $1
+    then params.phaseout_percentage * (midpoint - params.phaseout_amount / $1)
+    else 0.0
+
+  # 26 U.S.C. § 32(a)(2)
+  definition computed equals
+    if phase_in < params.maximum_credit / $1 - reduction then phase_in
+    else params.maximum_credit / $1 - reduction
+
+  definition contains_breakpoint equals
+    (bracket_low < params.earned_income_amount / $1
+     and params.earned_income_amount / $1 < bracket_high)
+    or (bracket_low < params.phaseout_amount / $1
+        and params.phaseout_amount / $1 < bracket_high)
+
+  # Rev. Proc. 2024-40 § 2.06(1): no credit at or above the completed phaseout amount
+  label table_rule definition table_amount equals
+    if x < 1.0 or x >= completed or computed <= 0.0 then $0
+    else $1 * (round of computed)
+
+  # Derived from the IRS EIC Tables, 2024 to 2026; no written rule (check):
+  # a bracket with the earned income amount or the threshold phaseout amount
+  # strictly inside it shows the maximum credit
+  exception table_rule definition table_amount
+  under condition contains_breakpoint
+  consequence equals params.maximum_credit
+
+declaration scope NoChildAgeTest:
+  input period content TaxPeriod
+  input person content EitcPerson
+  internal reference_date content date
+  internal attained_25 content boolean
+  internal attained_65 content boolean
+  output meets content boolean
+
+scope NoChildAgeTest:
+  # Pub. 596 (2025), Rule 11, "Death of spouse" and "Death of taxpayer": age at death
+  definition reference_date equals
+    match person.died_on with pattern
+    -- NoDate : period.year_end
+    -- OnDate content d : if d < period.year_end then d else period.year_end
+
+  # 26 U.S.C. § 32(c)(1)(A)(ii)(II); Pub. 596 (2025), Rule 11: age 25 is reached
+  # on the day before the 25th birthday, age 65 on the 65th birthday
+  definition attained_25 equals
+    match person.age with pattern
+    -- BornOn content b : b + 25 year - 1 day <= reference_date
+    -- StatedAgeAtYearEnd content a : a >= 25
+
+  definition attained_65 equals
+    match person.age with pattern
+    -- BornOn content b : b + 65 year <= reference_date
+    -- StatedAgeAtYearEnd content a : a >= 65
+
+  definition meets equals attained_25 and not attained_65
+
+declaration scope Eitc:
+  input period content TaxPeriod
+  input info content EitcInput
+  internal has_qualifying_child content boolean
+  internal children_counted content integer
+  internal column content integer
+  params scope EitcParameters
+  taxpayer_age scope NoChildAgeTest
+  spouse_age scope NoChildAgeTest
+  internal meets_filing_status_rule content boolean
+  internal meets_ssn_rule content boolean
+  internal meets_residency_rule content boolean
+  internal meets_rules_without_child content boolean
+  output qualifying_children_counted content integer
+  output counted_flags content list of boolean
+  output earned_income content money
+  output agi content money
+  output disqualified_income content money
+  output meets_no_child_age_test content boolean
+  output eligible content boolean
+  output disallowed content boolean
+  output form_8862_required content boolean
+  output form_8862_unknown content boolean
+  output table_amount_at_earned_income content money
+  output agi_looked_up content boolean
+  output table_amount_at_agi content money
+  output credit content money
+  output may_claim_without_qualifying_child content boolean
+
+scope Eitc:
+  definition has_qualifying_child equals
+    exists c among info.qualifying_children such that (is_qualifying_child of c)
+  definition counted_flags equals
+    map each c among info.qualifying_children to (is_counted of c)
+  definition children_counted equals
+    number of (list of c among info.qualifying_children such that (is_counted of c))
+  definition qualifying_children_counted equals children_counted
+
+  # 26 U.S.C. § 32(b)(1): "3 or more qualifying children"
+  definition column equals if children_counted > 3 then 3 else children_counted
+
+  definition params.period equals period
+  definition params.children equals column
+  definition params.joint_return equals info.joint_return
+
+  # 26 U.S.C. § 32(c)(2)(A)(i)-(ii), § 164(f); 2025 Form 1040 instructions, EIC
+  # Worksheet B, line 1e; on a joint return the spouses' amounts are combined
+  definition earned_income equals
+    info.taxpayer.wages + info.taxpayer.self_employment - info.taxpayer.self_employment_tax_deduction
+    + (if info.joint_return then
+         info.spouse.wages + info.spouse.self_employment - info.spouse.self_employment_tax_deduction
+       else $0)
+
+  # 26 U.S.C. § 62(a)(1), § 164(f)(2)
+  definition agi equals
+    info.taxpayer.wages + info.taxpayer.self_employment - info.taxpayer.self_employment_tax_deduction
+    + info.taxpayer.unemployment + info.taxpayer.taxable_interest + info.taxpayer.dividends
+    + (if info.joint_return then
+         info.spouse.wages + info.spouse.self_employment - info.spouse.self_employment_tax_deduction
+         + info.spouse.unemployment + info.spouse.taxable_interest + info.spouse.dividends
+       else $0)
+
+  # 26 U.S.C. § 32(i)(2)(A)-(B)
+  definition disqualified_income equals
+    info.taxpayer.taxable_interest + info.taxpayer.tax_exempt_interest + info.taxpayer.dividends
+    + (if info.joint_return then
+         info.spouse.taxable_interest + info.spouse.tax_exempt_interest + info.spouse.dividends
+       else $0)
+
+  # 26 U.S.C. § 32(d)(1)-(2)
+  definition meets_filing_status_rule equals
+    (not info.married_filing_separately)
+    or (info.resides_with_qualifying_child_over_half_year
+        and (info.lived_apart_from_spouse_last_6_months
+             or (info.written_separation_agreement
+                 and not info.same_household_as_spouse_at_year_end)))
+
+  # 26 U.S.C. § 32(c)(1)(E), (m)
+  definition meets_ssn_rule equals
+    info.taxpayer.valid_ssn and ((not info.joint_return) or info.spouse.valid_ssn)
+
+  definition taxpayer_age.period equals period
+  definition taxpayer_age.person equals info.taxpayer
+  definition spouse_age.period equals period
+  definition spouse_age.person equals info.spouse
+
+  # 26 U.S.C. § 32(c)(1)(A)(ii)(II): the individual or, if married, the spouse
+  definition meets_no_child_age_test equals
+    taxpayer_age.meets or (info.joint_return and spouse_age.meets)
+
+  # 26 U.S.C. § 32(c)(1)(A)(ii)(I); Pub. 596 (2025), Rule 14: the spouse's home too on a joint return
+  definition meets_residency_rule equals
+    info.taxpayer.months_main_home_in_united_states > 6
+    and ((not info.joint_return) or info.spouse.months_main_home_in_united_states > 6)
+
+  # 26 U.S.C. § 32(c)(1)(A)(ii)
+  definition meets_rules_without_child equals
+    meets_residency_rule and meets_no_child_age_test and not info.can_be_claimed_as_dependent
+
+  # 26 U.S.C. § 32(c)(1)(A)(i)-(ii), (c)(3)(D)(i); Pub. L. 117-2 § 9622(a)
+  # struck former § 32(c)(1)(F): a qualifying child without a valid SSN is
+  # excluded only from subsection (b), so the filer still satisfies
+  # § 32(c)(1)(A)(i) and is exempt from the § 32(c)(1)(A)(ii) no-child age,
+  # residency, and dependent tests; Pub. 596 (2025) pp. 10 & 17; 2025 Form 1040
+  # instructions p. 41, EIC Step 3 Q1.
+  definition eligible equals
+    meets_filing_status_rule
+    and meets_ssn_rule
+    and not ((info.taxpayer.nonresident_alien
+              or (info.joint_return and info.spouse.nonresident_alien))
+             and not info.joint_return)
+    and not (info.taxpayer.claims_foreign_earned_income_exclusion
+             or (info.joint_return and info.spouse.claims_foreign_earned_income_exclusion))
+    and disqualified_income <= params.disqualified_income_limit
+    and earned_income > $0
+    and not info.is_qualifying_child_of_another
+    and (has_qualifying_child or meets_rules_without_child)
+
+  # 26 U.S.C. § 32(k)(1)
+  definition disallowed equals
+    exists y among info.disallowance_years such that y = period.tax_year
+
+  # 26 U.S.C. § 32(k)(2); Pub. 596 (2025), chapter 5: not needed to claim without a
+  # qualifying child when the disallowance concerned a qualifying child
+  definition form_8862_required equals
+    (exists y among info.form_8862_years such that y = period.tax_year)
+    and ((not info.form_8862_only_with_qualifying_child) or children_counted > 0)
+
+  definition form_8862_unknown equals
+    form_8862_required and (info.form_8862 with pattern Unknown)
+
+  definition table_amount_at_earned_income equals
+    (output of EicTable with {
+      -- period: period -- children: column -- joint_return: info.joint_return
+      -- amount: earned_income }).table_amount
+
+  definition table_amount_at_agi equals
+    (output of EicTable with {
+      -- period: period -- children: column -- joint_return: info.joint_return
+      -- amount: agi }).table_amount
+
+  # 2025 Form 1040 instructions, EIC Worksheet A, lines 3-5; 26 U.S.C. § 32(a)(2)(B)
+  definition agi_looked_up equals
+    agi != earned_income and agi >= params.phaseout_amount
+
+  definition credit equals
+    if (not eligible) or disallowed
+       or (form_8862_required and not (info.form_8862 with pattern Attached))
+    then $0
+    else if agi_looked_up and table_amount_at_agi < table_amount_at_earned_income
+    then table_amount_at_agi
+    else table_amount_at_earned_income
+
+  definition may_claim_without_qualifying_child equals
+    children_counted = 0 and credit > $0
+```

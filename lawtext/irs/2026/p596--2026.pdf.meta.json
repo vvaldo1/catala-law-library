@@ -1,0 +1,14 @@
+{
+  "id": "irs_p596_2026",
+  "title": "IRS Publication 596 (2026) - Earned Income Credit (contains 2026 EIC Table)",
+  "period": "2026",
+  "url": "https://www.irs.gov/pub/irs-prior/p596--2026.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-prior/p596--2026.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-20",
+  "downloaded_at": "2026-12-20 09:20:39 PST (UTC-0800)",
+  "size_bytes": 2627222,
+  "sha256": "e3834ba44254b49098e7d42a21b4df464aa4091e077274e0c03b35bff1cdb262",
+  "path": "irs/2026/p596--2026.pdf"
+}

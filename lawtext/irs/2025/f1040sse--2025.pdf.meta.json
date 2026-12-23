@@ -1,0 +1,14 @@
+{
+  "id": "irs_f1040sse_2025",
+  "title": "IRS 2025 Schedule SE (Form 1040) - Self-Employment Tax (line 7: 2025 social security wage base)",
+  "period": "2025",
+  "url": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-20",
+  "downloaded_at": "2026-12-20 09:25:59 PST (UTC-0800)",
+  "size_bytes": 80290,
+  "sha256": "05bc2b3e1dfca65d8c6fc6d652af4fa3736e953c6575d6e9f82590484677d347",
+  "path": "irs/2025/f1040sse--2025.pdf"
+}

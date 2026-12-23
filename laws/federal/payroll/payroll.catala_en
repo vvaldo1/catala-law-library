@@ -1,0 +1,83 @@
+# Self-employment tax, 26 U.S.C. §§ 1401, 1402 and the § 164(f) deduction
+
+Statute text: lawtext/usc/26_usc_1401.txt, 26_usc_1402.txt, 26_usc_164.txt.
+Contribution and benefit base: line 7 of the IRS Schedule SE (Form 1040) for
+each year (lawtext/irs/<year>/f1040sse--<year>.pdf).
+
+```catala
+declaration scope PayrollCoverage:
+  input tax_year content integer
+  output year_supported content boolean
+
+scope PayrollCoverage:
+  definition year_supported equals tax_year >= 2024 and tax_year <= 2026
+
+declaration scope SelfEmploymentParameters:
+  input tax_year content integer
+  output contribution_and_benefit_base content money
+  output oasdi_rate content decimal
+  output hospital_insurance_rate content decimal
+  output minimum_net_earnings content money
+
+scope SelfEmploymentParameters:
+  # 26 U.S.C. § 1401(a)
+  definition oasdi_rate equals 12.4%
+  # 26 U.S.C. § 1401(b)(1)
+  definition hospital_insurance_rate equals 2.9%
+  # 26 U.S.C. § 1402(b)(2)
+  definition minimum_net_earnings equals $400
+
+  # 26 U.S.C. § 1402(b)(1); 2024 Schedule SE (Form 1040), line 7
+  definition contribution_and_benefit_base under condition tax_year = 2024
+  consequence equals $168,600
+  # 26 U.S.C. § 1402(b)(1); 2025 Schedule SE (Form 1040), line 7
+  definition contribution_and_benefit_base under condition tax_year = 2025
+  consequence equals $176,100
+  # 26 U.S.C. § 1402(b)(1); 2026 Schedule SE (Form 1040), line 7
+  definition contribution_and_benefit_base under condition tax_year = 2026
+  consequence equals $184,500
+
+declaration scope SelfEmploymentTax:
+  input tax_year content integer
+  input net_profit content money
+  input wages content money
+  input nonresident_alien content boolean
+  params scope SelfEmploymentParameters
+  output net_earnings content money
+  output self_employment_income content money
+  output oasdi_self_employment_income content money
+  output tax content money
+  output deduction content money
+
+scope SelfEmploymentTax:
+  definition params.tax_year equals tax_year
+
+  # 26 U.S.C. § 1402(a), (a)(12); net_profit is § 1402(a) net earnings before
+  # paragraph (12) (Schedule SE, line 3); a loss gets no paragraph (12) deduction
+  # (Schedule SE, line 4a)
+  definition net_earnings equals
+    if net_profit > $0
+    then net_profit
+         - net_profit * ((params.oasdi_rate + params.hospital_insurance_rate) / 2.0)
+    else net_profit
+
+  # 26 U.S.C. § 1402(b), (b)(2)
+  definition self_employment_income equals
+    if nonresident_alien or net_earnings < params.minimum_net_earnings then $0
+    else net_earnings
+
+  # 26 U.S.C. § 1402(b)(1)
+  definition oasdi_self_employment_income equals
+    if params.contribution_and_benefit_base - wages <= $0 then $0
+    else if self_employment_income < params.contribution_and_benefit_base - wages
+    then self_employment_income
+    else params.contribution_and_benefit_base - wages
+
+  # 26 U.S.C. § 1401(a), (b)(1); the § 1401(b)(2) additional tax is not included
+  definition tax equals
+    oasdi_self_employment_income * params.oasdi_rate
+    + self_employment_income * params.hospital_insurance_rate
+
+  # 26 U.S.C. § 164(f)(1)
+  definition deduction equals tax * 50%
+```

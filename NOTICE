@@ -1,0 +1,23 @@
+Catala Law Library
+Copyright 2026 vvaldo1
+
+Licensed under the Apache License 2.0 (LICENSE), except for these two files, which import PolicyEngine and are licensed under
+the GNU Affero General Public License, version 3 only (LICENSE-AGPL-3.0):
+
+  eval/pe_mcp_server.py
+  tests/policyengine/compare_eitc_boundaries.py
+
+Both are used only to compare results. The law code (laws/) and the server (mcp_server/) never import them or PolicyEngine.
+PolicyEngine itself is not included.
+
+Not ours, and not covered by either license:
+
+  lawtext/   statutes, regulations, bills and IRS publications: works of the US government, each saved with its source address
+             and date. The IRS name and logo in the PDFs are the property of the IRS.
+
+  eval/results/   answers written by Google Gemini models, included as evidence of our tests, with PolicyEngine's numbers in some
+             of them. They are model output, not advice, and many are wrong. The provider's terms may limit using them to train
+             models.
+
+This is an independent project. It is not affiliated with or endorsed by the IRS, Anthropic, Google, PolicyEngine or the Catala
+team.

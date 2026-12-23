@@ -1,0 +1,1053 @@
+# Federal Tax Definitions (26 U.S.C. §§ 2, 152)
+
+Verbatim statute text pulled by `scripts/fetch_lawtext.py` sits beside this
+file in `statute_152.md` and `statute_2.md`. Rules taken from IRS
+Publication 501 (2025) cite its page.
+
+```catala
+declaration structure TaxPeriod:
+  data tax_year content integer
+  data year_start content date
+  data year_end content date
+
+declaration enumeration Relationship:
+  -- Child
+  -- Stepchild
+  -- AdoptedChild
+  -- FosterChild
+  -- DescendantOfChild
+  -- Sibling
+  -- HalfSibling
+  -- StepSibling
+  -- NieceOrNephew
+  -- DescendantOfNieceOrNephew
+  -- Parent
+  -- AncestorOfParent
+  -- Stepparent
+  -- AuntOrUncle
+  -- InLaw
+  -- Spouse
+  -- NoRelationship
+
+declaration enumeration FilingStatus:
+  -- Single
+  -- MarriedFilingJointly
+  -- MarriedFilingSeparately
+  -- HeadOfHousehold
+  -- QualifyingSurvivingSpouse
+
+declaration enumeration TieBreakerWinner:
+  -- ClaimantA
+  -- ClaimantB
+  -- Neither
+
+declaration enumeration OptionalDate:
+  -- NoDate
+  -- OnDate content date
+
+declaration structure Birth:
+  data birth_date content date
+  data birth_year content integer
+
+declaration enumeration AgeFact:
+  -- Born content Birth
+  -- StatedAge content integer
+
+# 26 U.S.C. § 152(c)(2), § 152(f)(1)(A)-(C), § 152(f)(4)
+declaration qc_relationship content boolean
+  depends on r content Relationship, placed_by_authorized_agency content boolean
+  equals
+    match r with pattern
+    -- Child : true
+    -- Stepchild : true
+    -- AdoptedChild : true
+    -- FosterChild : placed_by_authorized_agency
+    -- DescendantOfChild : true
+    -- Sibling : true
+    -- HalfSibling : true
+    -- StepSibling : true
+    -- NieceOrNephew : true
+    -- DescendantOfNieceOrNephew : true
+    -- anything : false
+
+# 26 U.S.C. § 152(d)(2)(A)-(G), § 152(f)(1)(A)-(C), § 152(f)(4)
+declaration qr_relative content boolean
+  depends on r content Relationship, placed_by_authorized_agency content boolean
+  equals
+    match r with pattern
+    -- Child : true
+    -- Stepchild : true
+    -- AdoptedChild : true
+    -- FosterChild : placed_by_authorized_agency
+    -- DescendantOfChild : true
+    -- Sibling : true
+    -- HalfSibling : true
+    -- StepSibling : true
+    -- NieceOrNephew : true
+    -- Parent : true
+    -- AncestorOfParent : true
+    -- Stepparent : true
+    -- AuntOrUncle : true
+    -- InLaw : true
+    -- anything : false
+
+# IRS Pub. 501 (2025), p. 15: "parent" means a biological or adoptive parent,
+# not a stepparent or foster parent unless that person has adopted the individual
+declaration is_parent_relationship content boolean
+  depends on r content Relationship
+  equals
+    match r with pattern
+    -- Child : true
+    -- AdoptedChild : true
+    -- anything : false
+
+declaration structure JointReturnInput:
+  data files_joint_return content boolean
+  data required_to_file content boolean
+  data only_to_claim_refund content boolean
+
+declaration scope JointReturnTest:
+  input period content TaxPeriod
+  input info content JointReturnInput
+  output exception_applies content boolean
+  output passes_qc_joint_return_test content boolean
+  output disqualified_dependent_by_joint_return content boolean
+
+scope JointReturnTest:
+  # 26 U.S.C. § 152(b)(2), § 152(c)(1)(E); IRS Pub. 501 (2025), p. 11
+  definition exception_applies equals
+    info.files_joint_return
+    and (not info.required_to_file)
+    and info.only_to_claim_refund
+
+  # 26 U.S.C. § 152(c)(1)(E)
+  label base_qc_joint definition passes_qc_joint_return_test equals
+    not info.files_joint_return
+
+  exception base_qc_joint
+  definition passes_qc_joint_return_test
+  under condition exception_applies
+  consequence equals true
+
+  # 26 U.S.C. § 152(b)(2)
+  label base_dep_joint definition disqualified_dependent_by_joint_return equals
+    info.files_joint_return
+
+  exception base_dep_joint
+  definition disqualified_dependent_by_joint_return
+  under condition exception_applies
+  consequence equals false
+
+declaration scope StatutoryParameters:
+  input period content TaxPeriod
+  output multiple_support_min_share content decimal
+  output pre_1985_support_minimum content money
+  output qc_general_age_limit content integer
+  output qc_student_age_limit content integer
+  output qss_max_years_after_death content integer
+
+scope StatutoryParameters:
+  # 26 U.S.C. § 152(d)(3)(C); effective 1954-08-16
+  definition multiple_support_min_share equals 10%
+
+  # 26 U.S.C. § 152(e)(3)(A)(ii); effective 1985-01-01
+  definition pre_1985_support_minimum equals $600
+
+  # 26 U.S.C. § 152(c)(3)(A)(i); effective 2005-01-01 (Pub. L. 108-311 § 201, effective date § 208)
+  definition qc_general_age_limit equals 19
+
+  # 26 U.S.C. § 152(c)(3)(A)(ii); effective 2005-01-01 (Pub. L. 108-311 § 201, effective date § 208)
+  definition qc_student_age_limit equals 24
+
+  # 26 U.S.C. § 2(a)(1)(A); effective 1954-08-16
+  definition qss_max_years_after_death equals 2
+
+declaration scope RulesCoverage:
+  input period content TaxPeriod
+  output year_supported content boolean
+
+scope RulesCoverage:
+  definition year_supported equals
+    period.year_end >= |2024-01-01| and period.year_end <= |2026-12-31|
+
+declaration scope Parameters:
+  input period content TaxPeriod
+  output qr_gross_income_limit content money
+
+scope Parameters:
+  # 26 U.S.C. § 152(d)(1)(B); Rev. Proc. 2023-34 § 3.24 (taxable years beginning in 2024)
+  definition qr_gross_income_limit
+  under condition
+    period.year_end >= |2024-01-01| and period.year_end <= |2024-12-31|
+  consequence equals $5050
+
+  # 26 U.S.C. § 152(d)(1)(B); Rev. Proc. 2024-40 § 2.24 (taxable years beginning in 2025);
+  # 2025 IRS Pub. 501, p. 19
+  definition qr_gross_income_limit
+  under condition
+    period.year_end >= |2025-01-01| and period.year_end <= |2025-12-31|
+  consequence equals $5200
+
+  # 26 U.S.C. § 152(d)(1)(B); Rev. Proc. 2025-32 § 4.23 (taxable years beginning in 2026)
+  definition qr_gross_income_limit
+  under condition
+    period.year_end >= |2026-01-01| and period.year_end <= |2026-12-31|
+  consequence equals $5300
+
+declaration structure Income:
+  data wages content money
+  data self_employment content money
+  data self_employment_gross_income content money
+  data unemployment content money
+  data taxable_interest content money
+  data tax_exempt_interest content money
+  data dividends content money
+
+declaration scope PersonFacts:
+  input period content TaxPeriod
+  input age_fact content AgeFact
+  input died_on content OptionalDate
+  input income content Income
+  input self_employment_tax_deduction content money
+  output age_at_end_of_year content integer
+  output born_during_year content boolean
+  output died_during_year content boolean
+  output gross_income content money
+  output agi_from_income content money
+
+scope PersonFacts:
+  # 26 U.S.C. § 152(c)(3)(A): age as of the close of the calendar year.
+  # A person reaches an age on the day before the birthday, so one born on
+  # January 1 has that year's birthday age on December 31 (IRS Pub. 501 (2025),
+  # p. 3, Form 8814 ages 19 and 24; 2025 Instructions for Form 1040, p. 36,
+  # line 16, Form 8615 ages 18, 19 and 24).
+  definition age_at_end_of_year equals
+    match age_fact with pattern
+    -- Born content b :
+      period.tax_year - b.birth_year
+      + (if b.birth_date = period.year_start - 1 year * (period.tax_year - b.birth_year)
+         then 1 else 0)
+    -- StatedAge content a : a
+
+  definition born_during_year equals
+    match age_fact with pattern
+    -- Born content b : b.birth_year = period.tax_year
+    -- StatedAge content a : a = 0
+
+  definition died_during_year equals
+    match died_on with pattern
+    -- NoDate : false
+    -- OnDate content d : d >= period.year_start and d <= period.year_end
+
+  # 26 U.S.C. § 61(a), § 152(d)(1)(B); tax-exempt interest is excluded by
+  # § 103(a); IRS Pub. 501 (2025), p. 19
+  definition gross_income equals
+    income.wages + income.self_employment_gross_income + income.unemployment
+    + income.taxable_interest + income.dividends
+
+  # 26 U.S.C. § 62(a)(1); § 164(f)(2): the deduction for one-half of
+  # self-employment tax is attributable to the trade or business
+  definition agi_from_income equals
+    income.wages + income.self_employment - self_employment_tax_deduction
+    + income.unemployment + income.taxable_interest + income.dividends
+
+declaration enumeration SupportKind:
+  -- General
+  -- Lodging
+  -- SharedHouseholdExpense
+  -- CapitalItem
+  -- FosterCareExpense
+  -- ArmedForcesAllotment
+  -- Pre1985ChildSupport
+
+declaration structure SupportItem:
+  data amount content money
+  data kind content SupportKind
+  data from_taxpayer content boolean
+  data from_person_self content boolean
+  data provider_relationship content Relationship
+  data authorized_by_taxpayer content boolean
+  data household_total content money
+  data household_size content integer
+  data spent_on_support content boolean
+  data benefits_whole_household content boolean
+  data kept_by_provider content boolean
+  data foster_care_trade_or_business content boolean
+  data foster_care_mainly_for_charity content boolean
+
+# IRS Pub. 501 (2025), pp. 20-22: what counts toward total support
+declaration counted_support content money
+  depends on item content SupportItem
+  equals
+    if not (item.spent_on_support or item.kind with pattern Pre1985ChildSupport) then $0
+    else match item.kind with pattern
+      -- SharedHouseholdExpense :
+          if item.household_size > 0 then item.household_total / item.household_size else $0
+      -- CapitalItem :
+          if item.benefits_whole_household or item.kept_by_provider then $0 else item.amount
+      -- anything : item.amount
+
+# IRS Pub. 501 (2025), p. 15 (foster care expenses), p. 20 (Armed Forces
+# dependency allotments count as provided by the member who authorizes them)
+declaration provided_by_taxpayer content boolean
+  depends on item content SupportItem
+  equals
+    (item.from_taxpayer
+     and not (item.kind with pattern FosterCareExpense
+              and (item.foster_care_trade_or_business or item.foster_care_mainly_for_charity)))
+    or (item.kind with pattern ArmedForcesAllotment and item.authorized_by_taxpayer)
+
+declaration scope SupportTest:
+  input period content TaxPeriod
+  input items content list of SupportItem
+  output total content money
+  output by_taxpayer content money
+  output by_person_self content money
+  output by_parents content money
+  output lodging_total content money
+  output lodging_by_taxpayer content money
+  output shared_household_expense content money
+  output taxpayer_provided_over_half content boolean
+  output person_provided_over_half_own content boolean
+  output parents_provided_over_half content boolean
+
+scope SupportTest:
+  definition total equals
+    combine all i among items in acc initially $0 with acc + (counted_support of i)
+
+  definition by_taxpayer equals
+    combine all i among items in acc initially $0 with
+      (if (provided_by_taxpayer of i) then acc + (counted_support of i) else acc)
+
+  definition by_person_self equals
+    combine all i among items in acc initially $0 with
+      (if i.from_person_self then acc + (counted_support of i) else acc)
+
+  # 26 U.S.C. § 152(e)(1)(A)
+  definition by_parents equals
+    combine all i among items in acc initially $0 with
+      (if (is_parent_relationship of i.provider_relationship) then acc + (counted_support of i) else acc)
+
+  # IRS Pub. 501 (2025), p. 21: lodging at fair rental value
+  definition lodging_total equals
+    combine all i among items in acc initially $0 with
+      (if i.kind with pattern Lodging then acc + (counted_support of i) else acc)
+
+  definition lodging_by_taxpayer equals
+    combine all i among items in acc initially $0 with
+      (if i.kind with pattern Lodging and (provided_by_taxpayer of i)
+       then acc + (counted_support of i) else acc)
+
+  # IRS Pub. 501 (2025), p. 20 and Worksheet 2, lines 11-13
+  definition shared_household_expense equals
+    combine all i among items in acc initially $0 with
+      (if i.kind with pattern SharedHouseholdExpense then acc + (counted_support of i) else acc)
+
+  # 26 U.S.C. § 152(d)(1)(C)
+  definition taxpayer_provided_over_half equals by_taxpayer * 2 > total
+
+  # 26 U.S.C. § 152(c)(1)(D)
+  definition person_provided_over_half_own equals by_person_self * 2 > total
+
+  # 26 U.S.C. § 152(e)(1)(A)
+  definition parents_provided_over_half equals by_parents * 2 > total
+
+declaration structure CitizenResidentInput:
+  data is_us_citizen_or_national content boolean
+  data is_us_resident content boolean
+  data is_canada_or_mexico_resident content boolean
+  data relationship content Relationship
+  data months_with_taxpayer content integer
+  data taxpayer_is_us_citizen_or_national content boolean
+
+declaration scope CitizenResidentTest:
+  input period content TaxPeriod
+  input info content CitizenResidentInput
+  output passes_citizen_resident_test content boolean
+
+scope CitizenResidentTest:
+  # 26 U.S.C. § 152(b)(3)(A)
+  label base_citizen definition passes_citizen_resident_test equals
+    info.is_us_citizen_or_national
+    or info.is_us_resident
+    or info.is_canada_or_mexico_resident
+
+  # 26 U.S.C. § 152(b)(3)(B)
+  exception base_citizen
+  definition passes_citizen_resident_test
+  under condition
+    info.relationship with pattern AdoptedChild
+    and info.months_with_taxpayer = 12
+    and info.taxpayer_is_us_citizen_or_national
+  consequence equals true
+
+declaration structure QualifyingChildInput:
+  data relationship_to_taxpayer content Relationship
+  data relationship_to_spouse content Relationship
+  data placed_by_authorized_agency content boolean
+  data child_age content integer
+  data taxpayer_age content integer
+  data spouse_age content integer
+  data filing_joint_return content boolean
+  data is_full_time_student content boolean
+  data is_permanently_and_totally_disabled content boolean
+  data months_with_taxpayer content integer
+  data months_with_spouse content integer
+  data months_with_taxpayer_in_united_states content integer
+  data months_with_spouse_in_united_states content integer
+  data born_or_died_during_year content boolean
+  data lived_with_taxpayer_all_of_time_alive content boolean
+  data provided_over_half_own_support content boolean
+  data joint_return content JointReturnInput
+
+declaration scope QualifyingChildTest:
+  input period content TaxPeriod
+  input info content QualifyingChildInput
+  params scope StatutoryParameters
+  joint scope JointReturnTest
+  output meets_relationship_test content boolean
+  output meets_age_test content boolean
+  output meets_residency_test content boolean
+  output meets_support_test content boolean
+  output meets_joint_return_test content boolean
+  output meets_residency_test_for_eitc content boolean
+  output is_qualifying_child content boolean
+  output is_qualifying_child_for_eitc content boolean
+
+scope QualifyingChildTest:
+  definition params.period equals period
+  definition joint.period equals period
+  definition joint.info equals info.joint_return
+
+  # 26 U.S.C. § 152(c)(1)(A), § 152(c)(2); on a joint return either spouse is the taxpayer
+  definition meets_relationship_test equals
+    (qc_relationship of info.relationship_to_taxpayer, info.placed_by_authorized_agency)
+    or (info.filing_joint_return
+        and (qc_relationship of info.relationship_to_spouse, info.placed_by_authorized_agency))
+
+  # 26 U.S.C. § 152(c)(3)(A)
+  label base_age definition meets_age_test equals
+    (info.child_age < info.taxpayer_age
+      or (info.filing_joint_return and info.child_age < info.spouse_age))
+    and (info.child_age < params.qc_general_age_limit
+         or (info.is_full_time_student and info.child_age < params.qc_student_age_limit))
+
+  # 26 U.S.C. § 152(c)(3)(B)
+  exception base_age
+  definition meets_age_test
+  under condition info.is_permanently_and_totally_disabled
+  consequence equals true
+
+  # 26 U.S.C. § 152(c)(1)(B)
+  label base_residency definition meets_residency_test equals
+    info.months_with_taxpayer > 6
+    or (info.filing_joint_return and info.months_with_spouse > 6)
+
+  # IRS Pub. 501 (2025), p. 13: child born or died during the year
+  exception base_residency
+  definition meets_residency_test
+  under condition
+    info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive
+  consequence equals true
+
+  # 26 U.S.C. § 152(c)(1)(D)
+  definition meets_support_test equals
+    not info.provided_over_half_own_support
+
+  # 26 U.S.C. § 152(c)(1)(E)
+  definition meets_joint_return_test equals
+    joint.passes_qc_joint_return_test
+
+  # 26 U.S.C. § 152(c)(1)
+  definition is_qualifying_child equals
+    meets_relationship_test
+    and meets_age_test
+    and meets_residency_test
+    and meets_support_test
+    and meets_joint_return_test
+
+  # 26 U.S.C. § 32(c)(3)(C): the principal place of abode must be in the United States
+  label base_residency_for_eitc definition meets_residency_test_for_eitc equals
+    info.months_with_taxpayer_in_united_states > 6
+    or (info.filing_joint_return and info.months_with_spouse_in_united_states > 6)
+
+  # IRS Pub. 501 (2025), p. 13: child born or died during the year
+  exception base_residency_for_eitc
+  definition meets_residency_test_for_eitc
+  under condition
+    info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive
+    and info.months_with_taxpayer_in_united_states = info.months_with_taxpayer
+  consequence equals true
+
+  # 26 U.S.C. § 32(c)(3)(A): § 152(c)(1)(D) and § 152(e) do not apply
+  definition is_qualifying_child_for_eitc equals
+    meets_relationship_test
+    and meets_age_test
+    and meets_residency_test_for_eitc
+    and meets_joint_return_test
+
+declaration structure OtherTaxpayer:
+  data basis content boolean
+  data required_to_file content boolean
+  data files_return content boolean
+  data only_to_claim_refund content boolean
+
+# IRS Pub. 501 (2025), p. 11 (dependent taxpayer test) and p. 18 (not a
+# qualifying child test): a person who isn't required to file and either
+# doesn't file or files only to get a refund is disregarded
+declaration counts_as_claimant content boolean
+  depends on o content OtherTaxpayer
+  equals
+    not ((not o.required_to_file) and ((not o.files_return) or o.only_to_claim_refund))
+
+declaration scope ClaimableByOtherTaxpayer:
+  input period content TaxPeriod
+  input person_joint_return content JointReturnInput
+  input others content list of OtherTaxpayer
+  joint scope JointReturnTest
+  output claimable content boolean
+
+scope ClaimableByOtherTaxpayer:
+  definition joint.period equals period
+  definition joint.info equals person_joint_return
+
+  # 26 U.S.C. § 152(b)(1)-(2), § 152(d)(1)(D)
+  definition claimable equals
+    (not joint.disqualified_dependent_by_joint_return)
+    and exists o among others such that o.basis and (counts_as_claimant of o)
+
+declaration structure QualifyingRelativeInput:
+  data relationship_to_taxpayer content Relationship
+  data relationship_to_spouse content Relationship
+  data placed_by_authorized_agency content boolean
+  data filing_joint_return content boolean
+  data months_with_taxpayer content integer
+  data months_with_spouse content integer
+  data born_or_died_during_year content boolean
+  data lived_with_taxpayer_all_of_time_alive content boolean
+  data relationship_violates_local_law content boolean
+  data is_qc_of_taxpayer content boolean
+  data is_qc_of_another_taxpayer content boolean
+  data gross_income content money
+  data sheltered_workshop_income content money
+  data is_permanently_and_totally_disabled content boolean
+  data taxpayer_provided_over_half_support content boolean
+
+declaration scope QualifyingRelativeTest:
+  input period content TaxPeriod
+  input info content QualifyingRelativeInput
+  params scope Parameters
+  internal is_spouse content boolean
+  internal household_member_all_year content boolean
+  output passes_not_qc_test content boolean
+  output meets_relationship_or_household_test content boolean
+  output meets_gross_income_test content boolean
+  output meets_support_test content boolean
+  output meets_all_but_support_test content boolean
+  output is_qualifying_relative content boolean
+
+scope QualifyingRelativeTest:
+  definition params.period equals period
+
+  # 26 U.S.C. § 152(d)(1)(D); disregarded claimants are filtered by ClaimableByOtherTaxpayer
+  definition passes_not_qc_test equals
+    not (info.is_qc_of_taxpayer or info.is_qc_of_another_taxpayer)
+
+  definition is_spouse equals
+    info.relationship_to_taxpayer with pattern Spouse
+
+  # 26 U.S.C. § 152(d)(2)(H); IRS Pub. 501 (2025), p. 19 (death or birth)
+  label base_household definition household_member_all_year equals
+    info.months_with_taxpayer = 12
+    or (info.filing_joint_return and info.months_with_spouse = 12)
+
+  exception base_household
+  definition household_member_all_year
+  under condition
+    info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive
+  consequence equals true
+
+  # 26 U.S.C. § 152(d)(2)(A)-(H), § 152(f)(3)
+  definition meets_relationship_or_household_test equals
+    (not is_spouse)
+    and ((qr_relative of info.relationship_to_taxpayer, info.placed_by_authorized_agency)
+         or (info.filing_joint_return
+             and (qr_relative of info.relationship_to_spouse, info.placed_by_authorized_agency))
+         or (household_member_all_year and not info.relationship_violates_local_law))
+
+  # 26 U.S.C. § 152(d)(1)(B), § 152(d)(4)
+  definition meets_gross_income_test equals
+    (if info.is_permanently_and_totally_disabled then
+       info.gross_income - info.sheltered_workshop_income
+     else
+       info.gross_income)
+    < params.qr_gross_income_limit
+
+  # 26 U.S.C. § 152(d)(1)(C)
+  definition meets_support_test equals
+    info.taxpayer_provided_over_half_support
+
+  # 26 U.S.C. § 152(d)(3)(B): "but for the fact that he did not contribute over one-half"
+  definition meets_all_but_support_test equals
+    passes_not_qc_test
+    and meets_relationship_or_household_test
+    and meets_gross_income_test
+
+  # 26 U.S.C. § 152(d)(1)
+  definition is_qualifying_relative equals
+    meets_all_but_support_test and meets_support_test
+
+declaration structure DependentInput:
+  data taxpayer_can_be_claimed_as_dependent content boolean
+  data citizen_resident content CitizenResidentInput
+  data joint_return content JointReturnInput
+  data is_qualifying_child content boolean
+  data is_qualifying_relative content boolean
+  data meets_qr_tests_except_support content boolean
+  data released_to_taxpayer_under_152e content boolean
+  data released_by_taxpayer_under_152e content boolean
+
+declaration scope DependentTest:
+  input period content TaxPeriod
+  input info content DependentInput
+  citizen scope CitizenResidentTest
+  joint scope JointReturnTest
+  output passes_dependent_taxpayer_test content boolean
+  output passes_citizen_resident_test content boolean
+  output passes_joint_return_test content boolean
+  output can_claim_as_dependent content boolean
+  output eligible_but_for_support content boolean
+
+scope DependentTest:
+  definition citizen.period equals period
+  definition citizen.info equals info.citizen_resident
+  definition joint.period equals period
+  definition joint.info equals info.joint_return
+
+  # 26 U.S.C. § 152(b)(1)
+  definition passes_dependent_taxpayer_test equals
+    not info.taxpayer_can_be_claimed_as_dependent
+
+  # 26 U.S.C. § 152(b)(3)
+  definition passes_citizen_resident_test equals
+    citizen.passes_citizen_resident_test
+
+  # 26 U.S.C. § 152(b)(2)
+  definition passes_joint_return_test equals
+    not joint.disqualified_dependent_by_joint_return
+
+  # 26 U.S.C. § 152(a)-(b), § 152(e)(1)
+  definition can_claim_as_dependent equals
+    passes_dependent_taxpayer_test
+    and passes_citizen_resident_test
+    and passes_joint_return_test
+    and (((info.is_qualifying_child or info.is_qualifying_relative)
+          and not info.released_by_taxpayer_under_152e)
+         or info.released_to_taxpayer_under_152e)
+
+  # 26 U.S.C. § 152(d)(3)(B)
+  definition eligible_but_for_support equals
+    passes_dependent_taxpayer_test
+    and passes_citizen_resident_test
+    and passes_joint_return_test
+    and info.meets_qr_tests_except_support
+
+declaration structure SupportContributor:
+  data amount content money
+  data eligible_but_for_support content boolean
+
+declaration scope MultipleSupportAgreement:
+  input period content TaxPeriod
+  input contributors content list of SupportContributor
+  input total_support content money
+  params scope StatutoryParameters
+  internal any_over_half content boolean
+  internal eligible_amount content money
+  output agreement_available content boolean
+  output eligible_flags content list of boolean
+  output declaration_required_flags content list of boolean
+
+scope MultipleSupportAgreement:
+  definition params.period equals period
+
+  # 26 U.S.C. § 152(d)(3)(A)
+  definition any_over_half equals
+    exists c among contributors such that c.amount * 2 > total_support
+
+  # 26 U.S.C. § 152(d)(3)(B)
+  definition eligible_amount equals
+    combine all c among contributors in acc initially $0 with
+      (if c.eligible_but_for_support then acc + c.amount else acc)
+
+  definition agreement_available equals
+    (not any_over_half) and eligible_amount * 2 > total_support
+
+  # 26 U.S.C. § 152(d)(3)(C)
+  definition eligible_flags equals
+    map each c among contributors to
+      agreement_available
+      and c.eligible_but_for_support
+      and c.amount > total_support * params.multiple_support_min_share
+
+  # 26 U.S.C. § 152(d)(3)(D)
+  definition declaration_required_flags equals
+    eligible_flags
+
+declaration enumeration ParentSide:
+  -- FirstParent
+  -- SecondParent
+  -- NeitherParent
+
+declaration structure NightBlock:
+  data nights content integer
+  data at_home_of content ParentSide
+  data with_parent content ParentSide
+  data would_have_been_with content ParentSide
+  data after_emancipation content boolean
+
+# IRS Pub. 501 (2025), p. 14: a night counts for the parent at whose home the
+# child sleeps, else the parent the child is with, else (absence) the parent
+# the child normally would have lived with; none after emancipation
+declaration credited_side content ParentSide
+  depends on b content NightBlock
+  equals
+    if b.after_emancipation then NeitherParent
+    else if not (b.at_home_of with pattern NeitherParent) then b.at_home_of
+    else if not (b.with_parent with pattern NeitherParent) then b.with_parent
+    else b.would_have_been_with
+
+declaration structure CustodyInput:
+  data parents_divorced_or_legally_separated content boolean
+  data written_separation_agreement content boolean
+  data parents_lived_apart_last_6_months content boolean
+  data months_in_custody_of_parents content integer
+  data emancipated_on content OptionalDate
+  data nights content list of NightBlock
+  data first_parent_agi content money
+  data second_parent_agi content money
+  data first_parent_support content money
+  data second_parent_support content money
+  data parents_provided_over_half_support content boolean
+  data custodial_parent_released_claim content boolean
+  data pre_1985_agreement_allows_noncustodial content boolean
+
+declaration scope CustodialParentDetermination:
+  input period content TaxPeriod
+  input info content CustodyInput
+  params scope StatutoryParameters
+  output credited_nights_first content integer
+  output credited_nights_second content integer
+  output custodial_parent content ParentSide
+  output in_custody_over_half_year content boolean
+  output special_rule_applies content boolean
+  output noncustodial_support content money
+  output noncustodial_may_claim_as_dependent content boolean
+
+scope CustodialParentDetermination:
+  definition params.period equals period
+
+  definition credited_nights_first equals
+    combine all b among info.nights in acc initially 0 with
+      (if (credited_side of b) with pattern FirstParent then acc + b.nights else acc)
+
+  definition credited_nights_second equals
+    combine all b among info.nights in acc initially 0 with
+      (if (credited_side of b) with pattern SecondParent then acc + b.nights else acc)
+
+  # 26 U.S.C. § 152(e)(4)(A); IRS Pub. 501 (2025), p. 14: equal nights go to the higher AGI
+  definition custodial_parent equals
+    if credited_nights_first > credited_nights_second then FirstParent
+    else if credited_nights_second > credited_nights_first then SecondParent
+    else if info.first_parent_agi > info.second_parent_agi then FirstParent
+    else if info.second_parent_agi > info.first_parent_agi then SecondParent
+    else NeitherParent
+
+  # 26 U.S.C. § 152(e)(1)(B); IRS Pub. 501 (2025), p. 14 (emancipated child)
+  definition in_custody_over_half_year equals
+    info.months_in_custody_of_parents > 6
+    and (match info.emancipated_on with pattern
+         -- NoDate : true
+         -- OnDate content d :
+             (d - period.year_start) * 2 > (period.year_end - period.year_start) + 1 day)
+
+  # 26 U.S.C. § 152(e)(1)
+  definition special_rule_applies equals
+    (info.parents_divorced_or_legally_separated
+     or info.written_separation_agreement
+     or info.parents_lived_apart_last_6_months)
+    and info.parents_provided_over_half_support
+    and in_custody_over_half_year
+
+  definition noncustodial_support equals
+    match custodial_parent with pattern
+    -- FirstParent : info.second_parent_support
+    -- SecondParent : info.first_parent_support
+    -- NeitherParent : $0
+
+  # 26 U.S.C. § 152(e)(2)-(3)
+  definition noncustodial_may_claim_as_dependent equals
+    special_rule_applies
+    and (not (custodial_parent with pattern NeitherParent))
+    and (info.custodial_parent_released_claim
+         or (info.pre_1985_agreement_allows_noncustodial
+             and noncustodial_support >= params.pre_1985_support_minimum))
+
+declaration structure ClaimantInfo:
+  data relationship_of_child content Relationship
+  data relationship_of_child_to_spouse content Relationship
+  data claims_child content boolean
+  data can_be_claimed_as_dependent content boolean
+  data agi content money
+  data nights_with_child content integer
+  data nights_with_child_spouse content integer
+
+declaration scope TieBreaker:
+  input period content TaxPeriod
+  input a content ClaimantInfo
+  input b content ClaimantInfo
+  internal a_is_parent content boolean
+  internal b_is_parent content boolean
+  internal a_nights content integer
+  internal b_nights content integer
+  output a_may_claim_if_b_does_not content boolean
+  output b_may_claim_if_a_does_not content boolean
+  output compares_nights content boolean
+  output winner content TieBreakerWinner
+
+scope TieBreaker:
+  # IRS Pub. 501 (2025), p. 15; parents filing jointly together are one claimant
+  definition a_is_parent equals
+    (is_parent_relationship of a.relationship_of_child)
+    or (is_parent_relationship of a.relationship_of_child_to_spouse)
+  definition b_is_parent equals
+    (is_parent_relationship of b.relationship_of_child)
+    or (is_parent_relationship of b.relationship_of_child_to_spouse)
+
+  # IRS Pub. 501 (2025), p. 15 ("longer period of time"): counted in nights, as
+  # for the custodial parent, Treas. Reg. § 1.152-4(d)(1)-(3); Pub. 501 (2025), p. 14
+  definition a_nights equals
+    if a.nights_with_child_spouse > a.nights_with_child then a.nights_with_child_spouse
+    else a.nights_with_child
+  definition b_nights equals
+    if b.nights_with_child_spouse > b.nights_with_child then b.nights_with_child_spouse
+    else b.nights_with_child
+
+  # 26 U.S.C. § 152(b)(1), § 152(c)(4)(C)
+  definition a_may_claim_if_b_does_not equals
+    (not a.can_be_claimed_as_dependent)
+    and (a_is_parent or (not b_is_parent) or a.agi > b.agi)
+  definition b_may_claim_if_a_does_not equals
+    (not b.can_be_claimed_as_dependent)
+    and (b_is_parent or (not a_is_parent) or b.agi > a.agi)
+
+  definition compares_nights equals
+    a.claims_child and b.claims_child
+    and (not a.can_be_claimed_as_dependent) and (not b.can_be_claimed_as_dependent)
+    and a_is_parent and b_is_parent
+
+  # 26 U.S.C. § 152(c)(4)(A)-(C)
+  definition winner equals
+    if a.claims_child and (not b.claims_child) then
+      (if a_may_claim_if_b_does_not then ClaimantA else Neither)
+    else if b.claims_child and (not a.claims_child) then
+      (if b_may_claim_if_a_does_not then ClaimantB else Neither)
+    else if not a.claims_child then Neither
+    else if a.can_be_claimed_as_dependent and (not b.can_be_claimed_as_dependent) then ClaimantB
+    else if b.can_be_claimed_as_dependent and (not a.can_be_claimed_as_dependent) then ClaimantA
+    else if a_is_parent and (not b_is_parent) then ClaimantA
+    else if b_is_parent and (not a_is_parent) then ClaimantB
+    else if a_is_parent and b_is_parent then
+      # 26 U.S.C. § 152(c)(4)(B)(i)-(ii)
+      (if a_nights > b_nights then ClaimantA
+       else if b_nights > a_nights then ClaimantB
+       else if a.agi > b.agi then ClaimantA
+       else if b.agi > a.agi then ClaimantB
+       else Neither)
+    else
+      # 26 U.S.C. § 152(c)(4)(A)(ii)
+      (if a.agi > b.agi then ClaimantA
+       else if b.agi > a.agi then ClaimantB
+       else Neither)
+
+declaration structure HohPersonInput:
+  data relationship content Relationship
+  data treated_as_qualifying_child content boolean
+  data person_married_at_year_end content boolean
+  data passes_joint_return_test content boolean
+  data passes_citizen_resident_test content boolean
+  data is_qualifying_relative content boolean
+  data can_claim_as_dependent content boolean
+  data months_with_taxpayer content integer
+  data born_or_died_during_year content boolean
+  data lived_with_taxpayer_all_of_time_alive content boolean
+  data persons_home_upkeep_by_taxpayer content money
+  data persons_home_upkeep_total content money
+
+declaration structure HohPersonResult:
+  data via_qualifying_child content boolean
+  data via_dependent_relative content boolean
+  data via_dependent_parent content boolean
+  data qss_dependent_child content boolean
+  data considered_unmarried_child content boolean
+
+declaration scope HohQualifyingPerson:
+  input period content TaxPeriod
+  input info content HohPersonInput
+  internal lived_over_half_year content boolean
+  output via_qualifying_child content boolean
+  output via_dependent_relative content boolean
+  output via_dependent_parent content boolean
+  output is_hoh_qualifying_person content boolean
+  output qss_dependent_child content boolean
+  output considered_unmarried_child content boolean
+  output result content HohPersonResult
+
+scope HohQualifyingPerson:
+  # 26 U.S.C. § 2(b)(1)(A); IRS Pub. 501 (2025), p. 9 (birth or death)
+  definition lived_over_half_year equals
+    info.months_with_taxpayer > 6
+    or (info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive)
+
+  # 26 U.S.C. § 2(b)(1)(A)(i)
+  definition via_qualifying_child equals
+    info.treated_as_qualifying_child
+    and not (info.person_married_at_year_end
+             and ((not info.passes_joint_return_test) or (not info.passes_citizen_resident_test)))
+
+  # 26 U.S.C. § 2(b)(1)(A)(ii), § 2(b)(3)(B)(i)
+  definition via_dependent_relative equals
+    info.can_claim_as_dependent
+    and info.is_qualifying_relative
+    and (qr_relative of info.relationship, true)
+    and lived_over_half_year
+
+  # 26 U.S.C. § 2(b)(1)(B)
+  definition via_dependent_parent equals
+    info.relationship with pattern Parent
+    and info.can_claim_as_dependent
+    and info.persons_home_upkeep_by_taxpayer * 2 > info.persons_home_upkeep_total
+
+  definition is_hoh_qualifying_person equals
+    via_qualifying_child or via_dependent_relative or via_dependent_parent
+
+  # 26 U.S.C. § 2(a)(1)(B); IRS Pub. 501 (2025), p. 10: child, stepchild or adopted child, not foster child
+  definition qss_dependent_child equals
+    (info.relationship with pattern Child
+     or info.relationship with pattern Stepchild
+     or info.relationship with pattern AdoptedChild)
+    and info.can_claim_as_dependent
+    and (info.months_with_taxpayer = 12
+         or (info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive))
+
+  # 26 U.S.C. § 2(c), § 7703(b)(1)
+  definition considered_unmarried_child equals
+    (info.relationship with pattern Child
+     or info.relationship with pattern Stepchild
+     or info.relationship with pattern AdoptedChild
+     or info.relationship with pattern FosterChild)
+    and info.can_claim_as_dependent
+    and lived_over_half_year
+
+  definition result equals HohPersonResult {
+    -- via_qualifying_child: via_qualifying_child
+    -- via_dependent_relative: via_dependent_relative
+    -- via_dependent_parent: via_dependent_parent
+    -- qss_dependent_child: qss_dependent_child
+    -- considered_unmarried_child: considered_unmarried_child
+  }
+
+declaration structure FilingStatusInput:
+  data is_married_at_yearend content boolean
+  data legally_separated_under_decree content boolean
+  data spouse_is_nonresident_alien content boolean
+  data spouse_died_on content OptionalDate
+  data remarried_after_spouse_died content boolean
+  data could_file_jointly_in_year_spouse_died content boolean
+  data taxpayer_is_nonresident_alien content boolean
+  data lived_apart_from_spouse_last_6_months content boolean
+  data files_jointly content boolean
+  data own_home_upkeep_by_taxpayer content money
+  data own_home_upkeep_total content money
+  data persons content list of HohPersonResult
+
+declaration scope FilingStatusDetermination:
+  input period content TaxPeriod
+  input info content FilingStatusInput
+  params scope StatutoryParameters
+  internal spouse_died_during_year content boolean
+  internal married content boolean
+  output paid_over_half_home_cost content boolean
+  output considered_unmarried content boolean
+  output qualifies_qss content boolean
+  output qualifies_hoh content boolean
+  output filing_status content FilingStatus
+
+scope FilingStatusDetermination:
+  definition params.period equals period
+
+  definition spouse_died_during_year equals
+    match info.spouse_died_on with pattern
+    -- NoDate : false
+    -- OnDate content d : d >= period.year_start and d <= period.year_end
+
+  # 26 U.S.C. § 7703(a)(1): marital status at death if the spouse died during the year
+  definition married equals
+    info.is_married_at_yearend or spouse_died_during_year
+
+  # 26 U.S.C. § 2(a)(1), § 2(b)(1); IRS Pub. 501 (2025), p. 9 (keeping up a home)
+  definition paid_over_half_home_cost equals
+    info.own_home_upkeep_by_taxpayer * 2 > info.own_home_upkeep_total
+
+  # 26 U.S.C. § 2(b)(2)(A)-(B), § 2(c), § 7703(a)(2)
+  label base_unmarried definition considered_unmarried equals
+    (not married)
+    or info.legally_separated_under_decree
+    or info.spouse_is_nonresident_alien
+
+  exception base_unmarried
+  definition considered_unmarried
+  under condition spouse_died_during_year and (not info.spouse_is_nonresident_alien)
+  consequence equals false
+
+  # 26 U.S.C. § 7703(b)
+  exception base_unmarried
+  definition considered_unmarried
+  under condition
+    info.is_married_at_yearend
+    and info.lived_apart_from_spouse_last_6_months
+    and paid_over_half_home_cost
+    and (exists p among info.persons such that p.considered_unmarried_child)
+  consequence equals true
+
+  # 26 U.S.C. § 2(a)(1)-(2)
+  definition qualifies_qss equals
+    (match info.spouse_died_on with pattern
+     -- NoDate : false
+     -- OnDate content d :
+         d < period.year_start
+         and d >= period.year_start - 1 year * params.qss_max_years_after_death)
+    and (not info.remarried_after_spouse_died)
+    and info.could_file_jointly_in_year_spouse_died
+    and (exists p among info.persons such that p.qss_dependent_child)
+    and paid_over_half_home_cost
+
+  # 26 U.S.C. § 2(b)(1), § 2(b)(3)(A)
+  definition qualifies_hoh equals
+    (not info.taxpayer_is_nonresident_alien)
+    and (not qualifies_qss)
+    and considered_unmarried
+    and ((paid_over_half_home_cost
+          and (exists p among info.persons such that
+                 p.via_qualifying_child or p.via_dependent_relative))
+         or (exists p among info.persons such that p.via_dependent_parent))
+
+  # 26 U.S.C. § 1, § 2(a)-(c), § 6013(a)
+  definition filing_status equals
+    if married and (not info.legally_separated_under_decree) then
+      (if info.files_jointly then MarriedFilingJointly
+       else if qualifies_hoh then HeadOfHousehold
+       else MarriedFilingSeparately)
+    else if qualifies_qss then QualifyingSurvivingSpouse
+    else if qualifies_hoh then HeadOfHousehold
+    else Single
+```

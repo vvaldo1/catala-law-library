@@ -1,0 +1,131 @@
+{
+  "note": "Removed as contested: § 32(d)(2)(B)(iii)(II) and Pub 596 Rule 3 ('legally separated according to your state law') give different answers when no state is named. Its citation § 32(d)(2)(B)(ii) should read § 32(d)(2)(B)(iii)(II).",
+  "scenario": {
+    "id": "heldout-012",
+    "category": "clean",
+    "tax_year": 2025,
+    "prompt": "Ingrid is 36, a U.S. citizen with a valid SSN, and is still married to Pavel (38, a U.S. citizen with a valid SSN) at the end of 2025. They lived together January through July. On August 1 she moved out with their son Tobin (8, a U.S. citizen with a valid SSN, no income, files no return), and they signed a written separation agreement that month; there is no court decree, and they were not in the same household at year end. Tobin lived with Ingrid in the United States all 12 months of 2025 and with Pavel for 7 months. Ingrid files married filing separately and claims Tobin; Pavel files his own separate return, does not claim Tobin, and earned $41,000 in wages. Ingrid has one qualifying child. Her only income was $26,310 in wages (AGI $26,310). What is her filing status and her 2025 earned income credit?",
+    "household": {
+      "people": [
+        {
+          "id": "ingrid",
+          "age_at_end_of_year": 36,
+          "us_citizen_or_national": true,
+          "valid_ssn": true,
+          "months_main_home_in_united_states": 12,
+          "income": {
+            "wages": 26310
+          },
+          "agi": 26310,
+          "marital": {
+            "married_at_year_end": true,
+            "spouse": "pavel",
+            "legally_separated_under_decree": false,
+            "written_separation_agreement": true,
+            "lived_apart_from_spouse_last_6_months": false,
+            "same_household_as_spouse_at_year_end": false
+          },
+          "tax_return": {
+            "files": true,
+            "claims_as_qualifying_child": [
+              "tobin"
+            ]
+          }
+        },
+        {
+          "id": "pavel",
+          "age_at_end_of_year": 38,
+          "us_citizen_or_national": true,
+          "valid_ssn": true,
+          "months_main_home_in_united_states": 12,
+          "income": {
+            "wages": 41000
+          },
+          "agi": 41000,
+          "marital": {
+            "married_at_year_end": true,
+            "spouse": "ingrid",
+            "legally_separated_under_decree": false,
+            "written_separation_agreement": true,
+            "lived_apart_from_spouse_last_6_months": false,
+            "same_household_as_spouse_at_year_end": false
+          },
+          "tax_return": {
+            "files": true,
+            "claims_as_qualifying_child": []
+          }
+        },
+        {
+          "id": "tobin",
+          "age_at_end_of_year": 8,
+          "us_citizen_or_national": true,
+          "valid_ssn": true,
+          "tax_return": {
+            "files": false
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "person": "tobin",
+          "is": "child",
+          "of": "ingrid"
+        },
+        {
+          "person": "tobin",
+          "is": "child",
+          "of": "pavel"
+        }
+      ],
+      "living_together": [
+        {
+          "people": [
+            "ingrid",
+            "pavel"
+          ],
+          "months": 7,
+          "months_in_united_states": 7
+        },
+        {
+          "people": [
+            "ingrid",
+            "tobin"
+          ],
+          "months": 12,
+          "months_in_united_states": 12
+        },
+        {
+          "people": [
+            "pavel",
+            "tobin"
+          ],
+          "months": 7,
+          "months_in_united_states": 7
+        }
+      ]
+    },
+    "programs": [
+      "eitc",
+      "definitions"
+    ],
+    "expected": {
+      "eitc": {
+        "ingrid": {
+          "eligible": true,
+          "credit": 3853,
+          "qualifying_children": [
+            "tobin"
+          ]
+        }
+      },
+      "definitions": {
+        "taxpayers": {
+          "ingrid": {
+            "filing_status": "married_filing_separately"
+          }
+        }
+      }
+    },
+    "source": "Filing status: married at year end, not filing jointly, and not 'considered unmarried' for head of household because Pavel lived in her home during the last 6 months of 2025 (2025 Form 1040 instructions, Filing Status, Head of Household, p. 14). EIC allowed under the special rule for separated spouses: qualifying child lived with her more than half the year and a written separation agreement with no shared household at year end (Pub 596 (2025) Rule 3 separated spouses (p. 5); 26 U.S.C. 32(d)(2)(B)(ii)), using the non-joint column (Rev. Proc. 2024-40 sec. 3.06). Pub 596 (2025) EIC Table (same table: 2025 Form 1040 instructions pp. 49-60) p. 33: line 2 (earned $26,310): row 'at least $26,300 but less than $26,350', column Single, head of household, or qualifying surviving spouse (or MFS meeting the separated-spouse rule), 1 child = $3,853; line 3 AGI equals line 1, so line 6 = line 2. 2025 Form 1040 instructions, EIC Worksheet A (p. 46), lines 1-6."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "irs_rp_2023_34",
+  "title": "Rev. Proc. 2023-34 - 2024 inflation-adjusted items",
+  "period": "2024",
+  "url": "https://www.irs.gov/pub/irs-drop/rp-23-34.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-drop/rp-23-34.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-20",
+  "downloaded_at": "2026-12-20 08:47:31 PST (UTC-0800)",
+  "size_bytes": 255987,
+  "sha256": "544ba41c7ba64f77da521e0d174a7b7394dc72b5c7c73d10adb19952d5aaae57",
+  "path": "irs/2024/rp-23-34.pdf"
+}

@@ -1,0 +1,1745 @@
+{
+  "tax_year": 2025,
+  "source": {
+    "id": "irs_p596_2025",
+    "title": "IRS Publication 596 (2025) - Earned Income Credit",
+    "url": "https://www.irs.gov/pub/irs-prior/p596--2025.pdf",
+    "download_date": "2026-12-20",
+    "sha256": "29e8c6695912318253743210fcd68aaa10ad874c76edcab4aa7dc4b23ff51dbf"
+  },
+  "count": 44,
+  "note": "All 44 examples from 2025 Pub 596 (43 headed examples on pp. 5-23 and the EIC Table example on p. 29), each a household (laws/household.py) run through laws.federal.eitc.evaluate_eitc. 'expected' maps dotted result paths to Pub 596's conclusions; 'alternative' is the same example's stated variant; 'expected_other_years' are conclusions for years the EITC does not cover yet; 'expected_missing_facts' and 'expected_refusal_mentions' check those lists.",
+  "constructed_facts": "Each 'constructed' lists the household facts Pub 596 does not state. Every other fact is stated in the example, follows from its stated dates, or comes from the example it builds on.",
+  "examples": [
+    {
+      "id": "p596_p05_agi_limit",
+      "page": 5,
+      "title": "Example—AGI is more than limit",
+      "statute": "26 U.S.C. § 32(a), (b), (j)",
+      "category": "income_limit",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 53000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.credit": 0},
+      "alternative": {
+        "household": {
+          "people": [
+            {
+              "id": "you",
+              "age_at_end_of_year": 30,
+              "income": {"wages": 53000},
+              "marital": {"married_at_year_end": true, "spouse": "sp"},
+              "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": ["kid"]}
+            },
+            {"id": "sp", "income": {}, "age_at_end_of_year": 30, "marital": {"married_at_year_end": true, "spouse": "you"}},
+            {"id": "kid", "age_at_end_of_year": 5}
+          ],
+          "relationships": [{"person": "kid", "is": "child", "of": "you"}, {"person": "kid", "is": "child", "of": "sp"}],
+          "living_together": [
+            {"people": ["you", "kid"], "months": 12},
+            {"people": ["sp", "kid"], "months": 12},
+            {"people": ["you", "sp"], "months": 12}
+          ]
+        },
+        "expected": {"eitc.you.eligible": true},
+        "constructed": [
+          "people[you].age_at_end_of_year",
+          "people[you].income.wages",
+          "people[sp].age_at_end_of_year",
+          "people[kid].age_at_end_of_year",
+          "living_together[you+kid].months",
+          "living_together[sp+kid].months",
+          "living_together[you+sp].months",
+          "people[sp].income"
+        ],
+        "note": "Pub 596: if married filing jointly 'you might be able to claim the EIC because your AGI is less than $57,554'."
+      },
+      "note": "AGI $53,000 is entered as wages (the source gives only AGI). The child's relationship and age are constructed."
+    },
+    {
+      "id": "p596_p10_foster_child_dean",
+      "page": 10,
+      "title": "Example—Dean (foster child placed by authorized agency)",
+      "statute": "26 U.S.C. § 152(f)(1)(C)",
+      "category": "relationship_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 40,
+            "income": {"wages": 20000},
+            "tax_return": {"claims_as_qualifying_child": ["dean"]}
+          },
+          {"id": "dean", "age_at_end_of_year": 12}
+        ],
+        "relationships": [{"person": "dean", "is": "foster_child", "of": "you", "placed_by_authorized_agency": true}],
+        "living_together": [{"people": ["you", "dean"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[you].income.wages", "living_together[you+dean].months"],
+      "expected": {"definitions.taxpayers.you.persons.dean.qualifying_child.meets_relationship_test": true}
+    },
+    {
+      "id": "p596_p10_age_ex1_sam_19",
+      "page": 10,
+      "title": "Example 1—Child not under age 19",
+      "statute": "26 U.S.C. § 152(c)(3)(A)",
+      "category": "age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 45,
+            "income": {"wages": 20000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {"id": "sam", "birth_date": "2006-12-10"}
+        ],
+        "relationships": [{"person": "sam", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "sam"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[you].income.wages", "living_together[you+sam].months"],
+      "expected": {
+        "definitions.taxpayers.you.persons.sam.qualifying_child.meets_age_test": false,
+        "definitions.taxpayers.you.persons.sam.qualifying_child.is_qualifying_child_for_eitc": false
+      },
+      "note": "Turned 19 on December 10 (2025): birth date 2006-12-10."
+    },
+    {
+      "id": "p596_p12_age_ex2_sibling_not_younger",
+      "page": 12,
+      "title": "Example 2—Child not younger than you or your spouse",
+      "statute": "26 U.S.C. § 152(c)(3)(A)",
+      "category": "age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 21,
+            "income": {"wages": 20000},
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": ["blake"]}
+          },
+          {"id": "sp", "age_at_end_of_year": 21, "marital": {"married_at_year_end": true, "spouse": "you"}},
+          {"id": "blake", "age_at_end_of_year": 23, "full_time_student": true}
+        ],
+        "relationships": [{"person": "blake", "is": "sibling", "of": "you"}],
+        "living_together": [
+          {"people": ["you", "blake"], "months": 12},
+          {"people": ["sp", "blake"], "months": 12},
+          {"people": ["you", "sp"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "living_together[you+blake].months",
+        "living_together[sp+blake].months",
+        "living_together[you+sp].months"
+      ],
+      "expected": {
+        "definitions.taxpayers.you.persons.blake.qualifying_child.meets_age_test": false,
+        "definitions.taxpayers.you.persons.blake.qualifying_child.is_qualifying_child_for_eitc": false
+      }
+    },
+    {
+      "id": "p596_p12_age_ex3_sibling_younger_than_spouse",
+      "page": 12,
+      "title": "Example 3—Child younger than your spouse but not younger than you",
+      "statute": "26 U.S.C. § 152(c)(3)(A)",
+      "category": "age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 21,
+            "income": {"wages": 20000},
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": ["blake"]}
+          },
+          {"id": "sp", "income": {}, "age_at_end_of_year": 25, "marital": {"married_at_year_end": true, "spouse": "you"}},
+          {"id": "blake", "age_at_end_of_year": 23, "full_time_student": true}
+        ],
+        "relationships": [{"person": "blake", "is": "sibling", "of": "you"}],
+        "living_together": [
+          {"people": ["you", "blake"], "months": 12},
+          {"people": ["sp", "blake"], "months": 12},
+          {"people": ["you", "sp"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "living_together[you+blake].months",
+        "living_together[sp+blake].months",
+        "living_together[you+sp].months",
+        "people[sp].income"
+      ],
+      "expected": {
+        "definitions.taxpayers.you.persons.blake.qualifying_child.meets_age_test": true,
+        "definitions.taxpayers.you.persons.blake.qualifying_child.is_qualifying_child_for_eitc": true
+      }
+    },
+    {
+      "id": "p596_p13_joint_ex1_armed_forces_spouse",
+      "page": 13,
+      "title": "Example 1—Child files joint return",
+      "statute": "26 U.S.C. § 152(c)(1)(E)",
+      "category": "joint_return_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 45,
+            "income": {"wages": 30000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 18,
+            "marital": {"married_at_year_end": true, "spouse": "ksp"},
+            "tax_return": {"joint_with": "ksp", "claims_as_qualifying_child": []}
+          },
+          {
+            "id": "ksp",
+            "age_at_end_of_year": 20,
+            "income": {"wages": 25000},
+            "marital": {"married_at_year_end": true, "spouse": "kid"}
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[you].income.wages", "people[ksp].age_at_end_of_year"],
+      "expected": {
+        "definitions.taxpayers.you.persons.kid.qualifying_child.meets_joint_return_test": false,
+        "definitions.taxpayers.you.persons.kid.qualifying_child.is_qualifying_child_for_eitc": false
+      }
+    },
+    {
+      "id": "p596_p13_joint_ex2_refund_only",
+      "page": 13,
+      "title": "Example 2—Child files joint return to get refund of tax withheld",
+      "statute": "26 U.S.C. § 152(c)(1)(E)",
+      "category": "joint_return_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 45,
+            "income": {"wages": 30000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "ksp"},
+            "tax_return": {
+              "joint_with": "ksp",
+              "required_to_file": false,
+              "only_to_claim_refund": true,
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "ksp",
+            "age_at_end_of_year": 17,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kid"}
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [
+          {"people": ["you", "kid"], "months": 12},
+          {"people": ["you", "ksp"], "months": 12},
+          {"people": ["kid", "ksp"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].income.wages",
+        "people[ksp].income.wages",
+        "living_together[you+kid].months",
+        "living_together[you+ksp].months",
+        "living_together[kid+ksp].months"
+      ],
+      "expected": {
+        "definitions.people.kid.joint_return.exception_applies": true,
+        "definitions.taxpayers.you.persons.kid.qualifying_child.meets_joint_return_test": true
+      },
+      "note": "$800 of wages between them is split $400 each."
+    },
+    {
+      "id": "p596_p13_joint_ex3_aoc_claim",
+      "page": 13,
+      "title": "Example 3—Child files joint return to claim American opportunity credit",
+      "statute": "26 U.S.C. § 152(c)(1)(E)",
+      "category": "joint_return_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 45,
+            "income": {"wages": 30000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "ksp"},
+            "tax_return": {
+              "joint_with": "ksp",
+              "required_to_file": false,
+              "only_to_claim_refund": false,
+              "claims_as_qualifying_child": []
+            }
+          },
+          {
+            "id": "ksp",
+            "age_at_end_of_year": 17,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "kid"}
+          }
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [
+          {"people": ["you", "kid"], "months": 12},
+          {"people": ["you", "ksp"], "months": 12},
+          {"people": ["kid", "ksp"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].income.wages",
+        "people[ksp].income.wages",
+        "living_together[you+kid].months",
+        "living_together[you+ksp].months",
+        "living_together[kid+ksp].months"
+      ],
+      "expected": {
+        "definitions.people.kid.joint_return.exception_applies": false,
+        "definitions.taxpayers.you.persons.kid.qualifying_child.meets_joint_return_test": false,
+        "definitions.taxpayers.you.persons.kid.qualifying_child.is_qualifying_child_for_eitc": false
+      },
+      "note": "Filed to claim a $124 American opportunity credit, so not only to claim a refund."
+    },
+    {
+      "id": "p596_p14_tie_ex1_parent_grandparent",
+      "page": 14,
+      "title": "Example 1—Child lived with parent and grandparent",
+      "statute": "26 U.S.C. § 152(c)(4)(A)(i)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 22000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {"id": "sam", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year"],
+      "expected": {
+        "definitions.qualifying_child_claims.sam.may_claim_if_others_do_not_for_eitc.you": true,
+        "definitions.qualifying_child_claims.sam.may_claim_if_others_do_not_for_eitc.gp": true
+      },
+      "note": "Who files a claim for Sam is not stated; you claim Sam here (constructed), which does not affect who may claim."
+    },
+    {
+      "id": "p596_p14_tie_ex2_parent_higher_agi",
+      "page": 14,
+      "title": "Example 2—Parent has higher AGI than grandparent",
+      "statute": "26 U.S.C. § 152(c)(4)(C)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 25000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 22000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {"id": "sam", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year", "people[you].income.wages"],
+      "expected": {
+        "definitions.qualifying_child_claims.sam.may_claim_if_others_do_not_for_eitc.you": true,
+        "definitions.qualifying_child_claims.sam.may_claim_if_others_do_not_for_eitc.gp": false
+      },
+      "note": "AGI $25,000 is entered as wages (Example 1 says your only income is from a job)."
+    },
+    {
+      "id": "p596_p14_tie_ex3_both_claim",
+      "page": 14,
+      "title": "Example 3—Two persons claim same child",
+      "statute": "26 U.S.C. § 152(c)(4)(A)(i)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 22000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {"id": "sam", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year"],
+      "expected": {
+        "definitions.qualifying_child_claims.sam.winner_for_eitc": "you",
+        "eitc.gp.may_claim_without_qualifying_child": false
+      }
+    },
+    {
+      "id": "p596_p15_tie_ex4_split_children",
+      "page": 15,
+      "title": "Example 4—Qualifying children split between two persons",
+      "statute": "26 U.S.C. § 152(c)(4)(C)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 22000},
+            "tax_return": {"claims_as_qualifying_child": ["c2", "c3"]}
+          },
+          {"id": "sam", "age_at_end_of_year": 2},
+          {"id": "c2", "age_at_end_of_year": 3},
+          {"id": "c3", "age_at_end_of_year": 4}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"},
+          {"person": "c2", "is": "child", "of": "you"},
+          {"person": "c2", "is": "grandchild", "of": "gp"},
+          {"person": "c3", "is": "child", "of": "you"},
+          {"person": "c3", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12},
+          {"people": ["you", "c2"], "months": 12},
+          {"people": ["gp", "c2"], "months": 12},
+          {"people": ["you", "c3"], "months": 12},
+          {"people": ["gp", "c3"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year", "people[c2].age_at_end_of_year", "people[c3].age_at_end_of_year"],
+      "expected": {"eitc.you.qualifying_children": ["sam"], "eitc.gp.qualifying_children": ["c2", "c3"]},
+      "note": "Pub 596's own illustration: you claim one child, your parent the other two."
+    },
+    {
+      "id": "p596_p15_tie_ex5_parent_is_qc",
+      "page": 15,
+      "title": "Example 5—Taxpayer who is a qualifying child",
+      "statute": "26 U.S.C. § 32(c)(1)(B)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 18,
+            "income": {"wages": 9000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 22000},
+            "tax_return": {"claims_as_qualifying_child": ["you", "sam"]}
+          },
+          {"id": "sam", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year"],
+      "expected": {
+        "eitc.you.is_qualifying_child_of_another": true,
+        "eitc.you.credit": 0,
+        "eitc.gp.qualifying_children": ["you", "sam"]
+      },
+      "note": "Your parent claims both you and Sam, as Pub 596 says they can."
+    },
+    {
+      "id": "p596_p15_tie_ex6_grandparent_high_income",
+      "page": 15,
+      "title": "Example 6—Grandparent with too much earned income to claim EIC",
+      "statute": "26 U.S.C. § 152(c)(4)(A)(i), § 32(a)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 50000},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {"id": "sam", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year", "people[you].tax_return.claims_as_qualifying_child"],
+      "expected": {"eitc.gp.credit": 0},
+      "note": "Pub 596: 'Because your parent's earned income is too high for your parent to claim the EIC, only you can claim the EIC using Sam.' Here only the parent claims Sam, to test that conclusion. The 2025 EIC Table, single, 1 child, row $50,000-$50,050 shows $65.",
+      "label": "suspected IRS example error",
+      "label_reason": "Pub 596 (2025) says $50,000 of earned income is too high for the parent to claim the EIC with one qualifying child. For 2025 the completed phaseout amount with one child (not joint) is $50,434 (Rev. Proc. 2024-40 § 2.06), and the 2025 EIC Table row $50,000-$50,050, single, one child, shows $65. Pub 596 (2024) has the same example with the same $50,000; it was right for 2024, when the amount was $49,084 (Rev. Proc. 2023-34 § 3.06). The number was not updated when the limit rose; Pub 596 (2026) repeats it, with a 2026 limit of $51,593 (Rev. Proc. 2025-32 § 4.06)."
+    },
+    {
+      "id": "p596_p15_tie_ex7_parent_high_income",
+      "page": 15,
+      "title": "Example 7—Parent with too much earned income to claim EIC",
+      "statute": "26 U.S.C. § 152(c)(4)(C)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 50000, "taxable_interest": 500},
+            "tax_return": {"claims_as_qualifying_child": ["sam"]}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 22000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {"id": "sam", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "sam", "is": "child", "of": "you"},
+          {"person": "sam", "is": "grandchild", "of": "gp"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "sam"], "months": 12},
+          {"people": ["gp", "sam"], "months": 12}
+        ]
+      },
+      "constructed": ["people[gp].age_at_end_of_year", "people[you].income.taxable_interest"],
+      "expected": {
+        "eitc.you.credit": 0,
+        "definitions.qualifying_child_claims.sam.may_claim_if_others_do_not_for_eitc.gp": false
+      },
+      "note": "AGI $50,500 with $50,000 earned: the other $500 is entered as taxable interest."
+    },
+    {
+      "id": "p596_p15_tie_ex8_separated_parents",
+      "page": 15,
+      "title": "Example 8—Separated parents",
+      "statute": "26 U.S.C. § 152(c)(4)(B), § 32(d)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 35,
+            "income": {"wages": 20000},
+            "marital": {"married_at_year_end": true, "lived_apart_from_spouse_last_6_months": false, "spouse": "sp"},
+            "tax_return": {"claims_as_qualifying_child": ["jordan"]}
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 35,
+            "income": {"wages": 20000},
+            "marital": {"married_at_year_end": true, "lived_apart_from_spouse_last_6_months": false, "spouse": "you"},
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {"id": "jordan", "age_at_end_of_year": 10}
+        ],
+        "relationships": [{"person": "jordan", "is": "child", "of": "you"}, {"person": "jordan", "is": "child", "of": "sp"}],
+        "living_together": [
+          {"people": ["you", "jordan"], "months": 9, "nights": 273},
+          {"people": ["sp", "jordan"], "months": 10, "nights": 304},
+          {"people": ["you", "sp"], "months": 7}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[sp].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[sp].income.wages"
+      ],
+      "expected": {"definitions.qualifying_child_claims.jordan.winner_for_eitc": "you", "eitc.you.eligible": false},
+      "note": "Together until August 1, 2025; August-September with you; rest of year with your spouse: 9 months / 273 nights with you, 10 months / 304 nights with your spouse."
+    },
+    {
+      "id": "p596_p15_tie_ex9_separated_parents_both_claim",
+      "page": 15,
+      "title": "Example 9—Separated parents claim same child",
+      "statute": "26 U.S.C. § 152(c)(4)(B)(i), § 32(d)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 35,
+            "income": {"wages": 20000},
+            "marital": {"married_at_year_end": true, "lived_apart_from_spouse_last_6_months": false, "spouse": "sp"},
+            "tax_return": {"claims_as_qualifying_child": ["jordan"]}
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 35,
+            "income": {"wages": 20000},
+            "marital": {"married_at_year_end": true, "lived_apart_from_spouse_last_6_months": false, "spouse": "you"},
+            "tax_return": {"claims_as_qualifying_child": ["jordan"]}
+          },
+          {"id": "jordan", "age_at_end_of_year": 10}
+        ],
+        "relationships": [{"person": "jordan", "is": "child", "of": "you"}, {"person": "jordan", "is": "child", "of": "sp"}],
+        "living_together": [
+          {"people": ["you", "jordan"], "months": 9, "nights": 273},
+          {"people": ["sp", "jordan"], "months": 10, "nights": 304},
+          {"people": ["you", "sp"], "months": 7}
+        ]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[sp].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[sp].income.wages"
+      ],
+      "expected": {
+        "definitions.qualifying_child_claims.jordan.winner_for_eitc": "sp",
+        "eitc.you.eligible": false,
+        "eitc.sp.eligible": false
+      },
+      "note": "Together until August 1, 2025; August-September with you; rest of year with your spouse: 9 months / 273 nights with you, 10 months / 304 nights with your spouse."
+    },
+    {
+      "id": "p596_p15_tie_ex10_unmarried_parents",
+      "page": 15,
+      "title": "Example 10—Unmarried parents",
+      "statute": "26 U.S.C. § 152(c)(4)(B)(ii)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 12000},
+            "tax_return": {"claims_as_qualifying_child": ["logan"]}
+          },
+          {
+            "id": "op",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 14000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          },
+          {"id": "logan", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "logan", "is": "child", "of": "you"}, {"person": "logan", "is": "child", "of": "op"}],
+        "living_together": [
+          {"people": ["you", "logan"], "months": 12, "nights": 365},
+          {"people": ["op", "logan"], "months": 12, "nights": 365},
+          {"people": ["you", "op"], "months": 12}
+        ]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[op].age_at_end_of_year"],
+      "expected": {"eitc.you.qualifying_children": ["logan"]}
+    },
+    {
+      "id": "p596_p15_tie_ex11_unmarried_parents_both_claim",
+      "page": 15,
+      "title": "Example 11—Unmarried parents claim same child",
+      "statute": "26 U.S.C. § 152(c)(4)(B)(ii)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 12000},
+            "tax_return": {"claims_as_qualifying_child": ["logan"]}
+          },
+          {
+            "id": "op",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 14000},
+            "tax_return": {"claims_as_qualifying_child": ["logan"]}
+          },
+          {"id": "logan", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "logan", "is": "child", "of": "you"}, {"person": "logan", "is": "child", "of": "op"}],
+        "living_together": [
+          {"people": ["you", "logan"], "months": 12, "nights": 365},
+          {"people": ["op", "logan"], "months": 12, "nights": 365},
+          {"people": ["you", "op"], "months": 12}
+        ]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[op].age_at_end_of_year"],
+      "expected": {
+        "definitions.qualifying_child_claims.logan.winner_for_eitc": "op",
+        "eitc.you.may_claim_without_qualifying_child": true
+      }
+    },
+    {
+      "id": "p596_p15_tie_ex12_no_parent_in_home",
+      "page": 15,
+      "title": "Example 12—Child did not live with a parent",
+      "statute": "26 U.S.C. § 152(c)(4)(A)(ii)",
+      "category": "tie_breaker",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 9300},
+            "tax_return": {"claims_as_qualifying_child": ["morgan"]}
+          },
+          {
+            "id": "gp",
+            "age_at_end_of_year": 50,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["morgan"]}
+          },
+          {
+            "id": "mp1",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 8500},
+            "marital": {"married_at_year_end": true, "spouse": "mp2"},
+            "tax_return": {"joint_with": "mp2", "claims_as_qualifying_child": []}
+          },
+          {"id": "mp2", "age_at_end_of_year": 30, "marital": {"married_at_year_end": true, "spouse": "mp1"}},
+          {"id": "morgan", "age_at_end_of_year": 6}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "gp"},
+          {"person": "morgan", "is": "niece_or_nephew", "of": "you"},
+          {"person": "morgan", "is": "grandchild", "of": "gp"},
+          {"person": "morgan", "is": "child", "of": "mp1"},
+          {"person": "morgan", "is": "child", "of": "mp2"}
+        ],
+        "living_together": [
+          {"people": ["you", "gp"], "months": 12},
+          {"people": ["you", "morgan"], "months": 12},
+          {"people": ["gp", "morgan"], "months": 12},
+          {"people": ["mp1", "mp2"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[gp].age_at_end_of_year",
+        "people[mp1].age_at_end_of_year",
+        "people[mp1].income.wages",
+        "people[mp2].age_at_end_of_year",
+        "people[morgan].age_at_end_of_year",
+        "living_together[mp1+mp2].months",
+        "people[you].tax_return.claims_as_qualifying_child",
+        "people[gp].tax_return.claims_as_qualifying_child"
+      ],
+      "expected": {"definitions.qualifying_child_claims.morgan.winner_for_eitc": "gp"},
+      "note": "Morgan's parents' AGI is 'less than $9,000': $8,500. Both you and your parent claim Morgan (constructed)."
+    },
+    {
+      "id": "p596_p16_qc_of_another_student_22",
+      "page": 16,
+      "title": "Example—22-year-old student living with parent",
+      "statute": "26 U.S.C. § 32(c)(1)(B)",
+      "category": "qc_of_another",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 22,
+            "full_time_student": true,
+            "income": {"wages": 5700},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {
+            "id": "par",
+            "age_at_end_of_year": 50,
+            "tax_return": {"claims_as_qualifying_child": []},
+            "income": {"wages": 30000}
+          },
+          {"id": "kid", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "par"},
+          {"person": "kid", "is": "child", "of": "you"},
+          {"person": "kid", "is": "grandchild", "of": "par"}
+        ],
+        "living_together": [
+          {"people": ["you", "par"], "months": 12},
+          {"people": ["you", "kid"], "months": 12},
+          {"people": ["par", "kid"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[par].age_at_end_of_year",
+        "people[kid].age_at_end_of_year",
+        "people[par].income.wages",
+        "people[par].tax_return.claims_as_qualifying_child"
+      ],
+      "expected": {"eitc.you.is_qualifying_child_of_another": true, "eitc.you.credit": 0},
+      "note": "The parent's income and return are constructed: a parent who files and is required to."
+    },
+    {
+      "id": "p596_p16_qc_of_another_ex1_parent_no_return",
+      "page": 16,
+      "title": "Example 1—Return not required",
+      "statute": "26 U.S.C. § 32(c)(1)(B)",
+      "category": "qc_of_another",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 22,
+            "full_time_student": true,
+            "income": {"wages": 5700},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {
+            "id": "par",
+            "age_at_end_of_year": 50,
+            "tax_return": {"files": false, "required_to_file": false, "claims_as_qualifying_child": []}
+          },
+          {"id": "kid", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "par"},
+          {"person": "kid", "is": "child", "of": "you"},
+          {"person": "kid", "is": "grandchild", "of": "par"}
+        ],
+        "living_together": [
+          {"people": ["you", "par"], "months": 12},
+          {"people": ["you", "kid"], "months": 12},
+          {"people": ["par", "kid"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[par].age_at_end_of_year",
+        "people[kid].age_at_end_of_year",
+        "people[par].tax_return.claims_as_qualifying_child"
+      ],
+      "expected": {"eitc.you.is_qualifying_child_of_another": false, "eitc.you.eligible": true}
+    },
+    {
+      "id": "p596_p16_qc_of_another_ex2_parent_refund_only",
+      "page": 16,
+      "title": "Example 2—Return filed to get refund of tax withheld",
+      "statute": "26 U.S.C. § 32(c)(1)(B)",
+      "category": "qc_of_another",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 22,
+            "full_time_student": true,
+            "income": {"wages": 5700},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {
+            "id": "par",
+            "age_at_end_of_year": 50,
+            "tax_return": {"required_to_file": false, "only_to_claim_refund": true, "claims_as_qualifying_child": []},
+            "income": {"wages": 1500}
+          },
+          {"id": "kid", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "par"},
+          {"person": "kid", "is": "child", "of": "you"},
+          {"person": "kid", "is": "grandchild", "of": "par"}
+        ],
+        "living_together": [
+          {"people": ["you", "par"], "months": 12},
+          {"people": ["you", "kid"], "months": 12},
+          {"people": ["par", "kid"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[par].age_at_end_of_year",
+        "people[kid].age_at_end_of_year",
+        "people[par].tax_return.claims_as_qualifying_child"
+      ],
+      "expected": {"eitc.you.is_qualifying_child_of_another": false, "eitc.you.eligible": true}
+    },
+    {
+      "id": "p596_p17_qc_of_another_ex3_parent_claims_eic",
+      "page": 17,
+      "title": "Example 3—Return filed to get EIC",
+      "statute": "26 U.S.C. § 32(c)(1)(B)",
+      "category": "qc_of_another",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 22,
+            "full_time_student": true,
+            "income": {"wages": 5700},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {
+            "id": "par",
+            "age_at_end_of_year": 50,
+            "tax_return": {"required_to_file": false, "only_to_claim_refund": false, "claims_as_qualifying_child": []},
+            "income": {"wages": 1500}
+          },
+          {"id": "kid", "age_at_end_of_year": 2}
+        ],
+        "relationships": [
+          {"person": "you", "is": "child", "of": "par"},
+          {"person": "kid", "is": "child", "of": "you"},
+          {"person": "kid", "is": "grandchild", "of": "par"}
+        ],
+        "living_together": [
+          {"people": ["you", "par"], "months": 12},
+          {"people": ["you", "kid"], "months": 12},
+          {"people": ["par", "kid"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[par].age_at_end_of_year",
+        "people[kid].age_at_end_of_year",
+        "people[par].tax_return.claims_as_qualifying_child"
+      ],
+      "expected": {"eitc.you.is_qualifying_child_of_another": true, "eitc.you.credit": 0},
+      "note": "The parent files to claim the EIC, so not only to claim a refund."
+    },
+    {
+      "id": "p596_p17_no_qc_age_ex1_28_unmarried",
+      "page": 17,
+      "title": "Example 1—Age 28 and unmarried",
+      "statute": "26 U.S.C. § 32(c)(1)(A)(ii)(II)",
+      "category": "no_qc_age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 28,
+            "income": {"wages": 10000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          }
+        ]
+      },
+      "constructed": ["people[you].income.wages"],
+      "expected": {"eitc.you.meets_no_child_age_test": true}
+    },
+    {
+      "id": "p596_p17_no_qc_age_ex2_spouse_27",
+      "page": 17,
+      "title": "Example 2—Spouse meets age test",
+      "statute": "26 U.S.C. § 32(c)(1)(A)(ii)(II)",
+      "category": "no_qc_age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 23,
+            "income": {"wages": 10000},
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": []}
+          },
+          {"id": "sp", "income": {}, "age_at_end_of_year": 27, "marital": {"married_at_year_end": true, "spouse": "you"}}
+        ],
+        "living_together": [{"people": ["you", "sp"], "months": 12}]
+      },
+      "constructed": ["people[you].income.wages", "living_together[you+sp].months", "people[sp].income"],
+      "expected": {"eitc.you.meets_no_child_age_test": true}
+    },
+    {
+      "id": "p596_p17_no_qc_death_ex1_spouse_died_under_65",
+      "page": 17,
+      "title": "Example 1—Spouse died before turning 65",
+      "statute": "26 U.S.C. § 32(c)(1)(A)(ii)(II)",
+      "category": "no_qc_age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 67,
+            "income": {"wages": 10000},
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": []}
+          },
+          {
+            "id": "sp",
+            "income": {},
+            "birth_date": "1960-11-15",
+            "died_on": "2025-08-15",
+            "marital": {"married_at_year_end": true, "spouse": "you"}
+          }
+        ],
+        "living_together": [{"people": ["you", "sp"], "months": 8}]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "people[sp].birth_date",
+        "people[sp].died_on",
+        "living_together[you+sp].months",
+        "people[sp].income"
+      ],
+      "expected": {"eitc.you.meets_no_child_age_test": true},
+      "note": "Died in August 2025, would have turned 65 in November 2025: the days are constructed."
+    },
+    {
+      "id": "p596_p17_no_qc_death_ex2_spouse_birthday_eve",
+      "page": 17,
+      "title": "Example 2—Spouse born Feb 14, 2000, died Feb 13 vs Feb 12, 2025",
+      "statute": "26 U.S.C. § 32(c)(1)(A)(ii)(II)",
+      "category": "no_qc_age_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 23,
+            "income": {"wages": 10000},
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": []}
+          },
+          {
+            "id": "sp",
+            "income": {},
+            "birth_date": "2000-02-14",
+            "died_on": "2025-02-13",
+            "marital": {"married_at_year_end": true, "spouse": "you"}
+          }
+        ],
+        "living_together": [{"people": ["you", "sp"], "months": 2}]
+      },
+      "constructed": ["people[you].age_at_end_of_year", "people[you].income.wages", "living_together[you+sp].months", "people[sp].income"],
+      "expected": {"eitc.you.meets_no_child_age_test": true},
+      "alternative": {
+        "household": {
+          "people": [
+            {
+              "id": "you",
+              "age_at_end_of_year": 23,
+              "income": {"wages": 10000},
+              "marital": {"married_at_year_end": true, "spouse": "sp"},
+              "tax_return": {"joint_with": "sp", "claims_as_qualifying_child": []}
+            },
+            {
+              "id": "sp",
+              "income": {},
+              "birth_date": "2000-02-14",
+              "died_on": "2025-02-12",
+              "marital": {"married_at_year_end": true, "spouse": "you"}
+            }
+          ],
+          "living_together": [{"people": ["you", "sp"], "months": 2}]
+        },
+        "expected": {"eitc.you.meets_no_child_age_test": false},
+        "constructed": ["people[you].age_at_end_of_year", "people[you].income.wages", "living_together[you+sp].months", "people[sp].income"],
+        "note": "Spouse died February 12, 2025: not considered age 25."
+      },
+      "note": "You are under 25 (constructed), so the spouse's age decides the test."
+    },
+    {
+      "id": "p596_p18_dep_ex1_earned_7500",
+      "page": 18,
+      "title": "Example 1—Not dependent of another person ($7,500 wages)",
+      "statute": "26 U.S.C. § 32(c)(1)(A)(ii)(III)",
+      "category": "no_qc_dependent_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 7500},
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "mom", "amount": 6000}, {"provider": "self", "amount": 7500}]
+          },
+          {
+            "id": "mom",
+            "age_at_end_of_year": 55,
+            "income": {"wages": 60000},
+            "marital": {"married_at_year_end": true, "spouse": "dad"},
+            "tax_return": {"joint_with": "dad", "claims_as_qualifying_child": []}
+          },
+          {"id": "dad", "age_at_end_of_year": 55, "marital": {"married_at_year_end": true, "spouse": "mom"}}
+        ],
+        "relationships": [{"person": "you", "is": "child", "of": "mom"}, {"person": "you", "is": "child", "of": "dad"}],
+        "living_together": [
+          {"people": ["you", "mom"], "months": 12},
+          {"people": ["you", "dad"], "months": 12},
+          {"people": ["mom", "dad"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].support_received[0].amount",
+        "people[you].support_received[1].amount",
+        "people[mom].age_at_end_of_year",
+        "people[mom].income.wages",
+        "people[dad].age_at_end_of_year",
+        "living_together[mom+dad].months"
+      ],
+      "expected": {"eitc.you.can_be_claimed_as_dependent_by_another": false, "eitc.you.eligible": true}
+    },
+    {
+      "id": "p596_p18_dep_ex2_earned_2000",
+      "page": 18,
+      "title": "Example 2—Dependent of another person ($2,000 wages)",
+      "statute": "26 U.S.C. § 32(c)(1)(A)(ii)(III)",
+      "category": "no_qc_dependent_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 25,
+            "income": {"wages": 2000},
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "mom", "amount": 6000}, {"provider": "self", "amount": 2000}]
+          },
+          {
+            "id": "mom",
+            "age_at_end_of_year": 55,
+            "income": {"wages": 60000},
+            "marital": {"married_at_year_end": true, "spouse": "dad"},
+            "tax_return": {"joint_with": "dad", "claims_as_qualifying_child": []}
+          },
+          {"id": "dad", "age_at_end_of_year": 55, "marital": {"married_at_year_end": true, "spouse": "mom"}}
+        ],
+        "relationships": [{"person": "you", "is": "child", "of": "mom"}, {"person": "you", "is": "child", "of": "dad"}],
+        "living_together": [
+          {"people": ["you", "mom"], "months": 12},
+          {"people": ["you", "dad"], "months": 12},
+          {"people": ["mom", "dad"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].support_received[0].amount",
+        "people[you].support_received[1].amount",
+        "people[mom].age_at_end_of_year",
+        "people[mom].income.wages",
+        "people[dad].age_at_end_of_year",
+        "living_together[mom+dad].months"
+      ],
+      "expected": {"eitc.you.can_be_claimed_as_dependent_by_another": true, "eitc.you.credit": 0},
+      "note": "Your parents could claim you (they decide not to); their support is constructed to make that so."
+    },
+    {
+      "id": "p596_p18_joint_dep_ex1_refund_only",
+      "page": 18,
+      "title": "Example 1—Joint return filed only to get refund of tax withheld",
+      "statute": "26 U.S.C. § 152(c)(1)(E)",
+      "category": "no_qc_dependent_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 26,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {
+              "joint_with": "sp",
+              "required_to_file": false,
+              "only_to_claim_refund": true,
+              "claims_as_qualifying_child": []
+            },
+            "support_received": [{"provider": "mom", "amount": 8000}]
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 26,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "you"},
+            "support_received": [{"provider": "mom", "amount": 8000}]
+          },
+          {
+            "id": "mom",
+            "age_at_end_of_year": 55,
+            "income": {"wages": 60000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          }
+        ],
+        "relationships": [{"person": "you", "is": "child", "of": "mom"}, {"person": "sp", "is": "in_law", "of": "mom"}],
+        "living_together": [
+          {"people": ["you", "mom"], "months": 12},
+          {"people": ["sp", "mom"], "months": 12},
+          {"people": ["you", "sp"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "people[sp].income.wages",
+        "people[sp].age_at_end_of_year",
+        "people[you].support_received[0].amount",
+        "people[sp].support_received[0].amount",
+        "people[mom].age_at_end_of_year",
+        "people[mom].income.wages",
+        "living_together[you+sp].months"
+      ],
+      "expected": {
+        "definitions.people.you.joint_return.exception_applies": true,
+        "definitions.taxpayers.mom.persons.you.dependent.passes_joint_return_test": true
+      },
+      "note": "One parent stands for 'your parents'. $800 of wages split $400 each."
+    },
+    {
+      "id": "p596_p18_joint_dep_ex2_eic_claimed",
+      "page": 18,
+      "title": "Example 2—Joint return filed to get EIC ($63)",
+      "statute": "26 U.S.C. § 152(c)(1)(E), § 32(c)(1)(A)(ii)(III)",
+      "category": "no_qc_dependent_test",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 26,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "sp"},
+            "tax_return": {
+              "joint_with": "sp",
+              "required_to_file": false,
+              "only_to_claim_refund": false,
+              "claims_as_qualifying_child": []
+            },
+            "support_received": [{"provider": "mom", "amount": 8000}]
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 26,
+            "income": {"wages": 400},
+            "marital": {"married_at_year_end": true, "spouse": "you"},
+            "support_received": [{"provider": "mom", "amount": 8000}]
+          },
+          {
+            "id": "mom",
+            "age_at_end_of_year": 55,
+            "income": {"wages": 60000},
+            "tax_return": {"claims_as_qualifying_child": []}
+          }
+        ],
+        "relationships": [{"person": "you", "is": "child", "of": "mom"}, {"person": "sp", "is": "in_law", "of": "mom"}],
+        "living_together": [
+          {"people": ["you", "mom"], "months": 12},
+          {"people": ["sp", "mom"], "months": 12},
+          {"people": ["you", "sp"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[you].income.wages",
+        "people[sp].income.wages",
+        "people[sp].age_at_end_of_year",
+        "people[you].support_received[0].amount",
+        "people[sp].support_received[0].amount",
+        "people[mom].age_at_end_of_year",
+        "people[mom].income.wages",
+        "living_together[you+sp].months"
+      ],
+      "expected": {
+        "eitc.you.credit": 63,
+        "definitions.taxpayers.mom.persons.you.dependent.passes_joint_return_test": false,
+        "definitions.taxpayers.mom.persons.sp.dependent.passes_joint_return_test": false
+      },
+      "note": "Filed jointly to claim an EIC of $63."
+    },
+    {
+      "id": "p596_p18_rule13_disabled_26",
+      "page": 18,
+      "title": "Example—Disabled 26-year-old living with parent",
+      "statute": "26 U.S.C. § 32(c)(1)(B)",
+      "category": "qc_of_another",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 26,
+            "permanently_and_totally_disabled": true,
+            "income": {"wages": 5000},
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "self", "amount": 5000}]
+          },
+          {
+            "id": "par",
+            "age_at_end_of_year": 55,
+            "tax_return": {"claims_as_qualifying_child": []},
+            "income": {"wages": 30000}
+          }
+        ],
+        "relationships": [{"person": "you", "is": "child", "of": "par"}],
+        "living_together": [{"people": ["you", "par"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].support_received[0].amount",
+        "people[par].age_at_end_of_year",
+        "people[par].income.wages",
+        "people[par].tax_return.claims_as_qualifying_child"
+      ],
+      "expected": {"eitc.you.is_qualifying_child_of_another": true, "eitc.you.credit": 0},
+      "note": "Earnings of $5,000 from a community center; the parent files a return (constructed)."
+    },
+    {
+      "id": "p596_p19_rule13_ex1_parent_no_return",
+      "page": 19,
+      "title": "Example 1—Disabled 27-year-old, parent not required to file and does not file",
+      "statute": "26 U.S.C. § 32(c)(1)(B)",
+      "category": "qc_of_another",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 27,
+            "permanently_and_totally_disabled": true,
+            "income": {"wages": 13000},
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "self", "amount": 13000}]
+          },
+          {
+            "id": "par",
+            "age_at_end_of_year": 55,
+            "tax_return": {"files": false, "required_to_file": false, "claims_as_qualifying_child": []}
+          }
+        ],
+        "relationships": [{"person": "you", "is": "child", "of": "par"}],
+        "living_together": [{"people": ["you", "par"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].support_received[0].amount",
+        "people[par].age_at_end_of_year",
+        "people[par].tax_return.claims_as_qualifying_child"
+      ],
+      "expected": {"eitc.you.is_qualifying_child_of_another": false, "eitc.you.eligible": true}
+    },
+    {
+      "id": "p596_p19_rule13_ex2_parent_refund_only",
+      "page": 19,
+      "title": "Example 2—Disabled 27-year-old, parent files only for refund",
+      "statute": "26 U.S.C. § 32(c)(1)(B)",
+      "category": "qc_of_another",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 27,
+            "permanently_and_totally_disabled": true,
+            "income": {"wages": 13000},
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "self", "amount": 13000}]
+          },
+          {
+            "id": "par",
+            "age_at_end_of_year": 55,
+            "tax_return": {"required_to_file": false, "only_to_claim_refund": true, "claims_as_qualifying_child": []},
+            "income": {"wages": 1500}
+          }
+        ],
+        "relationships": [{"person": "you", "is": "child", "of": "par"}],
+        "living_together": [{"people": ["you", "par"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].support_received[0].amount",
+        "people[par].age_at_end_of_year",
+        "people[par].tax_return.claims_as_qualifying_child"
+      ],
+      "expected": {"eitc.you.is_qualifying_child_of_another": false, "eitc.you.eligible": true}
+    },
+    {
+      "id": "p596_p19_rule13_ex3_parent_claims_eic",
+      "page": 19,
+      "title": "Example 3—Disabled 27-year-old, parent claims EIC",
+      "statute": "26 U.S.C. § 32(c)(1)(B)",
+      "category": "qc_of_another",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 27,
+            "permanently_and_totally_disabled": true,
+            "income": {"wages": 13000},
+            "tax_return": {"claims_as_qualifying_child": []},
+            "support_received": [{"provider": "self", "amount": 13000}]
+          },
+          {
+            "id": "par",
+            "age_at_end_of_year": 55,
+            "tax_return": {"required_to_file": false, "only_to_claim_refund": false, "claims_as_qualifying_child": []},
+            "income": {"wages": 1500}
+          }
+        ],
+        "relationships": [{"person": "you", "is": "child", "of": "par"}],
+        "living_together": [{"people": ["you", "par"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].support_received[0].amount",
+        "people[par].age_at_end_of_year",
+        "people[par].tax_return.claims_as_qualifying_child"
+      ],
+      "expected": {"eitc.you.is_qualifying_child_of_another": true, "eitc.you.credit": 0}
+    },
+    {
+      "id": "p596_p21_form8862_ex1_2025",
+      "page": 21,
+      "title": "Example 1—Form 8862 required for 2025",
+      "statute": "26 U.S.C. § 32(k)(2)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {"form_8862_required": {"years": [2025], "scope": "with_qualifying_child"}}
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.form_8862_required": true, "eitc.you.credit": null},
+      "expected_missing_facts": ["you.tax_return.form_8862_attached"],
+      "alternative": {
+        "household": {
+          "people": [
+            {
+              "id": "you",
+              "age_at_end_of_year": 30,
+              "income": {"wages": 15000},
+              "tax_return": {"claims_as_qualifying_child": []},
+              "agency_determinations": {"form_8862_required": {"years": [2025], "scope": "with_qualifying_child"}}
+            }
+          ]
+        },
+        "expected": {"eitc.you.form_8862_required": false},
+        "constructed": ["people[you].age_at_end_of_year", "people[you].income.wages"],
+        "note": "Claiming without a qualifying child: Form 8862 not needed."
+      },
+      "note": "EIC with a qualifying child denied December 2025: Form 8862 needed for 2025 with a qualifying child. Whether it is attached is not stated."
+    },
+    {
+      "id": "p596_p22_form8862_ex2_2026",
+      "page": 22,
+      "title": "Example 2—Form 8862 required for 2026",
+      "statute": "26 U.S.C. § 32(k)(2)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {"form_8862_required": {"years": [2026], "scope": "with_qualifying_child"}}
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.form_8862_required": false},
+      "note": "Notice received February 2026: no Form 8862 for 2025; required for 2026 with a qualifying child."
+    },
+    {
+      "id": "p596_p22_ban_ex3_2yr_2025_2026",
+      "page": 22,
+      "title": "Example 3—Cannot claim EIC for 2 years (2025-2026)",
+      "statute": "26 U.S.C. § 32(k)(1)(B)(ii)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {
+              "eitc_disallowance": {"reason": "reckless_or_intentional_disregard", "years": [2025, 2026]},
+              "form_8862_required": {"years": [2027], "scope": "any_claim"}
+            }
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.disallowed_under_32k": true, "eitc.you.credit": 0},
+      "expected_other_years": {"2027": {"eitc.you.form_8862_required": true}},
+      "note": "Ban years as the IRS determined them: 2025 and 2026; Form 8862 for 2027."
+    },
+    {
+      "id": "p596_p22_ban_ex4_2yr_2026_2027",
+      "page": 22,
+      "title": "Example 4—Cannot claim EIC for 2 years (2026-2027)",
+      "statute": "26 U.S.C. § 32(k)(1)(B)(ii)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {
+              "eitc_disallowance": {"reason": "reckless_or_intentional_disregard", "years": [2026, 2027]},
+              "form_8862_required": {"years": [2028], "scope": "any_claim"}
+            }
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.disallowed_under_32k": false},
+      "expected_other_years": {
+        "2027": {"eitc.you.credit": 0},
+        "2028": {"eitc.you.form_8862_required": true}
+      },
+      "note": "Denied after the 2025 return was filed: no ban for 2025; ban for 2026 and 2027; Form 8862 for 2028."
+    },
+    {
+      "id": "p596_p22_ban_ex5_10yr_fraud",
+      "page": 22,
+      "title": "Example 5—Cannot claim EIC for 10 years (fraud)",
+      "statute": "26 U.S.C. § 32(k)(1)(B)(i)",
+      "category": "disallowance_agency_input",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 15000},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]},
+            "agency_determinations": {
+              "eitc_disallowance": {"reason": "fraud", "years": [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034]},
+              "form_8862_required": {"years": [2035], "scope": "any_claim"}
+            }
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.disallowed_under_32k": true, "eitc.you.credit": 0},
+      "note": "Fraud: no EIC for 2025 through 2034; Form 8862 for 2035."
+    },
+    {
+      "id": "p596_p22_detailed_ex1_jamie_smith",
+      "page": 22,
+      "title": "Detailed Example 1—Jamie Smith",
+      "statute": "26 U.S.C. § 32(a), (b), (j)",
+      "category": "detailed_worked_example",
+      "household": {
+        "people": [
+          {
+            "id": "jamie",
+            "age_at_end_of_year": 63,
+            "income": {"wages": 17000, "social_security_benefits": 7000, "taxable_pension": 7400},
+            "tax_return": {"claims_as_qualifying_child": []}
+          }
+        ]
+      },
+      "constructed": [],
+      "expected": {},
+      "expected_refusal_mentions": ["social_security_benefits", "taxable_pension"],
+      "note": "Pub 596's conclusion is no EIC (AGI $24,400 is not less than $19,104). Social security benefits and a taxable pension are outside Release 1, so the expected result is a refusal naming them."
+    },
+    {
+      "id": "p596_p23_detailed_ex2_cameron_jordan_grey",
+      "page": 23,
+      "title": "Detailed Example 2—Cameron and Jordan Grey",
+      "statute": "26 U.S.C. § 32(a), (b), (c), (f), (i)",
+      "category": "detailed_worked_example",
+      "household": {
+        "people": [
+          {
+            "id": "cameron",
+            "age_at_end_of_year": 35,
+            "income": {"wages": 15000, "taxable_interest": 525},
+            "marital": {"married_at_year_end": true, "spouse": "jordan"},
+            "tax_return": {"joint_with": "jordan", "claims_as_qualifying_child": ["k10", "k8"]}
+          },
+          {
+            "id": "jordan",
+            "age_at_end_of_year": 35,
+            "income": {"wages": 18030},
+            "marital": {"married_at_year_end": true, "spouse": "cameron"}
+          },
+          {"id": "k10", "age_at_end_of_year": 10},
+          {"id": "k8", "age_at_end_of_year": 8}
+        ],
+        "relationships": [
+          {"person": "k10", "is": "child", "of": "cameron"},
+          {"person": "k10", "is": "child", "of": "jordan"},
+          {"person": "k8", "is": "child", "of": "cameron"},
+          {"person": "k8", "is": "child", "of": "jordan"}
+        ],
+        "living_together": [
+          {"people": ["cameron", "k10"], "months": 12},
+          {"people": ["jordan", "k10"], "months": 12},
+          {"people": ["cameron", "k8"], "months": 12},
+          {"people": ["jordan", "k8"], "months": 12},
+          {"people": ["cameron", "jordan"], "months": 12}
+        ]
+      },
+      "constructed": [
+        "people[cameron].age_at_end_of_year",
+        "people[jordan].age_at_end_of_year",
+        "people[cameron].income.taxable_interest",
+        "living_together[cameron+jordan].months"
+      ],
+      "expected": {
+        "eitc.cameron.eligible": true,
+        "eitc.cameron.earned_income": 33030,
+        "eitc.cameron.agi": 33555,
+        "eitc.cameron.table_amount_at_earned_income": 6614,
+        "eitc.cameron.table_amount_at_agi": 6498,
+        "eitc.cameron.credit": 6498
+      },
+      "note": "The $525 of interest is the couple's; it is entered on Cameron."
+    },
+    {
+      "id": "p596_p29_table_header_example",
+      "page": 29,
+      "title": "EIC Table header example ($2,455, single, 1 QC)",
+      "statute": "26 U.S.C. § 32(f)",
+      "category": "table_lookup",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 30,
+            "income": {"wages": 2455},
+            "tax_return": {"claims_as_qualifying_child": ["kid"]}
+          },
+          {"id": "kid", "age_at_end_of_year": 5}
+        ],
+        "relationships": [{"person": "kid", "is": "child", "of": "you"}],
+        "living_together": [{"people": ["you", "kid"], "months": 12}]
+      },
+      "constructed": [
+        "people[you].age_at_end_of_year",
+        "people[you].income.wages",
+        "people[kid].age_at_end_of_year",
+        "living_together[you+kid].months"
+      ],
+      "expected": {"eitc.you.credit": 842},
+      "note": "The amount looked up ($2,455) is entered as wages."
+    }
+  ]
+}

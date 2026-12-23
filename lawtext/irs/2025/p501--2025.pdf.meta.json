@@ -1,0 +1,14 @@
+{
+  "id": "irs_p501_2025",
+  "title": "IRS Publication 501 (2025) - Dependents, Standard Deduction, and Filing Information",
+  "period": "2025",
+  "url": "https://www.irs.gov/pub/irs-prior/p501--2025.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-prior/p501--2025.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-20",
+  "downloaded_at": "2026-12-20 05:13:57 PST (UTC-0800)",
+  "size_bytes": 1553735,
+  "sha256": "288b62a4917f3bc3df0bade7a22c23a8ae648ba9eb5086df5b8b50e881148ff6",
+  "path": "irs/2025/p501--2025.pdf"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "irs_p596_2025",
+  "title": "IRS Publication 596 (2025) - Earned Income Credit",
+  "period": "2025",
+  "url": "https://www.irs.gov/pub/irs-prior/p596--2025.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-prior/p596--2025.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-20",
+  "downloaded_at": "2026-12-20 05:13:57 PST (UTC-0800)",
+  "size_bytes": 2093863,
+  "sha256": "29e8c6695912318253743210fcd68aaa10ad874c76edcab4aa7dc4b23ff51dbf",
+  "path": "irs/2025/p596--2025.pdf"
+}

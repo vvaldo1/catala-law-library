@@ -1,0 +1,14 @@
+{
+  "id": "irs_i1040gi_2024",
+  "title": "IRS 2024 Instructions for Form 1040 (contains 2024 EIC Table)",
+  "period": "2024",
+  "url": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-20",
+  "downloaded_at": "2026-12-20 09:20:39 PST (UTC-0800)",
+  "size_bytes": 4375877,
+  "sha256": "0ae53ed5020d69e6571d40cd7955b7735f44a28df483626d128628d2810e93d4",
+  "path": "irs/2024/i1040gi--2024.pdf"
+}

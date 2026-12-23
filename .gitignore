@@ -1,0 +1,7 @@
+__pycache__/
+.venv-policyengine/
+.venv-mcp/
+.env
+.env.*
+eval/results/*.json
+eval/results/*.md

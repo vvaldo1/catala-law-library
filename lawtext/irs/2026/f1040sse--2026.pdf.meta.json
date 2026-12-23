@@ -1,0 +1,14 @@
+{
+  "id": "irs_f1040sse_2026",
+  "title": "IRS 2026 Schedule SE (Form 1040) - Self-Employment Tax (line 7: 2026 social security wage base)",
+  "period": "2026",
+  "url": "https://www.irs.gov/pub/irs-prior/f1040sse--2026.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-prior/f1040sse--2026.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-20",
+  "downloaded_at": "2026-12-20 09:25:59 PST (UTC-0800)",
+  "size_bytes": 77739,
+  "sha256": "a42f5a19c0e84a966a49b5f4ca021d3f49c4fda2e087da0b00bf2003525f8655",
+  "path": "irs/2026/f1040sse--2026.pdf"
+}

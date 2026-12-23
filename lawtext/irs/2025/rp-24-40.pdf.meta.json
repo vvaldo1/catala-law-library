@@ -1,0 +1,14 @@
+{
+  "id": "irs_rp_2024_40",
+  "title": "Rev. Proc. 2024-40 - 2025 inflation-adjusted items",
+  "period": "2025",
+  "url": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-20",
+  "downloaded_at": "2026-12-20 08:47:31 PST (UTC-0800)",
+  "size_bytes": 249076,
+  "sha256": "4de9db6b6662b5c305a59100a027051628823b42fd5817ea4e383ad4c302af1f",
+  "path": "irs/2025/rp-24-40.pdf"
+}
