@@ -257,27 +257,4 @@ as written. No tax professional has reviewed them.
 
 ## License
 
-Our code is under the **GNU Affero General Public License, version 3 or any later version** (AGPL-3.0-or-later). In plain words:
-
-- You may use it, change it and sell it.
-- If you share a changed version, or let people use one over a network, you must offer them its source code under the same license.
-- Changes you keep to yourself don't have to be shared.
-
-The text in [`LICENSE`](LICENSE) decides, not this summary.
-
-**Earlier commits were released under the Apache License 2.0**: the first three commits of this public repository, up to `c31cf24`
-and including the tag `eval-heldout-2026-12-22`. Two files in them, `eval/pe_mcp_server.py` and
-`tests/policyengine/compare_eitc_boundaries.py`, were already under AGPL-3.0. Copies of those commits keep those terms; every later
-commit is under AGPL-3.0-or-later.
-
-These two files import PolicyEngine, which is also under AGPL-3.0, and are used only to compare results. PolicyEngine isn't included,
-and the law code (`laws/`) and the server (`mcp_server/`) never import it.
-
-Not covered by our license:
-
-- **The stored AI answers** in `eval/results/`. They were written by Google Gemini models and are included as evidence of our tests.
-  They are not advice, and many are wrong. The provider's terms may limit using them to train models.
-- **The texts in `lawtext/`.** They are US government works, saved with their source address and date. The IRS name and logo belong to
-  the IRS.
-
-See [`NOTICE`](NOTICE).
+[AGPL-3.0-or-later](LICENSE)
