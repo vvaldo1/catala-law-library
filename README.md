@@ -249,6 +249,12 @@ Because of this, **commit hashes in the documents can't be looked up here**, for
 `1929609` (a practice run). Some files also name papers that aren't published, such as `PROGRESS.md`, `ACTIVITY_LOG.md`,
 `CLAUDE.md` and `docs/PLAN.pdf`.
 
+## How it was built
+
+Most of the code, tests and documents were written by AI coding agents (Claude Code and Google's Gemini), directed by vvaldo1,
+who made the project decisions. That is why the rules are checked against official IRS tables and examples rather than trusted
+as written. No tax professional has reviewed them.
+
 ## License
 
 Our code is under the **Apache License 2.0** (`LICENSE`), with two exceptions under the **GNU Affero General Public License,
