@@ -1,8 +1,18 @@
 Catala Law Library
-Copyright 2026 vvaldo1
+Copyright (C) 2026 vvaldo1
 
-Licensed under the Apache License 2.0 (LICENSE), except for these two files, which import PolicyEngine and are licensed under
-the GNU Affero General Public License, version 3 only (LICENSE-AGPL-3.0):
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
+as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version
+(AGPL-3.0-or-later).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details. Its full text is
+in LICENSE.
+
+The first three commits of the public repository (3eabdc5, tagged eval-heldout-2026-12-22, d266cc8 and c31cf24) were released
+under the Apache License 2.0, except for the two files below, which were under AGPL-3.0 only. Those copies keep those terms.
+
+Two files import PolicyEngine, which is under AGPL-3.0:
 
   eval/pe_mcp_server.py
   tests/policyengine/compare_eitc_boundaries.py
@@ -10,7 +20,7 @@ the GNU Affero General Public License, version 3 only (LICENSE-AGPL-3.0):
 Both are used only to compare results. The law code (laws/) and the server (mcp_server/) never import them or PolicyEngine.
 PolicyEngine itself is not included.
 
-Not ours, and not covered by either license:
+Not ours, and not covered by this license:
 
   lawtext/   statutes, regulations, bills and IRS publications: works of the US government, each saved with its source address
              and date. The IRS name and logo in the PDFs are the property of the IRS.

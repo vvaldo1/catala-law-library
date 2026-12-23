@@ -1,12 +1,12 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 vvaldo1
 #
 # This file is free software: you can redistribute it and/or modify it under the
-# terms of version 3 of the GNU Affero General Public License as published by the
-# Free Software Foundation. It is distributed WITHOUT ANY WARRANTY; without even
-# the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See
-# LICENSE-AGPL-3.0 in the root folder. It imports PolicyEngine (AGPL-3.0). The rest
-# of this repository is under Apache-2.0; see NOTICE.
+# terms of the GNU Affero General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later
+# version. It is distributed WITHOUT ANY WARRANTY; without even the implied warranty
+# of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE in the root
+# folder. It imports PolicyEngine (AGPL-3.0); see NOTICE.
 
 """Thin PolicyEngine MCP wrapper for the Week 6 eval comparison (eval-only).
 
