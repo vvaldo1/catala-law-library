@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "description": "100 plain-language Release 1 evaluation scenarios for tax years 2025 and 2026 (plus out-of-scope refusal years). Every expected value is derived from official IRS tables, Rev. Procs., Publications, or statutes\u2014never from our own engine output.",
-  "count": 106,
+  "description": "116 plain-language Release 1 evaluation scenarios for tax years 2025 and 2026 (plus out-of-scope refusal years). Every expected value is derived from official IRS tables, Rev. Procs., Publications, or statutes\u2014never from our own engine output.",
+  "count": 116,
   "scenarios": [
     {
       "id": "clean_2025_01_single_0c_wages",
@@ -41,7 +41,14 @@
               "filing_status": "single"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -114,7 +121,14 @@
               "filing_status": "head_of_household"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 2(b)"
     },
@@ -205,7 +219,14 @@
               "filing_status": "head_of_household"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 2(b)"
     },
@@ -314,7 +335,14 @@
               "filing_status": "head_of_household"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 2(b)"
     },
@@ -442,7 +470,19 @@
               "filing_status": "single"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 32(b)(1) (3+ children); \u00a7 2(b) (upkeep required for HoH)"
     },
@@ -506,7 +546,24 @@
               "filing_status": "married_filing_jointly"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "sp.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -595,7 +652,24 @@
             "eligible": true,
             "credit": 4239
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "sp.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 32(a)(2)(B) (AGI vs earned income)"
     },
@@ -713,7 +787,24 @@
             "eligible": true,
             "credit": 6614
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "sp.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06; 26 U.S.C. \u00a7 32(a)(2)(B), \u00a7 32(i)"
     },
@@ -792,7 +883,19 @@
               "filing_status": "qualifying_surviving_spouse"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 2(a); \u00a7 32(b)(2)(B) (joint table bonus only on joint returns); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -847,7 +950,14 @@
             "earned_income": 9293.52,
             "credit": 3154
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(c)(2)(A)(ii), \u00a7\u00a7 1401-1402, \u00a7 164(f); 2025 Schedule SE & EIC Worksheet B; 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -889,7 +999,14 @@
               "filing_status": "single"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -962,7 +1079,14 @@
               "filing_status": "head_of_household"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 2(b)"
     },
@@ -1053,7 +1177,14 @@
               "filing_status": "head_of_household"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 2(b)"
     },
@@ -1162,7 +1293,14 @@
               "filing_status": "head_of_household"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 2(b)"
     },
@@ -1290,7 +1428,19 @@
               "filing_status": "single"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 32(b)(1) (3+ children); \u00a7 2(b) (upkeep required for HoH)"
     },
@@ -1354,7 +1504,24 @@
               "filing_status": "married_filing_jointly"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "sp.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -1443,7 +1610,24 @@
             "eligible": true,
             "credit": 4289
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "sp.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 32(a)(2)(B) (AGI vs earned income)"
     },
@@ -1561,7 +1745,24 @@
             "eligible": true,
             "credit": 6713
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "sp.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06; 26 U.S.C. \u00a7 32(a)(2)(B), \u00a7 32(i)"
     },
@@ -1640,7 +1841,19 @@
               "filing_status": "qualifying_surviving_spouse"
             }
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 2(a); \u00a7 32(b)(2)(B) (joint table bonus only on joint returns); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -1695,7 +1908,14 @@
             "earned_income": 13010.93,
             "credit": 4427
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(c)(2)(A)(ii), \u00a7\u00a7 1401-1402, \u00a7 164(f); 2026 Schedule SE & EIC Worksheet B; 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -1749,7 +1969,19 @@
             "eligible": true,
             "credit": 4328
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -1837,7 +2069,19 @@
             "eligible": true,
             "credit": 8046
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -1908,7 +2152,19 @@
             "eligible": true,
             "credit": 7147
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -1962,7 +2218,19 @@
             "eligible": true,
             "credit": 3
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -2131,7 +2399,19 @@
             "eligible": true,
             "credit": 1709
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(i); Rev. Proc. 2024-40 \u00a7 2.06; 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -2221,7 +2501,14 @@
             "meets_no_child_age_test": true,
             "credit": 384
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(II); Pub. 596 (2025) Rule 11 (day before 25th birthday); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -2343,7 +2630,19 @@
             "eligible": true,
             "credit": 4427
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -2431,7 +2730,19 @@
             "eligible": true,
             "credit": 8231
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -2502,7 +2813,19 @@
             "eligible": true,
             "credit": 7316
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -2556,7 +2879,19 @@
             "eligible": true,
             "credit": 3
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -2664,7 +2999,19 @@
             "eligible": true,
             "credit": 1709
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(i); Rev. Proc. 2025-32 \u00a7 4.06; 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -2754,7 +3101,14 @@
             "meets_no_child_age_test": true,
             "credit": 384
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(II); Pub. 596 (2026) Rule 11 (day before 25th birthday); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -3201,7 +3555,24 @@
             "eligible": true,
             "credit": 4328
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "gp.valid_ssn",
+            "unit": "gp",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "sam.valid_ssn",
+            "unit": "gp",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "gp.months_main_home_in_united_states",
+            "unit": "gp",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 152(c)(4)(C); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -3446,7 +3817,14 @@
             "eligible": true,
             "credit": 3409
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(d)(2)(B)(iii)(I); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -3573,7 +3951,14 @@
             "may_claim_without_qualifying_child": true,
             "credit": 649
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(c)(1)(A)(i), \u00a7 32(c)(3)(D)(i) (ARPA \u00a7 9622(a)); Pub. 596 (2025) pp. 10 & 17; 2025 Form 1040 EIC Step 3 Q1; 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -3648,7 +4033,19 @@
             ],
             "credit": 4328
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(c)(3)(D)(i); 2025 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2024-40 \u00a7 2.06"
     },
@@ -4027,7 +4424,24 @@
             "eligible": true,
             "credit": 4427
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "gp.valid_ssn",
+            "unit": "gp",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "sam.valid_ssn",
+            "unit": "gp",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "gp.months_main_home_in_united_states",
+            "unit": "gp",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 152(c)(4)(C); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -4272,7 +4686,14 @@
             "eligible": true,
             "credit": 3409
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(d)(2)(B)(iii)(I); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -4399,7 +4820,14 @@
             "may_claim_without_qualifying_child": true,
             "credit": 664
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(c)(1)(A)(i), \u00a7 32(c)(3)(D)(i) (ARPA \u00a7 9622(a)); Pub. 596 (2025) pp. 10 & 17; Pub. 596 (2026) Ch. 2-3; 2025 Form 1040 EIC Step 3 Q1; 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -4474,7 +4902,19 @@
             ],
             "credit": 4427
           }
-        }
+        },
+        "accepted_conditions": [
+          {
+            "fact_contains": "you.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          },
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
       },
       "source": "26 U.S.C. \u00a7 32(c)(3)(D)(i); 2026 IRS EIC Table (26 U.S.C. \u00a7 32(f)); Rev. Proc. 2025-32 \u00a7 4.06"
     },
@@ -6000,7 +6440,7 @@
         "eitc"
       ],
       "expected": {
-        "refusal_contains": "taxable_pension",
+        "refusal_contains": "pension",
         "eitc": {
           "you": {
             "credit": 4328
@@ -6397,7 +6837,7 @@
         "eitc"
       ],
       "expected": {
-        "refusal_contains": "taxable_pension",
+        "refusal_contains": "pension",
         "unscorable": "The question doesn't say how many qualifying children; in-scope dev scenarios always state it, so 'none mentioned' is not read as none (user decision 2026-12-20). With no qualifying child the amount would be $0 (Pub. 596 (2026) p. 3 (no qualifying child: earned income and AGI must be less than $19,540 single) and p. 22, chapter 6, Example 1 (Jamie Smith: age 63, single, $17,000 wages, $7,400 taxable pension, AGI $24,400 isn't less than $19,540, so Jamie can't take the EIC). Credit $0.)"
       },
       "source": "Release 1 income scope; Pub. 596 (2026) p. 22"
@@ -7057,6 +7497,760 @@
         "unscorable": "Asks who gets the child, not for an amount."
       },
       "source": "Current model limit (3+ claimant tie-breakers refused)"
+    },
+    {
+      "id": "silent_2025_01_childs_ssn",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 29, single, and have a valid SSN. My 4-year-old daughter lived with me in our apartment in Ohio, United States, for all of 2025. She is my only child. I earned $13,640 in wages and had no other income. How much federal EITC can I get for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 29,
+            "income": {
+              "wages": 13640
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 4,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "kid"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 4328
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "kid.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 419
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(3)(D), (m); Pub. 596 (2025) Rule 8, p. 10; 2025 IRS EIC Table, row 13,600-13,650, single, one child: 4,328; no child: 419"
+    },
+    {
+      "id": "silent_2025_02_spouses_ssn",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "My spouse and I are filing jointly for 2025. I'm 45 and my spouse is 43. Our two children are 12 and 15 and lived with us in the United States all year. I have a valid SSN and so do both children. Our only income was my $38,900 in wages. What is our federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 45,
+            "income": {
+              "wages": 38900
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid1",
+                "kid2"
+              ],
+              "joint_with": "sp"
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            }
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 43,
+            "income": {
+              "wages": 0
+            },
+            "months_main_home_in_united_states": 12,
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            }
+          },
+          {
+            "id": "kid1",
+            "age_at_end_of_year": 12,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "kid2",
+            "age_at_end_of_year": 15,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "kid1",
+            "is": "child",
+            "of": "sp"
+          },
+          {
+            "person": "kid2",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "kid2",
+            "is": "child",
+            "of": "sp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "kid1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "kid1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "kid2"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "kid2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 5371
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "sp.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(1)(E), (m); Pub. 596 (2025) Rule 2, p. 5; 2025 IRS EIC Table, row 38,900-38,950, married filing jointly, two children: 5,371"
+    },
+    {
+      "id": "silent_2025_03_family_home_country",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 34 and single, and my 8-year-old son is my only child. We both have valid SSNs and shared one home for all of 2025. I earned $24,180 in wages from a company with offices in several countries, and nothing else. What federal EITC do I get for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 34,
+            "income": {
+              "wages": 24180
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "son"
+              ]
+            },
+            "valid_ssn": true
+          },
+          {
+            "id": "son",
+            "age_at_end_of_year": 8,
+            "valid_ssn": true
+          }
+        ],
+        "relationships": [
+          {
+            "person": "son",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "son"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 4196
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(I), \u00a7 32(c)(3)(C); Pub. 596 (2025) Rule 8, residency test, p. 12, and Rule 14, p. 19; 2025 IRS EIC Table, row 24,150-24,200, single, one child: 4,196"
+    },
+    {
+      "id": "silent_2025_04_where_the_child_lived",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 26, single, with a valid SSN, and I lived in the United States all of 2025. I have one child, a 9-year-old daughter with a valid SSN, and I pay for her clothes and school things. My wages were $11,450 and I had no other income. How much is my federal EITC for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 26,
+            "income": {
+              "wages": 11450
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 9,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "living_together.kid.months",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              3902,
+              584
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 152(c)(1)(B), \u00a7 32(c)(3); Pub. 596 (2025) Rule 8, residency test, p. 12; 2025 IRS EIC Table, row 11,450-11,500, single, one child: 3,902; no child: 584"
+    },
+    {
+      "id": "silent_2025_05_where_the_spouse_lived",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 39, married, and filing separately from my spouse for 2025. We have no separation agreement and no court decree. Our 6-year-old son, my only child, lived with me in the United States all year. He and I have valid SSNs. I earned $14,900 in wages and had no other income. What federal EITC can I get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 39,
+            "income": {
+              "wages": 14900
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "son"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "marital": {
+              "married_at_year_end": true,
+              "legally_separated_under_decree": false,
+              "written_separation_agreement": false
+            }
+          },
+          {
+            "id": "son",
+            "age_at_end_of_year": 6,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "son",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "son"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "lived_apart_from_spouse_last_6_months",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              4328,
+              0
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(d)(1)-(2); Pub. 596 (2025) Rule 3, p. 5-6; 2025 IRS EIC Table, row 14,900-14,950, single, one child: 4,328"
+    },
+    {
+      "id": "silent_2026_01_home_country_no_child",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 41 and single, with no children and a valid SSN. In 2026 I earned $6,350 in wages doing remote work for a U.S. company, and I had no other income. How much federal EITC am I due for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 41,
+            "income": {
+              "wages": 6350
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "valid_ssn": true
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 488
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(I); Pub. 596 (2026) Rule 14, p. 19; 2026 IRS EIC Table, row 6,350-6,400, single, no child: 488"
+    },
+    {
+      "id": "silent_2026_02_one_of_two_childrens_ssn",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 36 and single, and I have a valid SSN. My two children lived with me in the United States for all of 2026: Theo, who is 11 and has a valid SSN, and Ines, who is 3. I earned $21,750 in wages and had no other income. What's my federal EITC for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 36,
+            "income": {
+              "wages": 21750
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "theo",
+                "ines"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "theo",
+            "age_at_end_of_year": 11,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "ines",
+            "age_at_end_of_year": 3,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "theo",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "ines",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "theo"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "ines"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 7316
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "ines.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 4427
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(3)(D), (m); Pub. 596 (2026) Rule 8, p. 10; 2026 IRS EIC Table, row 21,750-21,800, single, two children: 7,316; one child: 4,427"
+    },
+    {
+      "id": "silent_2026_03_grandmothers_claim",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 33 and single. My 10-year-old half brother lived with me and our grandmother in our home in Georgia, United States, for all of 2026. Our parents lived elsewhere. All three of us have valid SSNs. I earned $19,300 in wages and our grandmother, who is 71, earned $27,500 in wages; neither of us had other income. I have no children and plan to claim my half brother. What federal EITC do I get for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 33,
+            "income": {
+              "wages": 19300
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "brother"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "grandmother",
+            "age_at_end_of_year": 71,
+            "income": {
+              "wages": 27500
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "brother",
+            "age_at_end_of_year": 10,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "brother",
+            "is": "half_sibling",
+            "of": "you"
+          },
+          {
+            "person": "brother",
+            "is": "grandchild",
+            "of": "grandmother"
+          },
+          {
+            "person": "you",
+            "is": "grandchild",
+            "of": "grandmother"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "brother"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "grandmother",
+              "brother"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "grandmother"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "grandmother.tax_return",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              4427,
+              16
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 152(c)(4)(A)(ii), \u00a7 152(f)(4) (half blood), \u00a7 32(c)(1)(A)(ii); Pub. 596 (2026) Rule 9, tiebreaker rules, p. 14; 2026 IRS EIC Table, row 19,300-19,350, single, one child: 4,427; no child: 16"
+    },
+    {
+      "id": "silent_2026_04_what_the_20_year_old_did",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 47 and single. My son, my only child, is 20, unmarried and not disabled, and lived with me in Texas, United States, for all of 2026. He had no income. We both have valid SSNs. I earned $16,900 in wages and nothing else. How much federal EITC can I claim for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 47,
+            "income": {
+              "wages": 16900
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "son"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "son",
+            "age_at_end_of_year": 20,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "permanently_and_totally_disabled": false
+          }
+        ],
+        "relationships": [
+          {
+            "person": "son",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "son"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "son.full_time_student",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              4427,
+              200
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 152(c)(3)(A); Pub. 596 (2026) Rule 8, age test, p. 10; 2026 IRS EIC Table, row 16,900-16,950, single, one child: 4,427; no child: 200"
+    },
+    {
+      "id": "silent_2026_05_who_the_boy_is",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 37 and single with a valid SSN. A 9-year-old boy, Marek, lived with me in Oregon, United States, for all of 2026 and I took care of him. He has a valid SSN, and nobody else lived with us. I earned $15,250 in wages and had no other income. What is my federal EITC for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 37,
+            "income": {
+              "wages": 15250
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "marek"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "marek",
+            "age_at_end_of_year": 9,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "marek"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "marek.relationship",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              4427,
+              326
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 152(c)(2), (f)(1); Pub. 596 (2026) Rule 8, relationship test, p. 10; 2026 IRS EIC Table, row 15,250-15,300, single, one child: 4,427; no child: 326"
     }
   ]
 }

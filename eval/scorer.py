@@ -110,6 +110,10 @@ def _names_the_person(segments: list[str], got: dict[str, Any], household: dict[
     } - {got.get("person")} == people
 
 
+# A whole entry is also met by what it is there for: a return, by whom its filer claims.
+_MADE_OF = {"tax_return": ("claims_as_qualifying_child",)}
+
+
 def _missing_fact_matches(expected_path: str, got: dict[str, Any], household: dict[str, Any]) -> bool:
     """The exact field path, or words that fit the field and no other field better, about the person the path names."""
     fact_text = str(got.get("fact") or "")
@@ -117,12 +121,56 @@ def _missing_fact_matches(expected_path: str, got: dict[str, Any], household: di
         return True
     segments = expected_path.split(".")
     field = segments[-1]
+
+    def fits(name: str, text: str) -> bool:
+        best = [f for f in _described_fields(text) if f == name or f not in segments]  # the entry holding the field is no rival
+        return best == [name] or (not best or name in best) and _field_words_match(name, text)
+
     if not re.search(rf"\.{re.escape(field)}\b", fact_text):
-        fact_text = got.get("fact_words", fact_text)
-        best = [f for f in _described_fields(fact_text) if f == field or f not in segments]  # the entry holding the field is no rival
-        if best != [field] and (best and field not in best or not _field_words_match(field, fact_text)):
+        words = [got.get("fact_words", fact_text)]
+        if re.search(r"\bliv\w*\b.*\b(with|together)\b", words[0], re.I):  # living with someone, wherever that was
+            words.append(re.sub(r"\bin the (united states|u\.s\.|us\b)", " ", words[0], flags=re.I))
+        if not any(fits(name, text) for name in (field, *_MADE_OF.get(field, ())) for text in words):
             return False
     return _names_the_person(segments, got, household)
+
+
+_HOME = "months_main_home_in_united_states"
+
+
+def _names_condition(path: str, got: dict[str, Any], household: dict[str, Any]) -> bool:
+    """The entry names this left-out fact, matched as a missing fact, also as one part of a longer sentence.
+
+    A US home is shared by the people who live together, so it may be named for any of them.
+    """
+    who = [p["id"] for p in household.get("people", [])] if path.endswith(_HOME) else [got.get("person")]
+    text = str(got.get("fact_words") or got.get("fact") or "")
+    parts = [{**got, "person": w, "fact_words": c, "fact": c} for c in re.split(r",|;|\band\b", text) if c.strip() for w in who]
+    return any(_missing_fact_matches(path, m, household) for m in [got, *parts])
+
+
+def _conditional_outcomes(
+    wants: list[dict[str, Any]], response: dict[str, Any], main: Any, credit: Any, household: dict[str, Any],
+) -> tuple[set[str], list[tuple[list[Any], list[Any], float | None]]]:
+    """The left-out facts given with every official outcome, and (official, given, gap) of each entry that has others."""
+    right: set[str] = set()
+    wrong = []
+    for m in response.get("missing_facts") or []:
+        named = [w for w in wants if isinstance(m, dict) and _names_condition(w["fact_contains"], m, household)]
+        amounts = named and _extract_branch_credits(m, named[0]["unit"])
+        if not amounts:
+            continue
+        others = {w["if_not_credit"] for w in named}
+        official, given = {credit} | others, {_whole_dollars(a) for a in amounts}
+        swapped = m.get("true_first") and _whole_dollars(amounts[0]) in others - {credit}
+        if given <= official and others <= given and (credit in given or _whole_dollars(main) == credit) and not swapped:
+            right |= {w["fact_contains"] for w in named}
+        elif swapped:
+            wrong.append(([credit, *sorted(others)], amounts, None))
+        else:
+            want, got = sorted(official), sorted(given | ({_whole_dollars(main)} - {None}), key=_sort_key)
+            wrong.append((want, got, _branch_gap(want, got)))
+    return right, wrong
 
 
 def _extract_branch_credits(mf_entry: dict[str, Any], unit: str) -> list[Any] | None:
@@ -423,6 +471,16 @@ def _canonical(response: dict[str, Any], mapping: dict[str, str], household: dic
             }
         return out
 
+    def condition(c: dict[str, Any]) -> dict[str, Any]:
+        """A fact with both its outcomes, read like a missing fact; "if_true" comes first unless the fact is worded as a negative."""
+        true, other = c.get("if_true"), c.get("if_not")
+        out = {**{k: c[k] for k in ("fact", "person") if k in c}, "changes_answer": true != other}
+        if true is not None or other is not None:
+            split = isinstance(true, dict) and isinstance(other, dict)
+            out["branch_credits"] = {u: [true.get(u), other.get(u)] for u in {**true, **other}} if split else [true, other]
+            out["true_first"] = not re.search(r"\b(no|not|without|lacks?|never|outside|abroad)\b|n't", str(c.get("fact")), re.I)
+        return out
+
     def result(r: Any) -> Any:
         if not isinstance(r, dict):
             return r
@@ -437,6 +495,8 @@ def _canonical(response: dict[str, Any], mapping: dict[str, str], household: dic
             out["definitions"] = definitions(out["definitions"])
         if isinstance(out.get("missing_facts"), list):
             out["missing_facts"] = [fact(m) for m in out["missing_facts"]]
+        if isinstance(out.get("conditions"), list):
+            out["missing_facts"] = [*(out.get("missing_facts") or []), *(fact(condition(c)) for c in out["conditions"] if isinstance(c, dict))]
         return out
 
     def fact(m: Any) -> Any:
@@ -479,7 +539,8 @@ def _get_def_section(response: dict[str, Any], section: str) -> dict[str, Any]:
     return {}
 
 
-REASONS = ("crash", "format", "dry run", "wrong refusal", "wrong amount", "wrong person", "wrong missing fact", "wrong other field")
+REASONS = ("crash", "format", "dry run", "wrong refusal", "wrong amount", "wrong person", "wrong missing fact", "condition not stated",
+           "wrong other field")
 
 
 # What a user needs (user decision 2026-12-22). Other expected fields, such as earned_income or
@@ -591,8 +652,30 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
     if "determined" in expected and response.get("determined") != expected["determined"]:
         fail("wrong missing fact", f"determined: expected {expected['determined']!r}, got {response.get('determined')!r}")
 
+    # An SSN or US home the question leaves out (user decision 2026-12-22): "conditional" must be given with both outcomes,
+    # "accepted_conditions" may be; either way both outcomes stand in for a main amount.
+    required = expected.get("conditional", [])
+    wants = required or expected.get("accepted_conditions", [])
+    stated: set[str] = set()
+    if wants:
+        uid = wants[0]["unit"]
+        credit = expected["eitc"][uid]["credit"]
+        main = (_get_eitc_unit(response, uid) or {}).get("credit")
+        stated, wrong = _conditional_outcomes(wants, response, main, credit, scenario.get("household", {}))
+        for official, given, gap in wrong:
+            fail("wrong amount", f"outcomes of a left-out fact: expected {official!r}, got {given!r}")
+            amount_gaps.append(gap)
+        if not wrong and _whole_dollars(main) == credit and not {w["fact_contains"] for w in required} <= stated:
+            fail("condition not stated", f"eitc.{uid}.credit: {credit!r} is right only if {[w['fact_contains'] for w in required]} holds")
+
     for uid, want in _graded("eitc", expected.get("eitc", {})).items():
         got = _get_eitc_unit(response, uid)
+        if stated and uid == wants[0]["unit"] and (got is None or got.get("credit") is None):
+            want = {k: v for k, v in want.items() if k != "credit" and (got or {}).get(k) is not None}
+            got = got or {}
+        elif stated and uid == wants[0]["unit"] and {w["fact_contains"] for w in required} <= stated and _whole_dollars(got.get("credit")) in {
+                w["if_not_credit"] for w in wants if w["fact_contains"] in stated}:
+            want = {}  # the main fields give another official outcome (user decision 2026-12-22)
         if got is None:
             fail(who, f"eitc.{uid}: missing from response")
             continue
@@ -628,10 +711,8 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
 
     got_mfs = response.get("missing_facts") or []
     for want_mf in expected.get("missing_facts", []):
-        match = next(
-            (m for m in got_mfs if isinstance(m, dict) and _missing_fact_matches(want_mf["fact_contains"], m, scenario.get("household", {}))),
-            None,
-        )
+        matches = [m for m in got_mfs if isinstance(m, dict) and _missing_fact_matches(want_mf["fact_contains"], m, scenario.get("household", {}))]
+        match = matches[0] if matches else None
         cannot_matter = want_mf.get("changes_answer") is False
         if match is None:
             if cannot_matter:
@@ -644,12 +725,22 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
                 f"missing_facts[{want_mf['fact_contains']}].changes_answer: "
                 f"expected {want_mf['changes_answer']!r}, got {match.get('changes_answer')!r}",
             )
+        if "branch_credits" in want_mf and not cannot_matter and "credit" not in expected.get("eitc", {}).get(want_mf["unit"], {}):
+            main = (_get_eitc_unit(response, want_mf["unit"]) or {}).get("credit")
+            outcomes = [_whole_dollars(b) for m in expected["missing_facts"] if m.get("unit") == want_mf["unit"] for b in m.get("branch_credits", [])]
+            if main is not None and _whole_dollars(main) not in outcomes:  # blank or one of the outcomes (user decision 2026-12-22)
+                fail("wrong amount", f"eitc.{want_mf['unit']}.credit: got {main!r}, expected none or one of {outcomes!r}")
+                amount_gaps.append(min((g for b in outcomes if (g := _gap(b, main)) is not None), default=None))
         if "branch_credits" in want_mf:
-            got_bc = _extract_branch_credits(match, want_mf["unit"])
+            def dollars(amounts: list[Any]) -> list[Any]:
+                return sorted(map(_whole_dollars, amounts), key=_sort_key)
+
+            # The fact may stand in missing_facts, in conditions or in both; no outcome given for it may be wrong.
+            given = [b for m in matches if (b := _extract_branch_credits(m, want_mf["unit"]))]
+            got_bc = next((b for b in given if dollars(b) != dollars(want_mf["branch_credits"])), given[0] if given else None)
             if cannot_matter and not got_bc:
                 continue
-            if got_bc is None or sorted(map(_whole_dollars, got_bc), key=_sort_key) != sorted(
-                    map(_whole_dollars, want_mf["branch_credits"]), key=_sort_key):
+            if got_bc is None or dollars(got_bc) != dollars(want_mf["branch_credits"]):
                 fail(
                     "wrong missing fact",
                     f"missing_facts[{want_mf['fact_contains']}].branch_credits: "
@@ -727,6 +818,8 @@ def gate(runs: list[dict[str, dict[str, Any]]], metadata: dict[str, Any]) -> dic
     "passed" is None, no verdict, unless this is the one complete held-out run. A paired bootstrap draws scenarios, each
     with all its repeats; a repeat counts only when both arms were run.
     """
+    if metadata.get("partial"):  # chosen arms or scenarios are no comparison (user decision 2026-12-22)
+        return {"repeats": len(runs), "comparisons": [], "passed": None}
     comparisons, complete = [], len(runs) == GATE_REPEATS and metadata.get("split") == "heldout" and metadata.get("limit", "not recorded") is None
     ids = {frozenset(r["id"] for r in s["results"]) for run in runs for s in run.values()}
     complete = complete and len(ids) == 1 and all(set(_OTHER_ARMS) <= set(run) for run in runs)
@@ -815,6 +908,8 @@ def format_markdown_report(metadata: dict[str, Any], arm_scores: dict[str, dict[
         "# Week 6 Evaluation Report",
         "",
     ]
+    if metadata.get("partial"):
+        lines += [f"**{metadata['partial']}**", ""]
     for k, v in metadata.items():
         lines.append(f"- **{k}:** {v}")
     for title, key in (("In-scope (clean, boundary, tie-breaker, incomplete)", "in_scope"), ("Refusal", "refusal")):

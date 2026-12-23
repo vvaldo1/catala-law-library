@@ -6,7 +6,10 @@ Every household here is constructed.
 import json
 import unittest
 
+from eval.pe_mcp_server import SITUATION_SCHEMA
+from mcp_server.schema import HOUSEHOLD_SCHEMA
 from mcp_server.tools import calculate
+from tests.tools.test_eval_frozen import ROOT, _tool_docstrings
 
 BOTH = ["definitions", "eitc"]
 
@@ -507,6 +510,346 @@ class FactsUsedTest(unittest.TestCase):
     def test_unknown_facts_show_as_unknown(self):
         h = _home(living=[{"people": ["ann", "bo"], "months": None}])
         self.assertEqual(calculate(h, BOTH, 2025)["facts_used"]["living_together"], ["ann and bo: months unknown"])
+
+
+def _stated(h, *skip):
+    """h with every SSN and US home stated, except the "<id>.<field>" named in skip."""
+    for p in h["people"]:
+        for field, value in (("valid_ssn", True), ("months_main_home_in_united_states", 12)):
+            if f"{p['id']}.{field}" not in skip:
+                p[field] = value
+    return h
+
+
+SSN, HOME = "valid_ssn", "months_main_home_in_united_states"
+
+
+class ConditionalTest(unittest.TestCase):
+    """User decision 2026-12-22: an unstated SSN or US home gives the answer, its condition and the other outcome."""
+
+    def _conditional(self, h, *facts, unit="ann", programs=BOTH):
+        r = calculate(h, programs, 2025)
+        self.assertTrue(r["determined"], r["missing_facts"])
+        self.assertEqual(list(r)[:2], ["conditional", "conditions"])
+        self.assertEqual({f for c in r["conditions"] for f in c["facts"]}, set(facts))
+        return r
+
+    def _unconditional(self, h):
+        r = calculate(h, BOTH, 2025)
+        self.assertNotIn("conditional", r)
+        self.assertNotIn("conditions", r)
+        return r
+
+    def test_childs_ssn_left_out(self):
+        """26 U.S.C. § 32(c)(3)(D)(i): a child without a valid SSN is not counted; the self-only credit is left."""
+        r = self._conditional(_stated(_home(), "bo.valid_ssn"), "bo.valid_ssn")
+        yes = _credit(_stated(_home()))
+        no = _credit({**(h := _stated(_home())), "people": [h["people"][0], {**h["people"][1], "valid_ssn": False}]})
+        self.assertNotEqual(yes, no)
+        c, unit = r["conditions"][0], r["programs"]["eitc"]["units"]["ann"]
+        self.assertEqual((unit["credit"], [o["credit"] for o in c["other_outcomes"]]), (yes, [no]))
+        self.assertEqual(c["text"], f"ann: ${yes:,} if there is a valid SSN for bo, ${no:,} if not.")
+        self.assertEqual(unit["credit_condition"], c["text"])
+        self.assertIn("32(c)(3)(D)", c["legal_test"])
+        for part in ("conditional", "the condition", "the other outcome", "call calculate again"):
+            self.assertIn(part, r["conditional"])
+
+    def test_filers_ssn_and_home_left_out_without_children(self):
+        """26 U.S.C. § 32(c)(1)(E), § 32(c)(1)(A)(ii)(I): no credit without a valid SSN or a US home over half the year."""
+        h = {"people": [{"id": "ann", "age_at_end_of_year": 45, "income": {"wages": 9000},
+                         "tax_return": {"claims_as_qualifying_child": []}}]}
+        r = self._conditional(h, "ann.valid_ssn", f"ann.{HOME}")
+        (c,) = r["conditions"]
+        self.assertEqual([o["credit"] for o in c["other_outcomes"]], [0])
+        self.assertEqual(c["text"], f"ann: ${_credit(_stated(h)):,} if there is a valid SSN for ann, and the main home was in the United "
+                                    "States for more than half the year; $0 if there is no valid SSN for ann, or no such home.")
+
+    def test_home_shared_with_the_child(self):
+        """26 U.S.C. § 32(c)(3)(C): the child's home with the filer must be in the United States."""
+        r = self._conditional(_stated(_home(), f"ann.{HOME}", f"bo.{HOME}"), f"ann.{HOME}")
+        self.assertEqual(r["conditions"][0]["text"], f"ann: ${_credit(_stated(_home())):,} if the main home was in the United States for "
+                                                     "more than half the year, $0 if not.")
+
+    def test_a_home_stated_in_either_place_is_no_condition(self):
+        self._unconditional(_stated(_home()))
+        self._unconditional(_stated(_home(), f"bo.{HOME}"))
+        self._unconditional(_stated(_home(living=[{"people": ["ann", "bo"], "months": 12, "months_in_united_states": 12}]),
+                                    f"ann.{HOME}", f"bo.{HOME}"))
+
+    def test_one_condition_for_a_home_two_claimants_share(self):
+        h = _with_ed({"tax_return": {"claims_as_qualifying_child": ["bo"]}})
+        h["living_together"].append({"people": ["ann", "ed"], "months": 12})
+        self._conditional(_stated(h, *(f"{i}.{HOME}" for i in ("ann", "bo", "ed"))), f"ann.{HOME}")
+
+    def test_joint_spouses_ssn(self):
+        """26 U.S.C. § 32(c)(1)(E): on a joint return both spouses need a valid SSN."""
+        h = _home(joint_with="di", more=[{"id": "di", "age_at_end_of_year": 44, "income": {}}])
+        r = self._conditional(_stated(h, "di.valid_ssn"), "di.valid_ssn")
+        self.assertEqual([o["credit"] for o in r["conditions"][0]["other_outcomes"]], [0])
+
+    def _children(self, n):
+        kids = [f"kid{i}" for i in range(1, n + 1)]
+        h = _home(living=(), related=False)
+        h["people"] = [h["people"][0]] + [{"id": k, "age_at_end_of_year": 5 + i} for i, k in enumerate(kids)]
+        h["people"][0]["tax_return"]["claims_as_qualifying_child"] = kids
+        h["relationships"] = [{"person": k, "is": "child", "of": "ann"} for k in kids]
+        h["living_together"] = [{"people": ["ann", k], "months": 12} for k in kids]
+        return _stated(h, *(f"{k}.valid_ssn" for k in kids)), kids
+
+    def _credits_by_missing_ssns(self, n):
+        """The credit with 0, 1, ... n of the children's SSNs not valid, each calculated from a fully stated call."""
+        out = []
+        for missing in range(n + 1):
+            h, kids = self._children(n)
+            for k in kids:
+                next(p for p in h["people"] if p["id"] == k)["valid_ssn"] = kids.index(k) >= missing
+            out.append(f"${_credit(h):,}")
+        return out
+
+    def test_two_children_are_one_sentence(self):
+        h, _ = self._children(2)
+        (c,) = self._conditional(h, "kid1.valid_ssn", "kid2.valid_ssn")["conditions"]
+        both, one, none = self._credits_by_missing_ssns(2)
+        self.assertEqual(c["text"], f"ann: {both} if there are valid SSNs for kid1 and kid2; {one} if one of kid1 and kid2 has no valid SSN; "
+                                    f"{none} if neither kid1 nor kid2 has a valid SSN.")
+
+    def test_every_fact_left_out_is_still_one_sentence(self):
+        h, _ = self._children(2)
+        for p in h["people"]:
+            p.pop(SSN, None), p.pop(HOME)
+        (c,) = self._conditional(h, "ann.valid_ssn", "kid1.valid_ssn", "kid2.valid_ssn", f"ann.{HOME}")["conditions"]
+        both, one, none = self._credits_by_missing_ssns(2)
+        self.assertEqual(c["text"], f"ann: {both} if there are valid SSNs for ann, kid1 and kid2, and the main home was in the United States for "
+                                    f"more than half the year; $0 if there is no valid SSN for ann, or no such home; "
+                                    f"{one} if one of kid1 and kid2 has no valid SSN; {none} if neither kid1 nor kid2 has a valid SSN.")
+
+    def test_four_children_need_two_invalid_numbers_to_change_anything(self):
+        """26 U.S.C. § 32(b)(1): three or more children give the same credit."""
+        h, _ = self._children(4)
+        (c,) = calculate(h, BOTH, 2025)["conditions"]
+        four, three, two, one, none = self._credits_by_missing_ssns(4)
+        self.assertEqual(four, three)
+        self.assertEqual(c["text"], f"ann: {four} if there are valid SSNs for kid1, kid2, kid3 and kid4; "
+                                    f"{two} if two of kid1, kid2, kid3 and kid4 have no valid SSN; {one} if three of kid1, kid2, kid3 and kid4 have "
+                                    f"no valid SSN; {none} if none of kid1, kid2, kid3 and kid4 has a valid SSN.")
+
+    def test_a_fact_that_changes_nothing_is_left_out(self):
+        """26 U.S.C. § 32(c)(3)(D): the SSN of someone who is not a filer or a claimed child."""
+        h = _stated(_with_ed(related=None), "ed.valid_ssn", "bo.valid_ssn")
+        self.assertEqual([c["facts"] for c in calculate(h, BOTH, 2025)["conditions"]], [["bo.valid_ssn"]])
+
+    def test_two_filers_get_a_sentence_each(self):
+        h = _with_ed({"tax_return": {"claims_as_qualifying_child": []}, "income": {"wages": 9000}, "age_at_end_of_year": 60}, related=None)
+        r = self._conditional(_stated(h, "ann.valid_ssn", "ed.valid_ssn"), "ann.valid_ssn", "ed.valid_ssn")
+        self.assertEqual([(c["filer"], c["facts"]) for c in r["conditions"]], [("ann", ["ann.valid_ssn"]), ("ed", ["ed.valid_ssn"])])
+
+    def test_no_condition_when_it_cannot_change_the_answer(self):
+        """26 U.S.C. § 32(b)(2): over the limit the credit is $0 either way."""
+        self._unconditional(_home(filer={"income": {"wages": 90000}}))
+
+    def test_contested_child_whose_winner_changes(self):
+        """26 U.S.C. § 152(c)(4)(B)(ii), § 32(c)(3)(C): no EITC claimant is left when the shared home was abroad."""
+        h = _with_ed({"tax_return": {"claims_as_qualifying_child": ["bo"]}})
+        h["living_together"].append({"people": ["ann", "ed"], "months": 12})
+        for p in h["people"]:
+            if p["id"] != "bo":
+                p["income"] = {"wages": 90000 if p["id"] == "ann" else 80000}
+        r = calculate(_stated(h, *(f"{i}.{HOME}" for i in ("ann", "bo", "ed"))), BOTH, 2025)
+        self.assertEqual([c["text"] for c in r["conditions"]],
+                         ["For the EITC, bo is the qualifying child of ann if the main home was in the United States for more than half "
+                          "the year, of nobody if not."])
+
+    def test_a_fact_marked_unknown_stays_missing(self):
+        for h, unknown in ((_stated(_home({"valid_ssn": None}), "bo.valid_ssn"), None), (_stated(_home(), "bo.valid_ssn"), ["bo.valid_ssn"])):
+            r = calculate(h, BOTH, 2025, unknown_facts=unknown)
+            self.assertFalse(r["determined"])
+            self.assertIn("bo.valid_ssn", [m["fact"] for m in r["missing_facts"] if m["changes_answer"]])
+            self.assertNotIn("conditions", r)
+
+    def test_with_another_fact_missing_the_condition_has_no_amount(self):
+        r = calculate(_stated(_home(living=()), "bo.valid_ssn"), BOTH, 2025)
+        self.assertEqual(list(r)[:4], ["not_final", "missing_facts", "conditional", "conditions"])
+        self.assertEqual([c["text"] for c in r["conditions"]], ["Every outcome assumes that there is a valid SSN for bo."])
+        self.assertIsNone(r["programs"]["eitc"]["units"]["ann"]["credit"])
+
+    def test_with_no_credit_in_any_outcome_an_ssn_is_not_mentioned(self):
+        h = _with_ed({"tax_return": {"claims_as_qualifying_child": ["bo"]}, "income": {"wages": 80000}}, related="child", kin="child")
+        h["people"][0]["income"] = {"wages": 90000}
+        r = calculate(_stated(h, "ann.valid_ssn", "ed.valid_ssn", "bo.valid_ssn"), BOTH, 2025)
+        self.assertFalse(r["determined"])
+        self.assertNotIn("conditions", r)
+
+    def test_definitions_alone(self):
+        """26 U.S.C. § 32(c)(3)(D) is no § 152 test: an SSN changes nothing here."""
+        r = calculate(_stated(_home(), "bo.valid_ssn"), ["definitions"], 2025)
+        self.assertNotIn("conditions", r)
+
+    def test_summary_no_longer_says_everything_left_out_counts_as_no(self):
+        text = calculate(_home(), BOTH, 2025)["facts_used"]["not_given"]
+        self.assertIn("an SSN counted as valid", text)
+        self.assertIn("a home counted as in the United States", text)
+
+
+class ConfirmClaimsTest(unittest.TestCase):
+    """User decision 2026-12-22: someone entered as claiming nobody, who could claim the same child, is confirmed."""
+
+    def _ed(self, wages, claims, **tax_return):
+        return calculate(_stated(_with_ed({"income": {"wages": wages}, "tax_return": {
+            "claims_as_qualifying_child": claims, **tax_return}})), BOTH, 2025)
+
+    def test_shows_who_wins_if_they_do_claim(self):
+        """26 U.S.C. § 152(c)(4)(A)(ii), (B)(ii): neither is a parent, equal time, so the higher AGI wins."""
+        for wages, winner in ((30000, "ed"), (10000, "ann")):
+            with self.subTest(winner=winner):
+                r = self._ed(wages, [])
+                claimed = self._ed(wages, ["bo"])["programs"]["eitc"]["units"]
+                self.assertTrue(r["determined"])
+                self.assertEqual(list(r)[:2], ["confirm", "claims_to_confirm"])
+                (c,) = r["claims_to_confirm"]
+                self.assertEqual((c["person"], c["winner_if_claimed"]), ("ed", {"bo": winner}))
+                self.assertEqual(c["credit_if_claimed"], {u: v["credit"] for u, v in claimed.items()})
+                self.assertIn(f"If ed claims bo, {winner} wins bo", c["text"])
+                self.assertIn("152(c)(4)", c["legal_test"])
+                for part in ("says", "claims nobody", "leave claims_as_qualifying_child out", "call calculate again"):
+                    self.assertIn(part, r["confirm"])
+
+    def test_not_filing_is_confirmed_too(self):
+        self.assertIn("claims_to_confirm", self._ed(30000, [], files=False))
+
+    def test_nothing_to_confirm(self):
+        """26 U.S.C. § 152(c)(1)(A)-(B): claims the child, is not related, or did not share the home long enough."""
+        self.assertNotIn("confirm", self._ed(30000, ["bo"]))
+        for kw in ({"related": None}, {"months": 5}):
+            r = calculate(_stated(_with_ed({"tax_return": {"claims_as_qualifying_child": []}}, **kw)), BOTH, 2025)
+            self.assertNotIn("confirm", r, kw)
+
+    def test_parents_with_equal_months_need_nights(self):
+        """26 U.S.C. § 152(c)(4)(B)(i): between parents the longer stay decides, so without nights no winner is named."""
+        h = _with_ed({"tax_return": {"claims_as_qualifying_child": []}}, related="child", kin="child")
+        r = calculate(_stated(h), BOTH, 2025)
+        (c,) = r["claims_to_confirm"]
+        self.assertEqual(c["winner_if_claimed"], {"bo": None})
+        self.assertIn("nights", c["text"])
+        self.assertNotIn("$", c["text"])
+
+    def test_schema_says_an_unstated_claim_is_left_out(self):
+        text = json.dumps(HOUSEHOLD_SCHEMA)
+        self.assertIn("[] only if the question says this person claims no child", text)
+
+
+class UnsupportedIncomeTest(unittest.TestCase):
+    """User decision 2026-12-22: refused income is never relabelled or dropped, and the user is told."""
+
+    def test_refused_income_says_not_to_relabel_or_drop_it(self):
+        by_type = _home(filer={"income": {"wages": 15000, "pension": 2000}})
+        by_agi = _home(filer={"agi": 17000})
+        for label, h in (("type", by_type), ("agi", by_agi)):
+            with self.subTest(label=label):
+                r = calculate(h, BOTH, 2025)
+                self.assertEqual((r["status"], r["programs"]), ("refused", {}))
+                reason = r["refusals"][0]["reason"]
+                for part in ("Do not enter it as another type", "do not leave it out", "tell the user", "not supported",
+                             "no credit was calculated"):
+                    self.assertIn(part, reason)
+
+    def test_an_agi_that_differs_still_asks_for_supported_income_left_out(self):
+        reason = calculate(_home(filer={"agi": 17000}), BOTH, 2025)["refusals"][0]["reason"]
+        self.assertIn("under its own type", reason)
+
+    def test_other_refusals_do_not_mention_income(self):
+        for r in (calculate(_home(), BOTH, 2030), calculate(_home(), BOTH, 2025, state="CA")):
+            self.assertNotIn("another type", json.dumps(r["refusals"]))
+
+    def test_income_counted_is_listed_and_the_rest_must_be_reported(self):
+        h = _home(filer={"income": {"wages": 15000, "dividends": 20}}, joint_with="di",
+                  more=[{"id": "di", "age_at_end_of_year": 44, "income": {"unemployment": 300}}])
+        f = calculate(h, BOTH, 2025)["facts_used"]
+        self.assertEqual(f["income_counted"], ["ann: wages 15000", "ann: dividends 20", "di: unemployment 300"])
+        for part in ("not in income_counted", "under its own name", "tell the user", "not as another type"):
+            self.assertIn(part, f["income_check"])
+
+    def test_no_income_says_none(self):
+        self.assertEqual(calculate(_home(filer={"income": {}}), BOTH, 2025)["facts_used"]["income_counted"], "none")
+
+
+class EnteredFactsTest(unittest.TestCase):
+    """User decision 2026-12-22: facts entered as given that decide the answer are listed, to be checked against the question."""
+
+    def _entered(self, h, programs=BOTH, unknown=None):
+        return calculate(h, programs, 2025, unknown_facts=unknown)["facts_used"].get("entered_as_given", [])
+
+    def test_ssn_months_relationship_and_us_home_are_listed(self):
+        self.assertEqual(self._entered(_stated(_home())), [
+            "ann: valid SSN", "bo: valid SSN", "ann and bo: main home in the United States",
+            "bo is child of ann", "ann and bo: lived together 12 months"])
+
+    def test_a_fact_left_out_is_not_listed(self):
+        self.assertEqual(self._entered(_home()), ["bo is child of ann", "ann and bo: lived together 12 months"])
+
+    def test_facts_that_cannot_change_the_answer_are_not_listed(self):
+        rich = _stated(_home(filer={"income": {"wages": 90000}}))
+        self.assertNotIn("entered_as_given", calculate(rich, BOTH, 2025)["facts_used"])
+        self.assertNotIn("entered_check", calculate(rich, BOTH, 2025)["facts_used"])
+        extra = _stated(_home(more=[{"id": "cy", "age_at_end_of_year": 40}]))
+        self.assertNotIn("cy: valid SSN", self._entered(extra))
+
+    def test_a_negative_fact_is_listed_too(self):
+        self.assertIn("bo: no valid SSN", self._entered(_home(kid={"valid_ssn": False})))
+        self.assertIn("ann and bo: lived together 5 months", self._entered(_home(living=[{"people": ["ann", "bo"], "months": 5}])))
+
+    def test_a_home_given_with_the_months_together_counts_as_entered(self):
+        h = _home(living=[{"people": ["ann", "bo"], "months": 12, "months_in_united_states": 12}])
+        self.assertIn("ann and bo: main home in the United States", self._entered(h))
+
+    def test_a_joint_filer_with_no_child(self):
+        h = _stated({"people": [
+            {"id": "ann", "age_at_end_of_year": 45, "income": {"wages": 9000}, "tax_return": {"joint_with": "di"}},
+            {"id": "di", "age_at_end_of_year": 44, "income": {}}]})
+        self.assertEqual(self._entered(h), ["ann: valid SSN", "di: valid SSN", "ann and di: main home in the United States"])
+
+    def test_on_a_joint_return_the_entries_of_both_spouses_are_one_fact(self):
+        """Each spouse's entry alone changes nothing, because the other's still holds."""
+        h = _stated(_home(joint_with="di", more=[{"id": "di", "age_at_end_of_year": 44, "income": {}}]))
+        h["relationships"].append({"person": "bo", "is": "child", "of": "di"})
+        h["living_together"].append({"people": ["di", "bo"], "months": 12})
+        self.assertEqual(self._entered(h)[-2:], ["bo is child of ann and di", "ann, di and bo: lived together 12 months"])
+        h["relationships"][1]["is"], h["living_together"][1]["months"] = "stepchild", 9
+        self.assertEqual(self._entered(h)[-2:], ["bo is child of ann, stepchild of di", "ann and bo: lived together 12 months, di and bo: 9 months"])
+
+    def test_a_fact_that_matters_only_once_another_is_known(self):
+        """The months are unknown, and only if they are enough does the child's SSN decide."""
+        h = _stated(_home(living=[{"people": ["ann", "bo"], "months": None}]))
+        listed = self._entered(h)
+        self.assertIn("bo: valid SSN", listed)
+        self.assertIn("bo is child of ann", listed)
+        self.assertFalse([x for x in listed if "lived together" in x])
+
+    def test_a_fact_marked_unknown_is_not_listed(self):
+        self.assertNotIn("bo: valid SSN", self._entered(_stated(_home()), unknown=["bo.valid_ssn"]))
+
+    def test_without_the_credit_the_definitions_count(self):
+        self.assertIn("bo is child of ann", self._entered(_home(), ["definitions"]))
+
+    def test_the_caller_is_told_to_check_and_call_again(self):
+        f = calculate(_stated(_home()), BOTH, 2025)["facts_used"]
+        self.assertEqual(list(f)[:2], ["entered_as_given", "entered_check"])
+        for part in ("Check each against the question", "does not state", "leave it out or mark it unknown", "call calculate again"):
+            self.assertIn(part, f["entered_check"])
+        self.assertLess(len(f["entered_check"]), 260)
+
+    def test_leaving_the_fact_out_then_gives_the_condition_or_the_missing_fact(self):
+        self.assertIn("valid SSN for bo", calculate(_stated(_home(), "bo.valid_ssn"), BOTH, 2025)["conditions"][0]["text"])
+        self.assertTrue(_missing(calculate(_stated(_home(living=())), BOTH, 2025)))
+        self.assertTrue(_missing(calculate(_stated(_home(related=False)), BOTH, 2025)))
+
+    def test_docstring_and_schema_say_so_and_policyengine_gets_the_same_line(self):
+        rule = "Enter a fact only if the question states it"
+        docs = {k: " ".join(v.split()) for f in ("mcp_server/server.py", "eval/pe_mcp_server.py")
+                for k, v in [(f, _tool_docstrings(ROOT / f)["calculate"])]}
+        for text in (*docs.values(), HOUSEHOLD_SCHEMA["description"], SITUATION_SCHEMA["description"]):
+            self.assertIn(rule, text)
+            self.assertIn("leave it out or", text)
+        self.assertIn("entered_as_given", docs["mcp_server/server.py"])
 
 
 class MissingArgumentTest(unittest.TestCase):

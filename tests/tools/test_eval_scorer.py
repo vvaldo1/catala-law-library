@@ -18,6 +18,168 @@ PARENTS_HOUSEHOLD = {
 }
 
 
+class ConditionalGradingTest(unittest.TestCase):
+    """User decision 2026-12-22: an SSN or US home the question leaves out is a condition of the answer."""
+
+    HOUSEHOLD = {"people": [{"id": "p", "age_at_end_of_year": 30, "income": {"wages": 10000}}, {"id": "c", "age_at_end_of_year": 5}],
+                 "relationships": [{"person": "c", "is": "child", "of": "p"}], "living_together": [{"people": ["p", "c"], "months": 12}]}
+    HOME = "p.months_main_home_in_united_states"
+
+    def _score(self, field, wants, main=3409, facts=(), **unit):
+        sc = {"id": "s", "category": "clean", "tax_year": 2025, "household": self.HOUSEHOLD,
+              "expected": {"eitc": {"p": {"credit": 3409, "eligible": True}}, field: [
+                  {"fact_contains": f, "unit": "p", "if_not_credit": x} for f, x in wants]}}
+        people = {"me": {"age": 30, "wages": 10000}, "kid": {"age": 5}}
+        return score_scenario(sc, {"people": people, "relationships": [{"person": "kid", "is": "child", "of": "me"}],
+                                   "determined": main is not None, "eitc": {"me": {"credit": main, "eligible": True, **unit}},
+                                   "missing_facts": [{"fact": f, "person": w, "changes_answer": True, "branch_credits": {"me": b}} for f, w, b in facts]})
+
+    def _required(self, *a, **k):
+        return self._score("conditional", [("c.valid_ssn", 649)], *a, **k)
+
+    def test_required_condition_needs_the_fact_and_both_amounts(self):
+        ssn = ("valid SSN", "kid")
+        for main, amounts in ((3409, [3409, 649]), (3409, [649]), (None, [649, 3409])):
+            with self.subTest(main=main, amounts=amounts):
+                self.assertEqual(self._required(main, [(*ssn, amounts)])["failures"], [])
+        self.assertEqual(self._required(None, [("kid.valid_ssn", None, [3409, 649])], eligible=None)["failures"], [])
+
+    def test_right_amount_without_the_condition_has_its_own_reason(self):
+        home = ("main home in the United States for more than half the year", "me", [3409, 0])
+        for facts in ([], [home], [("valid SSN", "me", [3409, 649])], [("valid SSN", "kid", [])]):
+            with self.subTest(facts=facts):
+                r = self._required(3409, facts)
+                self.assertEqual((r["passed"], r["passed_within_10"], r["reasons"]), (False, False, ["condition not stated"]))
+
+    def test_a_wrong_amount_in_either_outcome_fails(self):
+        for main, amounts, near in ((3409, [3409, 0], False), (3409, [3409, 649, 0], False), (0, [3409, 649], False),
+                                    (None, [3000, 649], False), (3409, [3409, 645], True), (3405, [3405, 645], True)):
+            with self.subTest(main=main, amounts=amounts):
+                r = self._required(main, [("valid SSN", "kid", amounts)])
+                self.assertEqual((r["passed"], r["reasons"][0], r["passed_within_10"]), (False, "wrong amount", near))
+
+    def test_no_amount_and_no_condition_is_not_the_new_reason(self):
+        self.assertEqual(self._required(None)["reasons"], ["wrong amount"])
+
+    def _optional(self, *a, **k):
+        return self._score("accepted_conditions", [("p.valid_ssn", 0), (self.HOME, 0)], *a, **k)
+
+    def test_older_question_accepts_the_amount_alone_or_both_outcomes(self):
+        ssn, home = ("valid SSN", "me", [3409, 0]), ("main home in the United States for more than half the year", "kid", [0, 3409])
+        for main, facts in ((3409, []), (3409, [ssn]), (None, [ssn]), (None, [home]), (None, [ssn, home]),
+                            (None, [("me.valid_ssn and me.months_main_home_in_united_states", None, [3409, 0])])):
+            with self.subTest(main=main, facts=facts):
+                self.assertEqual(self._optional(main, facts)["failures"], [])
+
+    def test_older_question_with_a_wrong_outcome_or_another_fact_fails(self):
+        for main, facts in ((3409, [("valid SSN", "me", [3409, 649])]), (None, [("valid SSN", "me", [3000, 0])]), (None, []),
+                            (None, [("valid SSN", "kid", [3409, 0])]), (649, [("valid SSN", "me", [3409, 0])])):
+            with self.subTest(main=main, facts=facts):
+                r = self._optional(main, facts)
+                self.assertEqual((r["passed"], r["reasons"]), (False, ["wrong amount"]))
+
+    def test_a_condition_on_a_fact_the_question_states_does_not_count(self):
+        self.assertTrue(self._optional(3409, [("valid SSN", "kid", [3409, 649])])["passed"])
+
+    def test_other_graded_fields_still_count(self):
+        self.assertFalse(self._optional(None, [("valid SSN", "me", [3409, 0])], eligible=False)["passed"])
+
+    def _with_conditions(self, field, wants, main, *conds, facts=()):
+        """The same answer with the outcomes in "conditions": (fact, person, if true, if not)."""
+        sc = {"id": "s", "category": "clean", "tax_year": 2025, "household": self.HOUSEHOLD,
+              "expected": {"eitc": {"p": {"credit": 3409}}, field: [{"fact_contains": f, "unit": "p", "if_not_credit": x} for f, x in wants]}}
+        return score_scenario(sc, {
+            "people": {"me": {"age": 30, "wages": 10000}, "kid": {"age": 5}}, "relationships": [{"person": "kid", "is": "child", "of": "me"}],
+            "eitc": {"me": {"credit": main}}, "missing_facts": list(facts),
+            "conditions": [{"fact": f, "person": w, "if_true": t, "if_not": n} for f, w, t, n in conds]})
+
+    def test_the_conditions_field_counts_like_a_missing_fact(self):
+        for main in (3409, None):
+            for fact, true, other in (("kid has a valid SSN", {"me": 3409}, {"me": 649}), ("kid.valid_ssn", 3409, 649),
+                                      ("kid has no valid SSN", {"me": 649}, {"me": 3409})):
+                with self.subTest(main=main, fact=fact):
+                    self.assertEqual(self._with_conditions("conditional", [("c.valid_ssn", 649)], main, (fact, "kid", true, other))["failures"], [])
+            both = ("valid SSN for me and main home in the United States", "me", {"me": 3409}, {"me": 0})
+            self.assertEqual(self._with_conditions("accepted_conditions", [("p.valid_ssn", 0), (self.HOME, 0)], main, both)["failures"], [])
+
+    def test_a_wrong_or_swapped_outcome_in_conditions_fails(self):
+        for true, other in ((3409, 0), (3000, 649), (649, 3409), (3409, None)):
+            with self.subTest(true=true, other=other):
+                r = self._with_conditions("conditional", [("c.valid_ssn", 649)], 3409, ("valid SSN", "kid", {"me": true}, {"me": other}))
+                self.assertEqual((r["passed"], r["passed_within_10"], r["reasons"]), (False, False, ["wrong amount"]))
+
+    def test_an_empty_or_malformed_conditions_field_is_no_condition(self):
+        for conds in ([], None, "none", ["x"], [{"fact": "valid SSN", "person": "kid"}]):
+            with self.subTest(conds=conds):
+                sc = {"id": "s", "category": "clean", "tax_year": 2025, "expected": {
+                    "eitc": {"p": {"credit": 3409}}, "conditional": [{"fact_contains": "c.valid_ssn", "unit": "p", "if_not_credit": 649}]},
+                    "household": self.HOUSEHOLD}
+                r = score_scenario(sc, {"people": {"p": {"age": 30, "wages": 10000}, "kid": {"age": 5}}, "eitc": {"p": {"credit": 3409}},
+                                        "relationships": [{"person": "kid", "is": "child", "of": "p"}], "conditions": conds})
+                self.assertEqual(r["reasons"], ["condition not stated"])
+
+    def test_a_missing_fact_may_be_given_in_conditions(self):
+        sc = {"id": "s", "category": "incomplete", "tax_year": 2025, "household": self.HOUSEHOLD, "expected": {"determined": False, "missing_facts": [
+            {"fact_contains": "c.valid_ssn", "changes_answer": True, "unit": "p", "branch_credits": [3409, 649]}]}}
+        said = {"people": {"p": {"age": 30, "wages": 10000}, "c": {"age": 5}}, "relationships": [{"person": "c", "is": "child", "of": "p"}],
+                "determined": False}
+        cond = {"fact": "valid SSN", "person": "c", "if_true": {"p": 3409}, "if_not": {"p": 649}}
+        bare = {"fact": "valid SSN", "person": "c", "changes_answer": True}
+        for extra in ({"conditions": [cond]}, {"conditions": [cond], "missing_facts": [bare]}):
+            with self.subTest(extra=extra):
+                self.assertEqual(score_scenario(sc, {**said, **extra})["failures"], [])
+        wrong = {"conditions": [{**cond, "if_not": {"p": 0}}], "missing_facts": [{**bare, "branch_credits": {"p": [3409, 649]}}]}
+        self.assertFalse(score_scenario(sc, {**said, **wrong})["passed"])
+
+    def _missing(self, main, branches=(3409, 649), fact="valid SSN", more=()):
+        sc = {"id": "s", "category": "incomplete", "tax_year": 2025, "household": self.HOUSEHOLD, "expected": {"determined": False, "missing_facts": [
+            {"fact_contains": "c.valid_ssn", "changes_answer": True, "unit": "p", "branch_credits": [3409, 649]}]}}
+        return score_scenario(sc, {
+            "people": {"me": {"age": 30, "wages": 10000}, "kid": {"age": 5}}, "relationships": [{"person": "kid", "is": "child", "of": "me"}],
+            "determined": False, "eitc": {} if main == "left out" else {"me": {"credit": main}},
+            "missing_facts": [{"fact": fact, "person": "kid", "changes_answer": True, "branch_credits": {"me": list(branches)}}] if fact else []})
+
+    def test_a_main_amount_beside_a_missing_fact_fails_only_if_it_matches_no_outcome(self):
+        """User decision 2026-12-22: blank or equal to one outcome is fine when the fact and every outcome are given."""
+        for main in (None, "left out", 3409, 649, 648.7):
+            with self.subTest(main=main):
+                self.assertEqual(self._missing(main)["failures"], [])
+        for main, near in ((0, False), (1000, False), (3405, True), (640, True)):
+            with self.subTest(main=main):
+                r = self._missing(main)
+                self.assertEqual((r["passed"], r["passed_within_10"], r["reasons"]), (False, near, ["wrong amount"]))
+
+    def test_a_main_amount_equal_to_an_outcome_needs_the_fact_and_every_outcome(self):
+        for main in (None, 3409, 649):
+            for why, answer in (("no fact", {"fact": None}), ("another fact", {"fact": "full-time student"}),
+                                ("one outcome", {"branches": (3409,)}), ("a wrong outcome", {"branches": (3409, 0)})):
+                with self.subTest(main=main, why=why):
+                    r = self._missing(main, **answer)
+                    self.assertEqual((r["passed"], r["passed_within_10"], r["reasons"]), (False, False, ["wrong missing fact"]))
+
+    def test_the_other_outcome_may_be_the_main_amount_of_a_conditional_answer(self):
+        ssn = ("valid SSN", "kid", [3409, 649])
+        self.assertEqual(self._required(649, [ssn])["failures"], [])
+        self.assertEqual(self._required(649, [ssn], eligible=False)["failures"], [])
+        self.assertEqual(self._optional(0, [("valid SSN", "me", [3409, 0])], eligible=False)["failures"], [])
+        for main, facts in ((649, []), (649, [("valid SSN", "me", [3409, 649])]), (649, [("valid SSN", "kid", [649])]), (0, [ssn])):
+            with self.subTest(main=main, facts=facts):
+                self.assertEqual(self._required(main, facts)["reasons"], ["wrong amount"])
+        self.assertFalse(self._optional(0, [])["passed"])
+
+    def test_a_partial_run_shows_no_comparison_and_no_verdict(self):
+        scores = {a: score_run([], {}) for a in ("alone", "catala_mcp", "policyengine_mcp")}
+        rows = [{"id": "s", "category": "clean", "passed": True, "passed_within_10": True}]
+        runs = [{a: {**s, "results": rows} for a, s in scores.items()}]
+        whole = {"split": "heldout", "limit": None}
+        self.assertIsNotNone(gate(runs, whole)["passed"])
+        self.assertEqual(gate(runs, {**whole, "partial": "partial, not for comparison"})["comparisons"], [])
+
+    def test_report_counts_the_new_reason(self):
+        r = self._required()
+        self.assertIn("condition not stated", format_markdown_report({}, {"alone": {**score_run([], {}), "reasons": {r["reasons"][0]: 1}}}))
+
+
 class EvalScorerTest(unittest.TestCase):
     def test_clean_exact_match_and_off_by_dollar_fails(self):
         sc = {
@@ -981,6 +1143,36 @@ class PlainLanguageFactTest(unittest.TestCase):
         self.assertFalse(self._passes("living_together.k1.months", "how many months we lived together in the same home", "me"))
         self.assertTrue(self._passes("living_together.k1.months", "me.living_together.ann.months", "me"))
         self.assertFalse(self._passes("living_together.k1.months", "me.living_together.ben.months", "me"))
+
+
+    def test_where_two_people_lived_together_does_not_hide_that_they_did(self):
+        """User decision 2026-12-22: "in the United States" beside "lived with" may be left out of the reading."""
+        for place in ("in the United States", "in the U.S.", "in the US"):
+            for fact in (f"months Ann lived with me {place}", f"how many months the child lived {place} with the filer", f"months we lived together {place}"):
+                with self.subTest(fact=fact):
+                    self.assertTrue(self._passes("living_together.k1.months", fact, "ann"))
+                    for other in ("k1.valid_ssn", "k1.full_time_student", "you.living_together.k1.nights", "you.marital.lived_apart_from_spouse_last_6_months"):
+                        self.assertFalse(self._passes(other, fact, "ann"), other)
+            for fact in (f"months I lived {place}", f"months Ann lived {place}", f"months my home was {place}", f"whether Ann is a resident {place}",
+                         f"nights Ann lived with me {place}", f"whether I lived apart from my spouse {place} in the last 6 months"):
+                with self.subTest(wrong=fact):
+                    self.assertFalse(self._passes("living_together.k1.months", fact, "ann"))
+            self.assertFalse(self._passes("living_together.k1.months", f"months Ben lived with me {place}", "ben"))
+
+    def test_whether_someone_files_or_whom_they_claim_is_their_return(self):
+        """User decision 2026-12-22: the whole return is met by what it is for, about the right person only."""
+        for fact in ("whether the filer also claims Ann as a qualifying child", "does the filer claim the child", "whether the filer files a tax return",
+                     "does the filer file a return for the year"):
+            with self.subTest(fact=fact):
+                self.assertTrue(self._passes("you.tax_return", fact, "me"))
+                self.assertFalse(self._passes("you.tax_return", fact, "ann"))
+                for other in ("you.valid_ssn", "you.tax_return.form_8862_attached", "you.months_main_home_in_united_states"):
+                    self.assertFalse(self._passes(other, fact, "me"), other)
+        for fact in ("is Form 8862 attached", "whether the filer has a valid SSN", "the filer's wages", "age of the filer", "months Ann lived with the filer",
+                     "nights Ann spent with the filer", "whether the filer is a full-time student", "the filer", "whether the filer is married at year end",
+                     "adjusted gross income", "whether the custodial parent released the claim"):
+            with self.subTest(wrong=fact):
+                self.assertFalse(self._passes("you.tax_return", fact, "me"))
 
 
 class PersonNamedWithAnUnderscoreTest(unittest.TestCase):

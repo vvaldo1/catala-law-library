@@ -4,11 +4,14 @@ Run with:
 
     .venv-mcp/bin/python -m tests.tools.mcp_integration_check
 
+The PolicyEngine comparison server is checked too when .venv-policyengine/ exists.
+
 Not named test_*.py so system python3 -m unittest does not require the mcp SDK.
 """
 
 import asyncio
 import json
+import os
 import sys
 
 from mcp.client import Client
@@ -17,6 +20,8 @@ from mcp.client.stdio import StdioServerParameters
 from eval.pe_mcp_server import SITUATION_SCHEMA
 from laws import RULES_VERSION
 from mcp_server.schema import HOUSEHOLD_SCHEMA
+
+PE_PYTHON = ".venv-policyengine/bin/python"
 
 
 def _payload(result):
@@ -118,7 +123,10 @@ async def _run() -> None:
             err = _payload(await client.call_tool("calculate", args))
             assert err["status"] == "input_error" and any(e.get("path") == "period" for e in err["refusals"]), err
 
-    pe_params = StdioServerParameters(command=".venv-policyengine/bin/python", args=["-m", "eval.pe_mcp_server"])
+    if not os.path.exists(PE_PYTHON):
+        print(f"MCP stdio integration check: OK for our server; PolicyEngine server skipped, no {PE_PYTHON}")
+        return
+    pe_params = StdioServerParameters(command=PE_PYTHON, args=["-m", "eval.pe_mcp_server"])
     async with Client(pe_params) as client:
         (tool,) = (await client.list_tools()).tools
         assert tool.input_schema["required"] == ["situation", "year"], tool

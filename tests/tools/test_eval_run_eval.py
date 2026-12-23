@@ -581,6 +581,26 @@ class SystemPromptTest(unittest.TestCase):
                               "3+ claimants", "release 1", "2025 and 2026", "tie-breaker"):
                     self.assertNotIn(topic, prompt)
 
+    def test_every_arm_gets_the_same_neutral_conditions_field(self):
+        """User decision 2026-12-22: the answer format has a place for conditions and names no fact that could be one."""
+        for arm in run_eval.ARMS:
+            prompt = run_eval.build_system_prompt(arm)
+            with self.subTest(arm=arm):
+                self.assertTrue(prompt.startswith(run_eval._SYSTEM_BASE))
+                for part in ('"conditions": [', '"if_true": {"<filer_id>": 0}', '"if_not": {"<filer_id>": 0}', '"conditions" is optional'):
+                    self.assertIn(part, prompt)
+                for hint in ("ssn", "social security", "united states", "home", "abroad", "foreign", "assum"):
+                    self.assertNotIn(hint, prompt.lower())
+
+    def test_every_arm_is_told_the_main_amount_may_be_blank_and_the_example_suggests_no_amount(self):
+        """User decision 2026-12-22."""
+        for arm in run_eval.ARMS:
+            prompt = run_eval.build_system_prompt(arm)
+            with self.subTest(arm=arm):
+                self.assertIn('"credit": <whole dollars or null>', prompt)
+                self.assertNotIn('"credit": 0', prompt)
+                self.assertIn('"credit" may be null when the answer depends on a missing fact', prompt)
+
     def test_no_suggested_person_ids_and_people_are_described(self):
         for arm in run_eval.ARMS:
             prompt = run_eval.build_system_prompt(arm)
@@ -638,16 +658,77 @@ class MainTest(unittest.TestCase):
         self._main("--backend", "claude-cli", "--model", "claude-sonnet-5-6", call=ok)
 
 
+class PartialRunTest(unittest.TestCase):
+    """User decision 2026-12-22: chosen arms or scenario ids make a partial run, never a comparison."""
+
+    LABEL = "partial, not for comparison"
+    IDS = ("clean_2025_02_hoh_1c_wages", "clean_2025_01_single_0c_wages")
+
+    def _run(self, *argv, usage=None):
+        calls, printed = [], []
+
+        def call(arm, sc, **kw):
+            calls.append((arm, sc["id"]))
+            run_eval.log_answer("m", *(usage or (0, 0, 0)))
+            return {}, "{}"
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch("sys.argv", ["run_eval", "--backend", "gemini-api", "--model", "m", "--out-dir", tmp, *argv]), \
+                mock.patch("sys.stderr", io.StringIO()) as err, \
+                mock.patch("eval.run_eval.call_gemini_api_sync", side_effect=call), \
+                mock.patch("builtins.print", side_effect=lambda *a, **k: printed.append(" ".join(map(str, a)))):
+            try:
+                run_eval.main()
+            except SystemExit:
+                return calls, None, err.getvalue()
+            (report,) = Path(tmp).glob("*.md")
+            (summary,) = Path(tmp).glob("*.json")
+            return calls, report.read_text(encoding="utf-8"), json.loads(summary.read_text(encoding="utf-8"))
+
+    def test_only_the_chosen_ids_run_on_every_arm(self):
+        calls, report, summary = self._run("--scenario-ids", *self.IDS)
+        self.assertEqual(set(calls), {(a, i) for a in run_eval.ARMS for i in self.IDS})
+        self.assertEqual(len(calls), 6)
+        self.assertIn(f"**{self.LABEL}**", report.splitlines()[2])
+        self.assertNotIn("Gate rule", report)
+        self.assertEqual(summary["metadata"]["partial"], self.LABEL)
+
+    def test_a_chosen_arm_is_partial_too_and_all_arms_are_not(self):
+        calls, report, _ = self._run("--arms", "catala_mcp", "--limit", "1")
+        self.assertEqual([a for a, _ in calls], ["catala_mcp"])
+        self.assertIn(self.LABEL, report)
+        for argv in (("--limit", "1"), ("--limit", "1", "--arms", *run_eval.ARMS)):
+            _, report, summary = self._run(*argv)
+            self.assertNotIn(self.LABEL, report)
+            self.assertNotIn("partial", summary["metadata"])
+
+    def test_wrong_ids_and_heldout_are_refused_before_any_call(self):
+        for argv, said in ((("--scenario-ids", self.IDS[0], "no_such_id"), "no_such_id"), (("--scenario-ids", self.IDS[0], "--limit", "1"), "--limit"),
+                           (("--scenario-ids", self.IDS[0], "--split", "heldout", "--confirm-heldout"), "heldout"), (("--max-cost", "1"), "--prices")):
+            with self.subTest(argv=argv):
+                calls, report, err = self._run(*argv)
+                self.assertEqual((calls, report), ([], None))
+                self.assertIn(said, err)
+
+    def test_stops_before_a_call_that_could_pass_the_cost_limit(self):
+        # 100,000 input and 20,000 output tokens at 0.75 and 3.75 dollars per million: 0.15 dollars a call.
+        argv = ("--arms", "alone", "--limit", "10", "--prices", "0.75", "3.75", "--max-cost")
+        calls, report, _ = self._run(*argv, "0.40", usage=(100_000, 0, 20_000))
+        self.assertEqual(len(calls), 2)
+        self.assertIn("## Not run", report)
+        self.assertEqual(len(self._run(*argv, "9", usage=(100_000, 0, 20_000))[0]), 10)
+
+
 class SplitTest(unittest.TestCase):
-    def test_dev_split_holds_all_106_current_scenarios(self):
-        self.assertEqual(len(run_eval._select_scenarios(None, "dev")), 106)
+    def test_dev_split_holds_all_116_current_scenarios(self):
+        self.assertEqual(len(run_eval._select_scenarios(None, "dev")), 116)
         self.assertFalse((run_eval.ROOT / "eval" / "scenarios.json").exists())
 
     def test_unscorable_scenarios_can_be_skipped_before_the_limit(self):
         scorable = run_eval._select_scenarios(None, "dev", skip_unscorable=True)
-        self.assertEqual(len(scorable), 86)
+        self.assertEqual(len(scorable), 96)
         self.assertFalse([s["id"] for s in scorable if "unscorable" in s["expected"]])
-        self.assertEqual(len(run_eval._select_scenarios(90, "dev", skip_unscorable=True)), 86)
+        self.assertEqual(len(run_eval._select_scenarios(100, "dev", skip_unscorable=True)), 96)
         self.assertEqual(len(run_eval._select_scenarios(10, "dev", skip_unscorable=True)), 10)
 
     def test_skip_unscorable_option_reaches_the_selection(self):

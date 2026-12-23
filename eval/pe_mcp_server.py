@@ -106,7 +106,7 @@ _GROUPS = {
 SITUATION_SCHEMA = _obj(
     {"people": _arr(_PERSON, minItems=1), **{k: _arr(v) for k, v in _GROUPS.items()}},
     required=("people", "tax_units"),
-    description="PolicyEngine Situation. Values are for the year given. A standard Situation dict, keyed by id and "
+    description="PolicyEngine Situation. Enter a fact only if the question states it; otherwise leave it out or treat it as unknown. Values are for the year given. A standard Situation dict, keyed by id and "
                 "year, is accepted too.",
 )
 YEAR_SCHEMA = {"type": "integer", "description": "Tax year."}
@@ -354,6 +354,8 @@ def main() -> None:
            Set "is_tax_unit_dependent": true on each child or other dependent.
         3. List a married couple living together as one entry in "marital_units", and
            the people who share a home as one entry in "households".
+        4. Enter a fact only if the question states it; otherwise leave it out or treat it
+           as unknown (see below). Never fill in a guess.
         A standard PolicyEngine Situation dict is accepted too.
 
         Known limits:

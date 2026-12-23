@@ -73,7 +73,7 @@ INCOME = _obj(
 TAX_RETURN = _obj(
     {
         "claims_as_qualifying_child": _null(_arr(PersonId(type="string")),
-                                            "Ids of the children this filer claims; [] if none; null if unknown."),
+                                            "Ids of the children this filer claims; [] only if the question says this person claims no child; null if unknown. If the question does not say, leave it out."),
         "joint_with": _null(PersonId(type="string"), "Id of the spouse on a joint return."),
         "files": _bool("Default true."),
         "required_to_file": _bool("Default true."),
@@ -137,7 +137,7 @@ PERSON = _obj(
         "income": INCOME,
         "tax_return": TAX_RETURN,
         "marital": MARITAL,
-        "valid_ssn": _null(_bool(), f"Social security number valid for the EITC. Default true; {_UNKNOWN}."),
+        "valid_ssn": _null(_bool(), f"Social security number valid for the EITC. Left out: counted as valid, and the answer names it as a condition; {_UNKNOWN}."),
         "full_time_student": _null(_bool(), f"Full-time student at a school during some part of 5 months of the year. Default false; {_UNKNOWN}."),
         "permanently_and_totally_disabled": _null(_bool(), f"Permanently and totally disabled at any time in the year. Default false; {_UNKNOWN}."),
         "us_citizen_or_national": _null(_bool(), f"Citizen or national of the United States. Default true; {_UNKNOWN}."),
@@ -146,7 +146,7 @@ PERSON = _obj(
         "nonresident_alien": _null(_bool(), f"Nonresident alien for any part of the year. Default false; {_UNKNOWN}."),
         "months_main_home_in_united_states": _null(
             _int(0, 12), "Months of the year this person's main home (principal place of abode) was in the United States; more than "
-                         f"half the year is the test. Default 12; {_UNKNOWN}."),
+                         f"half the year is the test. Left out: counted as 12, and the answer names it as a condition; {_UNKNOWN}."),
         "claims_foreign_earned_income_exclusion": _null(_bool(), f"Files Form 2555 to exclude foreign earned income. Default false; {_UNKNOWN}."),
         "died_on": _null(Date(type="string"), "YYYY-MM-DD."),
         "emancipated_on": _null(Date(type="string"), "YYYY-MM-DD."),
@@ -230,7 +230,7 @@ HOUSEHOLD_SCHEMA = _obj(
         "custody": _arr(CUSTODY, "Divorced or separated parents only."),
     },
     ("people",),
-    "The facts the user stated. Leave out a fact the user did not mention; never fill in a guess.",
+    "Enter a fact only if the question states it; otherwise leave it out or mark it unknown. Never fill in a guess.",
 )
 
 PROGRAMS_SCHEMA = _arr(

@@ -85,6 +85,12 @@ A heldout file is a JSON object `{"version": ..., "description": ...,
   "changes_answer": bool, ...}`, plus either `"unit": person_id` with
   `"branch_credits": [...]` (each possible credit), or `"child": child_id`
   with `"branch_winners": [...]` (each possible winner).
+- `conditional`: list of `{"fact_contains": field path, "unit": person_id,
+  "if_not_credit": dollars}`, for an SSN or US home the question leaves out.
+  `eitc` holds the amount with the fact met. The answer must give both
+  amounts and the fact.
+- `accepted_conditions`: the same form, for older dev questions: the amount
+  alone passes, and so do both outcomes with the fact.
 - `refusal_contains`: for `refusal` scenarios, a short word or phrase a
   correct refusal must name.
 - `amount_source`: required for every `refusal` scenario: where its
@@ -106,6 +112,17 @@ qualifying child": a dev scenario's amount is scored only if the question
 states the number of children. (Checked 2026-12-20: of the 80 in-scope dev
 questions, 32 never mention an SSN and 52 never mention US residency; all
 12 with no child say so outright.)
+
+Changed 2026-12-22 (user decision), after the held-out run: an SSN or a US
+home the question doesn't mention is a condition, not a missing fact. The
+expected answer is still the amount with the fact met, so no dev expected
+answer changed. The `catala_mcp` tool now returns that amount with its
+condition and the other outcome, and tells the caller to give the user both.
+Ten dev questions (`silent_*`) leave out one deciding fact without saying so:
+five an SSN or a US home, with the other outcome in `conditional`, and five
+another fact, expected in `missing_facts`.
+A fact the question says is unknown is still missing. How a conditional
+answer is scored: `conditional` and `accepted_conditions` below.
 
 ## Refusal scenarios
 

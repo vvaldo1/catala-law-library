@@ -152,7 +152,9 @@ def _unit(h, d, period, unit, out):
                        f"rounding (e.g. a February 29 birthday): {e}") from None
     if "agi" in holder and _money(holder["agi"]) != r.agi:
         raise _Refusal(f"{unit}: stated AGI {holder['agi']} differs from the AGI of the income given "
-                       f"({_dollars(r.agi)}); other income and adjustments are outside Release 1")
+                       f"({_dollars(r.agi)}); other income and adjustments are outside Release 1. If the question states "
+                       f"income of a covered type ({', '.join(household_schema.INCOME_TYPES)}), add it under its own type. "
+                       f"Any other income or adjustment is not covered. {household_schema.NOT_SUPPORTED}")
     determined = not bool(r.form_8862_unknown)
     if not determined:
         out["missing_facts"].append({"fact": f"{unit}.tax_return.form_8862_attached",

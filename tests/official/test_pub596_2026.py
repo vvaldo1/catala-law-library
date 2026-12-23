@@ -62,7 +62,10 @@ def _make(example, variant, tax_year, expected):
 _DOC = json.loads(DATA_PATH.read_text(encoding="utf-8"))
 for _ex in _DOC["examples"]:
     _name = f"test_{_ex['id']}"
-    setattr(Pub596Examples2026Test, _name, _make(_ex, _ex, _DOC["tax_year"], _ex["expected"]))
+    _test = _make(_ex, _ex, _DOC["tax_year"], _ex["expected"])
+    # an unexpected success fails the suite, so we notice if one ever starts to pass
+    setattr(Pub596Examples2026Test, _name,
+            unittest.expectedFailure(_test) if _ex.get("label") == "suspected IRS example error" else _test)
     if "alternative" in _ex:
         setattr(Pub596Examples2026Test, f"{_name}_alternative",
                 _make(_ex, _ex["alternative"], _DOC["tax_year"], _ex["alternative"]["expected"]))

@@ -21,6 +21,6 @@ def ensure_catala_runtime() -> None:
             sys.path.insert(0, str(path))
             return
     raise ImportError(
-        "catala_runtime not found; run 'eval $(opam env)' or ensure "
-        "~/.opam/default/lib/catala/runtime/python/src/catala exists"
+        "catala_runtime not found. Install Catala with opam ('opam install catala.1.3.2'). If it is "
+        "installed in a switch not called 'default', run 'eval $(opam env)' or set OPAM_SWITCH_PREFIX."
     )

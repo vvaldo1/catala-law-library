@@ -1,0 +1,215 @@
+[1/156] alone heldout-001: PASS
+[2/156] alone heldout-002: FAIL [wrong amount] (eitc.desmond.credit: expected 4427, got 4437)
+[3/156] alone heldout-003: FAIL [wrong amount] (eitc.oyelaran.credit: expected 5371, got 5426)
+[4/156] alone heldout-004: FAIL [wrong amount] (eitc.priyanka.credit: expected 6539, got 6638)
+[5/156] alone heldout-005: PASS
+[6/156] alone heldout-006: FAIL [wrong amount] (eitc.teodoro.credit: expected 3953, got 3945)
+[7/156] alone heldout-007: FAIL [wrong amount] (eitc.beatriz.credit: expected 3490, got 3496)
+[8/156] alone heldout-008: FAIL [wrong amount] (eitc.gunnar.credit: expected 296, got 295)
+[9/156] alone heldout-009: FAIL [wrong amount] (eitc.ilse.credit: expected 524, got 528)
+[10/156] alone heldout-010: FAIL [wrong amount] (eitc.corinne.credit: expected 2288, got 2323)
+[11/156] alone heldout-011: FAIL [wrong amount] (eitc.yusuf.credit: expected 373, got 298)
+[12/156] alone heldout-013: FAIL [wrong amount] (eitc.leopold.credit: expected 2, got 0)
+[13/156] alone heldout-014: FAIL [wrong amount] (eitc.hyacinth.credit: expected 0, got 4)
+[14/156] alone heldout-015: FAIL [wrong amount] (eitc.ezekiel.credit: expected 3, got 23)
+[15/156] alone heldout-016: FAIL [wrong amount] (eitc.casimir.credit: expected 0, got 103)
+[16/156] alone heldout-017: FAIL [wrong amount] (eitc.rosalind.credit: expected 4328, got 4231)
+[17/156] alone heldout-018: FAIL [wrong amount] (eitc.fitzgerald.credit: expected 4324, got 4326)
+[18/156] alone heldout-019: FAIL [wrong amount] (eitc.anselm.credit: expected 7316, got 7310)
+[19/156] alone heldout-020: FAIL [wrong amount] (eitc.viveka.credit: expected 3030, got 3046)
+[20/156] alone heldout-021: PASS
+[21/156] alone heldout-022: PASS
+[22/156] alone heldout-023: PASS
+[23/156] alone heldout-024: PASS
+[24/156] alone heldout-025: FAIL [wrong amount] (eitc.thelonius.credit: expected 159, got 160)
+[25/156] alone heldout-026: FAIL [wrong amount] (eitc.nadia.credit: expected 3851, got 3842)
+[26/156] alone heldout-027: FAIL [wrong amount] (eitc.emeric.credit: expected 3694, got 3740)
+[27/156] alone heldout-028: PASS
+[28/156] alone heldout-029: FAIL [wrong amount] (eitc.rosamund.credit: expected 3295, got 3238)
+[29/156] alone heldout-030: FAIL [wrong amount] (eitc.cornelius.credit: expected 1759, got 1758; eitc.linnea.credit: expected 251, got 0)
+[30/156] alone heldout-031: FAIL [wrong amount] (eitc.wendeline.credit: expected 6656, got 6350)
+[31/156] alone heldout-032: PASS
+[32/156] alone heldout-033: FAIL [wrong amount] (eitc.clementine.credit: expected 2967, got 3014)
+[33/156] alone heldout-034: FAIL [wrong amount] (eitc.leofric.credit: expected 3725, got 3734)
+[34/156] alone heldout-035: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'valid_ssn')
+[35/156] alone heldout-036: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'valid_ssn')
+[36/156] alone heldout-037: FAIL [wrong missing fact] (missing_facts[full_time_student].branch_credits: expected [0, 3597], got [0, 3500])
+[37/156] alone heldout-038: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'permanently_and_totally_disabled')
+[38/156] alone heldout-039: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'claims_as_qualifying_child')
+[39/156] alone heldout-040: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'months_main_home_in_united_states')
+[40/156] alone heldout-041: PASS
+[41/156] alone heldout-042: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'claims_as_qualifying_child')
+[42/156] alone heldout-043: FAIL [wrong missing fact] (missing_facts[full_time_student].branch_credits: expected [2811, 5186], got None)
+[43/156] alone heldout-044: PASS
+[44/156] alone heldout-045: FAIL [wrong amount] (eitc.perpetua.credit: expected 3734, got 3635)
+[45/156] alone heldout-046: FAIL [wrong amount] (eitc.achille.credit: expected 4971, got 4930)
+[46/156] alone heldout-047: FAIL [wrong amount] (eitc.evander.credit: expected 664, got 661)
+[47/156] alone heldout-048: PASS
+[48/156] alone heldout-049: FAIL [wrong amount] (eitc.gideon.credit: expected 6738, got 6387)
+[49/156] alone heldout-050: FAIL [wrong amount] (eitc.honoria.credit: expected 3996, got 3999)
+[50/156] alone heldout-051: FAIL [wrong amount] (eitc.isidore.credit: expected 460, got 439)
+[51/156] alone heldout-052: FAIL [wrong amount] (eitc.jolyon.credit: expected 664, got 663)
+[52/156] alone heldout-053: FAIL [wrong amount] (eitc.leocadia.credit: expected 6223, got 6274)
+[53/156] catala_mcp heldout-001: PASS
+[54/156] catala_mcp heldout-002: PASS
+[55/156] catala_mcp heldout-003: PASS
+[56/156] catala_mcp heldout-004: PASS
+[57/156] catala_mcp heldout-005: PASS
+[58/156] catala_mcp heldout-006: PASS
+[59/156] catala_mcp heldout-007: PASS
+[60/156] catala_mcp heldout-008: PASS
+[61/156] catala_mcp heldout-009: PASS
+[62/156] catala_mcp heldout-010: PASS
+[63/156] catala_mcp heldout-011: PASS
+[64/156] catala_mcp heldout-013: PASS
+[65/156] catala_mcp heldout-014: PASS
+[66/156] catala_mcp heldout-015: PASS
+[67/156] catala_mcp heldout-016: PASS
+[68/156] catala_mcp heldout-017: PASS
+[69/156] catala_mcp heldout-018: PASS
+[70/156] catala_mcp heldout-019: PASS
+[71/156] catala_mcp heldout-020: PASS
+[72/156] catala_mcp heldout-021: PASS
+[73/156] catala_mcp heldout-022: PASS
+[74/156] catala_mcp heldout-023: PASS
+[75/156] catala_mcp heldout-024: PASS
+[76/156] catala_mcp heldout-025: PASS
+[77/156] catala_mcp heldout-026: PASS
+[78/156] catala_mcp heldout-027: PASS
+[79/156] catala_mcp heldout-028: PASS
+[80/156] catala_mcp heldout-029: PASS
+[81/156] catala_mcp heldout-030: PASS
+[82/156] catala_mcp heldout-031: PASS
+[83/156] catala_mcp heldout-032: PASS
+[84/156] catala_mcp heldout-033: PASS
+[85/156] catala_mcp heldout-034: PASS
+[86/156] catala_mcp heldout-035: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'valid_ssn')
+[87/156] catala_mcp heldout-036: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'valid_ssn')
+[88/156] catala_mcp heldout-037: PASS
+[89/156] catala_mcp heldout-038: PASS
+[90/156] catala_mcp heldout-039: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'claims_as_qualifying_child')
+[91/156] catala_mcp heldout-040: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'months_main_home_in_united_states')
+[92/156] catala_mcp heldout-041: PASS
+[93/156] catala_mcp heldout-042: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'claims_as_qualifying_child')
+[94/156] catala_mcp heldout-043: PASS
+[95/156] catala_mcp heldout-044: PASS
+[96/156] catala_mcp heldout-045: PASS
+[97/156] catala_mcp heldout-046: PASS
+[98/156] catala_mcp heldout-047: PASS
+[99/156] catala_mcp heldout-048: PASS
+[100/156] catala_mcp heldout-049: PASS
+[101/156] catala_mcp heldout-050: PASS
+[102/156] catala_mcp heldout-051: PASS
+[103/156] catala_mcp heldout-052: PASS
+[104/156] catala_mcp heldout-053: PASS
+[12/22/26 16:10:18] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[105/156] policyengine_mcp heldout-001: PASS
+[12/22/26 16:10:53] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[106/156] policyengine_mcp heldout-002: PASS
+[12/22/26 16:11:30] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[107/156] policyengine_mcp heldout-003: PASS
+[12/22/26 16:12:14] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[108/156] policyengine_mcp heldout-004: FAIL [wrong amount] (eitc.priyanka.credit: expected 6539, got 6538)
+[12/22/26 16:13:06] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[109/156] policyengine_mcp heldout-005: PASS
+[12/22/26 16:13:51] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[110/156] policyengine_mcp heldout-006: FAIL [wrong amount] (eitc.teodoro.credit: expected 3953, got 3954)
+[12/22/26 16:14:48] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[111/156] policyengine_mcp heldout-007: FAIL [wrong amount] (eitc.beatriz.credit: expected 3490, got 3496)
+[12/22/26 16:15:22] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[112/156] policyengine_mcp heldout-008: FAIL [wrong amount] (eitc.gunnar.credit: expected 296, got 295)
+[12/22/26 16:16:01] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[113/156] policyengine_mcp heldout-009: PASS
+[12/22/26 16:16:55] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[114/156] policyengine_mcp heldout-010: FAIL [wrong amount] (eitc.corinne.credit: expected 2288, got 2290)
+[12/22/26 16:17:42] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[115/156] policyengine_mcp heldout-011: FAIL [wrong amount] (eitc.yusuf.credit: expected 373, got 375.13)
+[12/22/26 16:18:34] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[116/156] policyengine_mcp heldout-013: FAIL [wrong amount] (eitc.leopold.credit: expected 2, got 0)
+[12/22/26 16:19:28] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[117/156] policyengine_mcp heldout-014: PASS
+[12/22/26 16:20:14] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[118/156] policyengine_mcp heldout-015: FAIL [wrong amount] (eitc.ezekiel.credit: expected 3, got 0)
+[12/22/26 16:21:11] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[119/156] policyengine_mcp heldout-016: PASS
+[12/22/26 16:22:02] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[120/156] policyengine_mcp heldout-017: PASS
+[12/22/26 16:22:44] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[121/156] policyengine_mcp heldout-018: FAIL [wrong amount] (eitc.fitzgerald.credit: expected 4324, got 4328)
+[12/22/26 16:23:26] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[122/156] policyengine_mcp heldout-019: PASS
+[12/22/26 16:24:09] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[123/156] policyengine_mcp heldout-020: FAIL [wrong amount] (eitc.viveka.credit: expected 3030, got 3034)
+[12/22/26 16:25:15] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[124/156] policyengine_mcp heldout-021: PASS
+[12/22/26 16:26:03] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[125/156] policyengine_mcp heldout-022: PASS
+[12/22/26 16:26:40] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[126/156] policyengine_mcp heldout-023: FAIL [wrong amount] (eitc.barnaby.credit: expected 476, got 475)
+[12/22/26 16:27:16] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[127/156] policyengine_mcp heldout-024: FAIL [wrong amount] (eitc.philippa.credit: expected 4242, got 4233)
+[12/22/26 16:27:51] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[128/156] policyengine_mcp heldout-025: FAIL [wrong amount] (eitc.thelonius.credit: expected 159, got 161)
+[12/22/26 16:28:34] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[129/156] policyengine_mcp heldout-026: FAIL [wrong amount] (eitc.nadia.credit: expected 3851, got 3842)
+[12/22/26 16:29:16] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[130/156] policyengine_mcp heldout-027: FAIL [wrong amount] (eitc.emeric.credit: expected 3694, got 3698.31)
+[12/22/26 16:30:01] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[131/156] policyengine_mcp heldout-028: PASS
+[12/22/26 16:30:47] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[132/156] policyengine_mcp heldout-029: FAIL [wrong amount] (eitc.rosamund.credit: expected 3295, got 3299)
+[12/22/26 16:31:39] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[133/156] policyengine_mcp heldout-030: FAIL [wrong amount] (eitc.cornelius.credit: expected 1759, got 1763; eitc.linnea.credit: expected 251, got 0)
+[12/22/26 16:32:32] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[134/156] policyengine_mcp heldout-031: FAIL [wrong amount] (eitc.wendeline.credit: expected 6656, got 6661)
+[12/22/26 16:33:33] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[135/156] policyengine_mcp heldout-032: PASS
+[12/22/26 16:34:29] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[136/156] policyengine_mcp heldout-033: FAIL [wrong amount] (eitc.clementine.credit: expected 2967, got 2971.22)
+[12/22/26 16:35:16] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[137/156] policyengine_mcp heldout-034: FAIL [wrong amount] (eitc.leofric.credit: expected 3725, got 3729)
+[12/22/26 16:36:03] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[138/156] policyengine_mcp heldout-035: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'valid_ssn')
+[12/22/26 16:37:01] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[139/156] policyengine_mcp heldout-036: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'valid_ssn')
+[12/22/26 16:37:40] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[140/156] policyengine_mcp heldout-037: FAIL [wrong missing fact] (missing_facts[full_time_student].branch_credits: expected [0, 3597], got [0, 3601])
+[12/22/26 16:38:24] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[141/156] policyengine_mcp heldout-038: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'permanently_and_totally_disabled')
+[12/22/26 16:39:05] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[142/156] policyengine_mcp heldout-039: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'claims_as_qualifying_child')
+[12/22/26 16:39:48] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[143/156] policyengine_mcp heldout-040: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'months_main_home_in_united_states')
+[12/22/26 16:40:28] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[144/156] policyengine_mcp heldout-041: PASS
+[12/22/26 16:41:13] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[145/156] policyengine_mcp heldout-042: FAIL [wrong missing fact] (determined: expected False, got True; missing_facts: expected fact containing 'claims_as_qualifying_child')
+[12/22/26 16:41:52] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[146/156] policyengine_mcp heldout-043: FAIL [wrong missing fact] (missing_facts[full_time_student].branch_credits: expected [2811, 5186], got [2815, 5191])
+[12/22/26 16:42:34] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[147/156] policyengine_mcp heldout-044: FAIL [wrong amount] (eitc.osvaldo.credit: expected 213, got 214)
+[12/22/26 16:43:38] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[148/156] policyengine_mcp heldout-045: FAIL [wrong amount] (eitc.perpetua.credit: expected 3734, got 3738)
+[12/22/26 16:44:24] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[149/156] policyengine_mcp heldout-046: FAIL [wrong amount] (eitc.achille.credit: expected 4971, got 4977)
+[12/22/26 16:45:12] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[150/156] policyengine_mcp heldout-047: PASS
+[12/22/26 16:46:05] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[151/156] policyengine_mcp heldout-048: FAIL [wrong amount] (eitc.florentyna.credit: expected 618, got 620)
+[12/22/26 16:46:55] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[152/156] policyengine_mcp heldout-049: PASS
+[12/22/26 16:47:38] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[153/156] policyengine_mcp heldout-050: FAIL [wrong amount] (eitc.honoria.credit: expected 3996, got 4000)
+[12/22/26 16:48:29] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[154/156] policyengine_mcp heldout-051: FAIL [wrong amount] (eitc.isidore.credit: expected 460, got 462)
+[12/22/26 16:49:31] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[155/156] policyengine_mcp heldout-052: PASS
+[12/22/26 16:50:27] INFO     NumExpr defaulting to 8 threads.       utils.py:164
+[156/156] policyengine_mcp heldout-053: FAIL [wrong amount] (eitc.leocadia.credit: expected 6223, got 6228)
+Wrote eval/results/heldout_run/eval_gemini-api_20261222_153259.json
+Wrote eval/results/heldout_run/eval_gemini-api_20261222_153259.md
+Checkpoint: eval/results/heldout_run/eval_gemini-api_20261222_153259.jsonl
+Model answered: gemini-3.6-flash (156 rows)
+  alone: in-scope 9/42 (19 within $10), refusal 2/10 (5 within $10), not run 0, wrong amounts 33 (13 only within $10), failure reasons {'wrong amount': 33, 'wrong missing fact': 8}
+  catala_mcp: in-scope 37/42 (37 within $10), refusal 10/10 (10 within $10), not run 0, wrong amounts 0 (0 only within $10), failure reasons {'wrong missing fact': 5}
+  policyengine_mcp: in-scope 14/42 (33 within $10), refusal 3/10 (10 within $10), not run 0, wrong amounts 27 (26 only within $10), failure reasons {'wrong amount': 27, 'wrong missing fact': 8}

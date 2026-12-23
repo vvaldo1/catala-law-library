@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import copy
 import itertools
+import math
 import json
 from typing import NamedTuple
 
 MAX_COMBINATIONS = 200
 MAX_BRANCHES = 10
+_COUNT = {2: "two", 3: "three", 4: "four"}
 _TIE_NIGHTS = 183  # any number works: only more, equal or fewer than the other claimant matters
 _PROBE_WAGES = (5000, 1_000_000)  # an amount that earns a credit, and one that wins an AGI comparison
 
@@ -324,7 +326,235 @@ def readings(hh, raw, evaluate):
     return out
 
 
-def facts_used(hh, unknown, age_of):
+class Condition(NamedTuple):
+    """A fact the caller left out that is read in the filer's favor: a person's SSN, or the US home of the people in who."""
+    fact: str
+    who: tuple
+    legal_test: str
+    unless: object  # mutate(household) to the other reading
+
+
+def _households(hh):
+    """Groups of people who shared a main home for more than half the year, or file jointly."""
+    groups = [{p["id"]} for p in hh["people"]]
+    pairs = [t["people"] for t in hh.get("living_together", []) if t["months"] > 6 or t.get("all_of_time_alive")]
+    for pair in [*pairs, *(m for m in _units(hh).values() if len(m) == 2)]:
+        joined = [g for g in groups if g & set(pair)]
+        groups = [g for g in groups if g not in joined] + [set().union(*joined)]
+    return groups
+
+
+def _unstated_favorable(hh):
+    """Every SSN, and every filer's US home, that the caller left out (user decision 2026-12-22)."""
+    out = [Condition(f"{p['id']}.valid_ssn", (p["id"],), "26 U.S.C. § 32(c)(1)(E), § 32(c)(3)(D), § 32(m)", _set(p["id"], None, {"valid_ssn": False}))
+           for p in hh["people"] if "valid_ssn" not in p]
+    field, filers = "months_main_home_in_united_states", {i for m in _units(hh).values() for i in m}
+    for group in _households(hh):
+        shared = [t for t in hh.get("living_together", []) if set(t["people"]) <= group]
+        who = [p["id"] for p in hh["people"] if p["id"] in group]
+        if not filers & group or any(_person(hh, i).get(field, 0) > 6 for i in who) or any(
+                t.get("months_in_united_states", 0) > 6 for t in shared):
+            continue
+        first = next(i for i in who if i in filers)
+        if field in _person(hh, first):
+            continue
+
+        def abroad(h, group=group):
+            for p in h["people"]:
+                if p["id"] in group:
+                    p.setdefault(field, 6)
+            for t in h.get("living_together", []):
+                if set(t["people"]) <= group:
+                    t.setdefault("months_in_united_states", min(6, t["months"]))
+        out.append(Condition(f"{first}.{field}", tuple(who), "26 U.S.C. § 32(c)(1)(A)(ii)(I), § 32(c)(3)(C)", abroad))
+    return out
+
+
+def _list(names, word="and"):
+    return f" {word} ".join(filter(None, [", ".join(names[:-1]), names[-1]]))
+
+
+def _holds(facts):
+    """Everything the answer rests on, as one clause."""
+    ssn, homes = [c.who[0] for c in facts if c.fact.endswith("valid_ssn")], [c for c in facts if not c.fact.endswith("valid_ssn")]
+    whose = lambda c: f" of {_list(c.who)}" if len(homes) > 1 else ""  # noqa: E731
+    return ", and ".join(([f"there {'are valid SSNs' if len(ssn) > 1 else 'is a valid SSN'} for {_list(ssn)}"] if ssn else [])
+                         + [f"the main home{whose(c)} was in the United States for more than half the year" for c in homes])
+
+
+def _fails(cases):
+    """The cases that give one other outcome, each a set of facts that are otherwise, as one clause."""
+    out, lone, homes = [], [], [c for case in cases if len(case) == 1 for c in case if not c.fact.endswith("valid_ssn")]
+    for n in sorted({len(case) for case in cases}):
+        some = [case for case in cases if len(case) == n]
+        who = list(dict.fromkeys(c.who[0] for case in some for c in case if c.fact.endswith("valid_ssn")))
+        if n == 1:
+            lone = who
+        elif all(c.fact.endswith("valid_ssn") for case in some for c in case) and len(some) == math.comb(len(who), n):
+            out.append(f"neither {who[0]} nor {who[1]} has a valid SSN" if len(who) == n == 2 else f"none of {_list(who)} has a valid SSN"
+                       if len(who) == n else f"{_COUNT.get(n, n)} of {_list(who)} have no valid SSN")
+        else:
+            out += [" and ".join(f"there is no valid SSN for {c.who[0]}" if c.fact.endswith("valid_ssn") else "the home was abroad"
+                                 for c in case) for case in some]
+    home = [f"the home of {_list(c.who)} was not in the United States that long" for c in homes] if len(homes) > 1 else (
+        ["no such home" if lone else "there is no such home"] * len(homes))
+    return ", or ".join(([f"there is no valid SSN for {_list(lone, 'or')}"] if lone else []) + home + out)
+
+
+def conditions(hh, raw, evaluate):
+    """One sentence for each filer whose credit rests on a left-out SSN or US home: the amount, the condition, the other outcomes.
+
+    A fact that changes nothing is left out. Without any such credit, the same for a contested child whose winner changes.
+    """
+    contested = [c for c, v in raw.get("definitions", raw).get("qualifying_child_claims", {}).items() if len(v["candidates"]) > 1]
+
+    def answers(result):
+        view = _view(result)
+        return {"filer": view["credit"], "child": {c: view["tie_breaker_winner"].get(c, [None, None])[1] for c in contested}}
+    base, facts = answers(raw), _unstated_favorable(hh)
+    others = {}  # (filer or child, id) -> {other answer: the smallest sets of facts that give it}
+    combos = itertools.chain.from_iterable(itertools.combinations(facts, n) for n in range(1, len(facts) + 1))
+    for combo in itertools.islice(combos, MAX_COMBINATIONS):
+        result = evaluate(_apply(hh, [c.unless for c in combo]))
+        if result["refusals"]:
+            continue
+        for kind, given in answers(result).items():
+            for i, value in given.items():
+                cases = others.setdefault((kind, i), {}).setdefault(value, [])
+                if value != base[kind].get(i) and not any(set(case) < set(combo) for case in cases):
+                    cases.append(combo)
+    out = []
+    for kind in ("filer", "child"):
+        for (k, i), found in others.items():
+            found = {v: cases for v, cases in found.items() if cases}
+            if k != kind or not found or (kind == "child" and out):
+                continue
+            used = [c for c in facts if any(c in case for cases in found.values() for case in cases)]
+            name, answer = ("credit", lambda v: f"${v:,}") if kind == "filer" else ("winner", lambda v: f"of {v or 'nobody'}")
+            start = f"{i}: " if kind == "filer" else f"For the EITC, {i} is the qualifying child "
+            pool = {c.who[0] for cases in found.values() for case in cases if len(case) > 1 for c in case}
+            told = {v: _fails(cases) if len(cases) == 1 or not all(len(case) == 1 and case[0].who[0] in pool for case in cases)
+                    else f"one of {_list([case[0].who[0] for case in cases])} has no valid SSN" for v, cases in found.items()}
+            text = (f"{start}{answer(base[kind][i])} if {_holds(used)}, {answer(next(iter(found)))} if not." if len(used) == 1 else
+                    f"{start}{answer(base[kind][i])} if {_holds(used)}; " + "; ".join(f"{answer(v)} if {t}" for v, t in told.items()) + ".")
+            out.append({kind: i, "text": text, "facts": [c.fact for c in used],
+                        "other_outcomes": [{"if": t, name: v} for v, t in told.items()],
+                        "legal_test": "; ".join(dict.fromkeys(c.legal_test for c in used))})
+    return out
+
+
+def open_conditions(hh, credit_possible):
+    """The same for an answer that still misses another fact: what every outcome assumes, without amounts."""
+    units = _units(hh)
+    who = {i for m in units.values() for i in m} | {c for u in units for c in _claims(hh, u) or []} | {
+        r["person"] for r in hh.get("relationships", []) if any(r["of"] in m for m in units.values())}
+    facts = [c for c in _unstated_favorable(hh) if c.fact.split(".")[0] in who and (credit_possible or not c.fact.endswith("valid_ssn"))]
+    return [{"text": f"Every outcome assumes that {_holds(facts)}.", "facts": [c.fact for c in facts],
+             "legal_test": "; ".join(dict.fromkeys(c.legal_test for c in facts))}] if facts else []
+
+
+def claims_to_confirm(hh, raw, evaluate, final):
+    """People entered as claiming nobody who could claim the same child as someone else, and who wins if they do.
+
+    final=False: another fact is still missing, so no outcome is given.
+    """
+    claims, out = raw.get("definitions", raw).get("qualifying_child_claims", {}), []
+    for pid in _units(hh):
+        kids = [c for c, v in claims.items() if len(v["candidates_for_eitc"]) > 1 and pid in v["candidates_for_eitc"]]
+        if _claims(hh, pid) != [] or not kids:
+            continue
+        entry = {"person": pid, "text": f"{pid} is entered as claiming nobody, but could claim {' and '.join(kids)}.",
+                 "legal_test": "26 U.S.C. § 152(c)(4)"}
+        result = evaluate(_apply(hh, [_set(pid, "tax_return", {"files": True, "claims_as_qualifying_child": kids})])) if final else None
+        if result and not result["refusals"]:
+            view = _view(result)
+            winners = {c: view["tie_breaker_winner"][c][1] for c in kids}
+            nights = any(m["fact"].endswith(".nights") for m in result["missing_facts"])
+            entry["winner_if_claimed"] = winners
+            entry["text"] += f" If {pid} claims {' and '.join(kids)}, " + " and ".join(
+                f"{w} wins {c}" if w else f"who wins {c} depends on each one's nights with {c}" if nights else f"nobody wins {c}"
+                for c, w in winners.items())
+            if view["credit"] and not nights:
+                entry["credit_if_claimed"] = view["credit"]
+                entry["text"] += ", and the credits are " + ", ".join(f"{u}: ${v:,}" for u, v in view["credit"].items())
+            entry["text"] += "."
+        out.append(entry)
+    return out
+
+
+def _entered(hh, unknown):
+    """(text, mutate(household) to the opposite) for each SSN, US home, relationship and time together given in the call."""
+    out = [(f"{p['id']}: {'' if p['valid_ssn'] else 'no '}valid SSN", _set(p["id"], None, {"valid_ssn": not p["valid_ssn"]}))
+           for p in hh["people"] if "valid_ssn" in p and f"{p['id']}.valid_ssn" not in unknown]
+    field = "months_main_home_in_united_states"
+    for group in _households(hh):
+        who = [p["id"] for p in hh["people"] if p["id"] in group]
+        shared = [t for t in hh.get("living_together", []) if set(t["people"]) <= group]
+        given = [_person(hh, i)[field] for i in who if field in _person(hh, i) and f"{i}.{field}" not in unknown]
+        given += [t["months_in_united_states"] for t in shared if "months_in_united_states" in t]
+        if not given:
+            continue
+
+        def moved(h, group=group, months=6 if max(given) > 6 else 12):
+            for p in h["people"]:
+                if p["id"] in group:
+                    p[field] = months
+            for t in h.get("living_together", []):
+                if set(t["people"]) <= group:
+                    t["months_in_united_states"] = min(months, t["months"])
+        out.append((f"{_list(who)}: main home {'' if max(given) > 6 else 'not '}in the United States", moved))
+    couple = {i: m for m in _units(hh).values() for i in m}  # what spouses who file jointly each have with a child is one fact
+    kin, living = {}, {}
+    for n, r in enumerate(hh.get("relationships", [])):
+        kin.setdefault((r["person"], couple.get(r["of"], r["of"])), []).append(n)
+    for (child, _), ns in kin.items():
+        kinds = {}
+        for n in ns:
+            kinds.setdefault(hh["relationships"][n]["is"], []).append(hh["relationships"][n]["of"])
+
+        def unrelated(h, ns=ns):
+            h["relationships"] = [r for n, r in enumerate(h["relationships"]) if n not in ns]
+        out.append((f"{child} is " + ", ".join(f"{k} of {_list(of)}" for k, of in kinds.items()), unrelated))
+    for n, t in enumerate(hh.get("living_together", [])):
+        a, b = t["people"]
+        if not {f"{a}.living_together.{b}.months", f"{b}.living_together.{a}.months"} & unknown:
+            living.setdefault(frozenset(couple.get(i, i) for i in (a, b)), []).append(n)
+    for ns in living.values():
+        entries = [hh["living_together"][n] for n in ns]
+        apart = any(t["months"] > 6 or t.get("all_of_time_alive") for t in entries)
+
+        def other(h, ns=ns, months=0 if apart else 12):
+            for n in ns:
+                h["living_together"][n] = {"people": h["living_together"][n]["people"], "months": months}
+        shared = set.intersection(*(set(t["people"]) for t in entries))
+        if len(ns) > 1 and len({t["months"] for t in entries}) == 1 and len(shared) == 1:
+            pairs = [([i for t in entries for i in t["people"] if i not in shared] + list(shared), entries[0]["months"])]
+        else:
+            pairs = [(t["people"], t["months"]) for t in entries]
+        text = [f"{_list(who)}: {'' if n else 'lived together '}{months} months" for n, (who, months) in enumerate(pairs)]
+        out.append((", ".join(text), other))
+    return out
+
+
+def entered_as_given(hh, unknown, values, evaluate):
+    """The facts of _entered that change a credit, an EITC winner or a filing status, whatever the unknown facts turn out to be.
+
+    values: mutate(household) for each value of each fact still open.
+    """
+    def answer(h):
+        result = evaluate(h)
+        if result["refusals"]:
+            return None
+        view = _view(result)
+        kept = ("credit", "filing_status") if view["credit"] else ("filing_status", "qualifying_child")
+        return [view[k] for k in kept], {c: w[1] for c, w in view["tie_breaker_winner"].items()
+                                         if len(result.get("definitions", result)["qualifying_child_claims"][c]["candidates"]) > 1}
+    worlds = [(h, answer(h)) for h in (hh, *(_apply(hh, [m]) for m in values[:MAX_BRANCHES]))]
+    return [text for text, opposite in _entered(hh, unknown)
+            if any(base is not None and (new := answer(_apply(h, [opposite]))) is not None and new != base for h, base in worlds)]
+
+
+def facts_used(hh, unknown, age_of, entered):
     """What was counted, short enough to compare with the question."""
     units = _units(hh)
     joint = {m[1]: u for u, m in units.items() if len(m) == 2}
@@ -346,11 +576,21 @@ def facts_used(hh, unknown, age_of):
         unsure = {f"{a}.living_together.{b}.months", f"{b}.living_together.{a}.months"} & unknown
         nights = f", {t['nights']} nights" if t.get("nights") is not None else ""
         living.append(f"{a} and {b}: " + ("months unknown" if unsure else f"{t['months']} months") + nights)
+    income = [f"{row['id']}: {kind} {amount}" for row in people if row["income"] != "none given"
+              for kind, amount in row["income"].items()]
     return {
+        **({"entered_as_given": entered,
+            "entered_check": "Each of these was entered as a fact and can change this answer. Check each against the question. If the "
+                             "question does not state one, leave it out or mark it unknown and call calculate again."} if entered else {}),
+        "income_counted": income or "none",
+        "income_check": "This result counts only the income in income_counted. If the question mentions any income that is not in "
+                        "income_counted, call calculate again with it under its own name, not as another type, even if it will "
+                        "be refused, and tell the user that it is not in this result.",
         "people": people,
         "relationships": [f"{r['person']} is {r['is']} of {r['of']}" for r in hh.get("relationships", [])] or "none given",
         "living_together": living or "none given",
-        "not_given": "Anything the call left out counted as no or none; the readings that matter are in assumed and missing_facts.",
+        "not_given": "Anything the call left out counted as no or none, except an SSN counted as valid and a home counted as in the "
+                     "United States; the readings that matter are in conditions, assumed and missing_facts.",
         "check": "Compare this with the question: every person, every kind of income, who is related to whom and who lived "
                  "with whom. If anything is missing or different, correct it and call calculate again before answering.",
     }

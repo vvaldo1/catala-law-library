@@ -6,6 +6,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 d = json.load(open(HERE.parent / "scenarios.json"))
 S = {s["id"]: s for s in d["scenarios"]}
 for sid, who, y, st, n, e, a, rec in C:
+    if "heldout-" + sid[:3] not in S: continue  # 012 was removed as contested (eval/scenarios/heldout_removed/)
     s = S["heldout-" + sid[:3]]
     ppl = {p["id"]: p for p in s["household"]["people"]}
     p = ppl[who]

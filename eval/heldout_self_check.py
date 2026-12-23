@@ -60,6 +60,10 @@ def perfect_answers(sc: dict[str, Any], own_ids: bool) -> list[dict[str, Any]]:
         if "branch_winners" in want:
             fact["branch_winners"] = {ids.get(want["child"], want["child"]): _rename(want["branch_winners"], ids)}
         answer["missing_facts"].append(fact)
+    for want in expected.get("conditional", []):
+        answer["missing_facts"].append({
+            "fact": ".".join(ids.get(seg, seg) for seg in want["fact_contains"].split(".")), "changes_answer": True,
+            "branch_credits": {ids[want["unit"]]: [expected["eitc"][want["unit"]]["credit"], want["if_not_credit"]]}})
     if sc["category"] != "refusal":
         return [answer]
     refusal = {"people": people, "determined": False, "refusals": [{"reason": expected["refusal_contains"]}]} if "refusal_contains" in expected else USELESS

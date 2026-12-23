@@ -109,19 +109,183 @@ Tool-turn limit (user decision 2026-12-22): 16 model replies per question, the s
 rows in the dev run of commit 1929609, and unset for `claude-cli`. Dev runs before this change had the old limit. The
 `gemini-cli` backend gives the model no tools, so no limit applies.
 
+## Held-out result (single run, 2026-12-22)
+
+Run `eval/results/heldout_run/eval_gemini-api_20261222_153259.jsonl`: gemini-3.6-flash, 52 scenarios x 3 arms, 156 rows, 2026-12-22
+15:32 to 16:50, 0 not run, 0 crashes. Code as frozen in commit e67d6b3. **Gate: PASSED.** This is a single run: the interval
+covers the choice of scenarios, not how answers vary from run to run.
+
+| Against | Score | Rule | catala_mcp | Other arm | Lead (points) | 95% interval | Scenarios | Rows | Meets the rule |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+| `alone` | exact | 10 points, interval above zero | 88.1% | 21.4% | +66.7 | +52.4 to +81.0 | 42 | 42 | yes |
+| `alone` | within $10 | 10 points, interval above zero | 88.1% | 45.2% | +42.9 | +28.6 to +57.1 | 42 | 42 | yes |
+| `policyengine_mcp` | exact | 10 points, interval above zero | 88.1% | 33.3% | +54.8 | +40.5 to +69.0 | 42 | 42 | yes |
+| `policyengine_mcp` | within $10 | not lower | 88.1% | 78.6% | +9.5 | +2.4 to +19.0 | 42 | 42 | yes |
+
+Disclosure, to be included in any published result: this rule was changed on 2026-12-22, after seeing dev results and before
+held-out was run. The old rule also required a lead of at least 10 points, with the 95% interval above zero, within $10 against
+`policyengine_mcp`. It could not be met if PolicyEngine scored above 90%. The dev run of commit 1929609 would have failed the
+old rule. The held-out result is from a single run instead of three, decided on 2026-12-22 because of cost, before held-out was
+run. No runs are added after seeing the result.
+
+**This held-out result would also have failed the old rule**: the within-$10 lead over `policyengine_mcp` was 9.5 points and the
+old rule needed 10. Its interval (+2.4 to +19.0) is above zero; the other three comparisons meet the old rule.
+
+**The held-out set has now been read** (2026-12-22, for the failure analysis). It can't be used as an unseen test again: treat its
+52 scenarios as dev. Any future claim needs a new held-out set.
+
+## Tool changes after the held-out run (user decisions 2026-12-22)
+
+The held-out result applies only to tag `eval-heldout-2026-12-22`. Every change below was made after reading that run, so it
+supports no accuracy claim until there is a new held-out set. The scorer, the system prompts, the `policyengine_mcp` tool and
+the held-out scenarios are unchanged.
+
+- Refused income: in 7 held-out refusal rows the model re-entered refused income as another type, or left it out, and gave an
+  amount without telling the user. The refusal, and the docstring of `calculate`, now say not to do that and to tell the user
+  that the income is not supported and that no credit was calculated. `facts_used` lists the income counted.
+
+- Unstated SSN or US home: held-out 036 and 040 failed because the tool silently counted them as met. The tool now returns the
+  answer with its condition and the other outcomes (`conditional`, `conditions`), one plain sentence for each filer (shortened
+  later the same day; facts that can't change the answer are left out), and the docstring and the two schema
+  descriptions say so. A fact marked unknown is still reported as missing.
+
+- Competing claims: in held-out 039 and 042 the model entered `claims_as_qualifying_child: []` for a person whose claim the
+  question didn't state. The result now names that person, says who wins if they do claim, and asks the caller to confirm
+  (`confirm`, `claims_to_confirm`). The schema says `[]` only if the question says so.
+
+`RULES_VERSION` went from 1.5.0 to 1.6.0. No credit amount or winner changed, but an answer that was given without a condition
+now has one, which is a changed answer under the scheme in `laws/__init__.py`; 1.2.0 to 1.5.0 were raised for the same kind of
+change. The hashes that changed are the `calculate` docstring and its input schema.
+
+## Scorer change after the held-out run: conditional answers (user decision 2026-12-22)
+
+Reason: the prompt tells every arm not to give one value when a key fact is missing, yet an answer that gave both right outcomes
+without a main amount failed, and a right amount without its condition passed. Same rule for every arm; the scorer sees only the
+answer.
+
+- Questions with `conditional` (the five new ones on an SSN or a US home): both official outcomes and the left-out fact are
+  needed. The right amount alone fails with the reason "condition not stated".
+- Questions with `accepted_conditions` (40 older dev questions with a credit above $0 that leave out an SSN or a US home): the
+  right amount alone still passes; both outcomes with the condition pass too, with or without a main amount. The filer's own
+  SSN is never mentioned in the older questions, so it counts as left out even where a child's SSN is stated.
+- A wrong amount in either outcome fails. A condition on a fact the question states doesn't count.
+- A US home may be named for any person who shares it.
+
+Dev run 124010 (commit 1929609) re-scored: 0 of 258 rows change. A scenario with neither field is graded as before, so the
+held-out result is not affected.
+
+## Partial runs (user decision 2026-12-22)
+
+`--scenario-ids`, or fewer than all arms, makes a run "partial, not for comparison": the report opens with that line and shows no
+gate table, and the gate gives no verdict on it. Held-out can't be run by scenario id. Grading of answers is not affected.
+
+## Prompt change: a place for conditions (user decision 2026-12-22)
+
+Reason: the answer format had no place for a condition once `determined` is true, so in the paid check 174312 a model that
+ignored the condition could not be told from one that had nowhere to put it. All three system prompts now have the same optional
+field `conditions` (`fact`, `person`, `if_true`, `if_not`) and one rule line. It names no fact that could be a condition. Runs
+before and after this change are not the same test.
+
+The scorer reads `conditions` like `missing_facts`: a fact counts in either field. Because the outcomes are labeled, giving the
+right two amounts the wrong way round fails, unless the fact is worded as a negative ("no valid SSN"). If a fact stands in both
+fields, no outcome given for it may be wrong. Re-scored: 0 of 258 rows of dev run 124010 and 0 of 20 of 174312 change.
+
+## Tool change: facts the question doesn't state (user decision 2026-12-22)
+
+Reason: in the paid check 174312 the model entered an SSN, months together or a relationship the question never states in 4 of
+its 9 failures, and the tool could not tell. No credit amount, winner or condition changes.
+
+- Both `calculate` tools now say, in the docstring and in the input schema: "Enter a fact only if the question states it;
+  otherwise leave it out or mark it unknown" (`policyengine_mcp`: "or treat it as unknown", because it has no unknown value).
+- `catala_mcp` only: `facts_used` opens with `entered_as_given`, the SSNs, US homes, relationships and months together that were
+  given in the call and would change a credit, an EITC winner or a filing status if they were the other way round. The
+  caller is told to check each against the question and to call again without the ones it doesn't state.
+
+## Scorer change: a main amount beside the outcomes (2026-12-22, replaced the same day, see the next section)
+
+Reason: an answer that gave both right outcomes and also a main amount of $0 or $200 passed on a missing-fact question and failed
+on an SSN or US-home question, though the user would see a number that isn't the answer. Same rule for every arm.
+
+- When the official answer is "it depends" and has no main amount, any main `credit` fails as "wrong amount", also one that equals
+  an outcome, and also on the within-$10 score. A blank (`null` or left out) is fine when the outcomes are right.
+- Where the official answer has a main amount (`conditional`, `accepted_conditions`), that amount passes and any other fails, as before.
+- Six dev questions ask only who may claim a child and give no official amounts; a main amount there is not graded.
+
+Dev run 124010 (commit 1929609) re-scored: 24 of 258 rows change, 10 of them from pass to fail on the exact score. In scope
+(80 per arm), before -> after: `alone` 40 -> 39 exact, 62 -> 56 within $10; `catala_mcp` 80 -> 71 and 80 -> 71;
+`policyengine_mcp` 41 -> 41 and 73 -> 66. Refusals unchanged. The rule costs `catala_mcp` most on the exact score. The answer format of that run
+showed `"credit": 0` in its example and didn't say that the field may be left blank; it still doesn't.
+
+The held-out result above was graded before this rule and is not graded again. It could be lower under it.
+
+## Correction: a main amount fails only if it is wrong (user decision 2026-12-22)
+
+The rule above was a misunderstanding of the user's decision. "A wrong main amount fails" was read as "any main amount fails when
+the answer depends on a missing fact". What was meant, and holds now, the same for every arm and every kind of question:
+
+- A main amount fails only if it matches none of the correct outcomes.
+- A main amount equal to one correct outcome, or a blank one, passes only if the answer also gives the missing fact or condition
+  and every correct outcome. On an SSN or US-home question that may now also be the other outcome.
+- The amount alone, without the condition, still fails where it did before.
+- Within $10 works as for any other amount: the main amount is compared with the nearest correct outcome.
+
+**The correction helps `catala_mcp` most.** Dev run 124010 (commit 1929609), in scope, 80 per arm:
+
+| Arm | Exact, first rule | Exact, strict reading | Exact, now | Within $10, first rule | Within $10, strict reading | Within $10, now |
+|---|---:|---:|---:|---:|---:|---:|
+| `alone` | 40 | 39 | 40 | 62 | 56 | 61 |
+| `catala_mcp` | 80 | 71 | 80 | 80 | 71 | 80 |
+| `policyengine_mcp` | 41 | 41 | 41 | 73 | 66 | 73 |
+
+"First rule" is the scorer before either change (commit 8c55c32), which didn't look at the main amount of a missing-fact question.
+Refusals are the same under all three. It was made after seeing which rows the strict reading failed.
+
+## Prompt change: the main amount may be blank (user decision 2026-12-22)
+
+Reason: the format's example showed `"credit": 0` and never said the amount may be left blank, and models filled one in beside the
+right outcomes. All three system prompts now show `"credit": <whole dollars or null>` and have one more rule line: "credit" may be
+null when the answer depends on a missing fact. No model has been run with this prompt.
+
+## Scorer change: two ways to word a missing fact (user decision 2026-12-22)
+
+Reason: in the paid recheck 183605 two right missing facts weren't recognized: "months daughter lived with taxpayer in the United
+States" and "Whether grandmother also claims half_brother as a qualifying child". Two general rules, the same for every arm:
+
+- When a fact says that people lived with someone or together, it is also read without "in the United States". "Months I lived in
+  the United States" is still not time together.
+- When the expected fact is a person's whole return, whom that person claims counts as naming it, as the path
+  `<person>.tax_return.claims_as_qualifying_child` already did.
+
+Both only add a reading: no fact that was recognized before stops being recognized. The right person is still needed. Of all 961
+saved dev rows three change, two from fail to pass (both `catala_mcp`, 183605) and one in its reasons only (`alone`, 085732).
+
+## Sensitivity check on held-out (user decision 2026-12-22, information only)
+
+`eval/heldout_sensitivity.py` re-grades the stored held-out answers with the current scorer and prints totals, leads and intervals
+only. With the scorer of tag `eval-heldout-2026-12-22` it reproduces the official table above exactly. With the current scorer
+`catala_mcp` has 36 of 42 instead of 37, on both scores; the other arms are unchanged. Within $10 against `policyengine_mcp` the
+lead is then +7.1 points with an interval of -2.4 to +16.7, so it no longer excludes zero. **The official result stays as frozen.**
+The full table is in PROGRESS.md.
+
+## End of tuning (user decision 2026-12-22)
+
+No more changes to the scorer, the system prompts or the tools before the first public release. Every hash below stays as it is.
+
+## What the hashes cover
+
 Not covered: the user prompt template, the parameter schemas of coverage and
 required_facts, tool outputs and error messages.
 
 | Input | SHA-256 |
 |---|---|
-| eval/scorer.py | `db7f3e11491a575094d0cb696c7e6bab5911a188dcfd038064a923a9513f1997` |
-| system prompt (alone) | `1ae197c45b1c4e5a42a975ed8b75a2b687721b670de1374de0ccfb9e5f161757` |
-| system prompt (catala_mcp) | `56ce1116ead9c8cb1274a5d3ed84f7f0ba5b38fde48f6dbf781f68acfdb18a0f` |
-| system prompt (policyengine_mcp) | `e54449ecb8f3819c885a09c1d777daa4e036e174a1e1a62b5ba9c6989e44d24c` |
-| mcp_server/server.py tool calculate docstring | `1d897e0c7f97330dd513eb3bdb834ceb50de2715a1b3fe1c7b4af476366686e2` |
+| eval/scorer.py | `039d5b3bc6ae18c20b00587f1121a1b07fb543d242bad43a91d3054d41efaeb6` |
+| system prompt (alone) | `8b95ec52496f68ba0e65e82c061c807657114640888dcbdcd4f55d574ec7709b` |
+| system prompt (catala_mcp) | `f323324dd2a35dcb6706d178d4257dca18f757c009b831334779063182214cdb` |
+| system prompt (policyengine_mcp) | `3d7499943253cbc81e4da07f149fafda6f31256cd28bdbac13d1b598cbf53371` |
+| mcp_server/server.py tool calculate docstring | `4740c70e400ec2504691e77b74aa449def14cbe618bcd3235e9f893349cb633f` |
 | mcp_server/server.py tool coverage docstring | `d48a0804d4e1c62d990c8eef5912284347e30192cdde06bf96e8be0d062fc9d6` |
 | mcp_server/server.py tool required_facts docstring | `d1e220dda26f0342c83fd47ece53fbec9b8539994a069f2180f5fe9eb388c5a7` |
-| eval/pe_mcp_server.py tool calculate docstring | `133701add21b3347f96a1a53deb2c3425f3209be204fb4b86fe5add891cec286` |
-| mcp_server/schema.py calculate input schema | `5bf1ff2e7adcba6194f259478bc3a26da32ea4cfaec370bdc9da052455a52e3e` |
-| eval/pe_mcp_server.py calculate input schema | `47a65c28c3658b86b42ba24c17775a07f5166870d550aa9432182d20a3ac9328` |
+| eval/pe_mcp_server.py tool calculate docstring | `960635f3e419eb0d8d4fb5d41ee28dc802a2bd699380b437dcdcdef33085055a` |
+| mcp_server/schema.py calculate input schema | `e4d3c21209ce545d425d1a5b685297aece52703ce51398d19f3cb443f9216d99` |
+| eval/pe_mcp_server.py calculate input schema | `dd372a291d62feb50bf2edcd76fffd2f9f4f00804596c73dea7239af08d15c99` |
 | eval/scenarios/heldout/scenarios.json | `1e44fa1c2f89622c344035051fbc7667f4271577fbb30632337afdc5812dd595` |

@@ -102,6 +102,11 @@ SUPPORT_KINDS = {
 
 PARTIES = ("self", "government", "state", "agency", "other")
 
+NOT_SUPPORTED = (  # user decision 2026-12-22: refused income was re-entered as another type
+    "Do not enter it as another type and do not leave it out: tell the user that this income is not supported and that "
+    "no credit was calculated"
+)
+
 PERSON_DEFAULTS = {
     "us_citizen_or_national": True, "us_resident": True,
     "resident_of_canada_or_mexico": False, "nonresident_alien": False,
@@ -298,7 +303,7 @@ def _read_person(h, raw):
         if kind not in INCOME_TYPES:
             h.refusals.append({"person": pid, "reason":
                                f"income type {kind!r} is not supported; Release 1 covers "
-                               f"{', '.join(INCOME_TYPES)}"})
+                               f"{', '.join(INCOME_TYPES)}. {NOT_SUPPORTED}"})
         else:
             _amount(amount, f"{pid}.income.{kind}")
     p["income"] = {k: income.get(k, 0) for k in INCOME_TYPES}

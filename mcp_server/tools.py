@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 
 from laws import COVERAGE, RULES_VERSION
 from laws.federal.definitions import evaluate_definitions
@@ -1176,15 +1177,43 @@ def calculate(
     reported = {m["fact"] for m in missing_entries} | combined
     readings = [a for a in unstated.readings(hh, raw, lambda h: _eval_programs(h, req_programs, period))
                 if a["fact"] not in reported and a["fact"] not in {u["fact"] for u in explicit_unknowns}]
-    out["facts_used"] = unstated.facts_used(hh, {u["fact"] for u in explicit_unknowns}, age_of)
+    unknown = {u["fact"] for u in explicit_unknowns}
+    open_values = [m for g in [*open_gaps, *marked, *native, *spouse_gaps] for _, m in g.values]
+    entered = unstated.entered_as_given(hh, unknown, open_values, lambda h: _eval_programs(h, req_programs, period))
+    out["facts_used"] = unstated.facts_used(hh, unknown, age_of, entered)
     out["programs"] = formatted
     out["citations"] = citations
     out["status"] = "calculated"
     out["assumed"] = _filter_assumed(list(raw["assumed"]), masked) + _unstated_child_facts(household) + settled + married + custody_notes + readings
     out["missing_facts"] = missing_entries
     out["determined"] = determined
+    opening: dict = {}
     if determined:
-        return out
+        conditions = unstated.conditions(hh, raw, lambda h: _eval_programs(h, req_programs, period))
+    else:
+        amounts = json.dumps([raw.get("eitc", {}), missing_entries])
+        open_ended = any(m["changes_answer"] and not m["branches"] for m in missing_entries)
+        conditions = unstated.open_conditions(hh, open_ended or re.search(r'"credit": [1-9]', amounts)) if "eitc" in req_programs else []
+    if conditions:
+        opening = {
+            "conditional": "This answer is conditional. The call left out what conditions names, so it was counted in the filer's "
+                           "favor. If the question states it, add it and call calculate again. If it does not, give the user "
+                           "the whole sentence in conditions: the answer, the condition and the other outcome.",
+            "conditions": conditions,
+        }
+        for c in conditions:
+            if "filer" in c:
+                formatted["eitc"]["units"][c["filer"]]["credit_condition"] = c["text"]
+    to_confirm = unstated.claims_to_confirm(hh, raw, lambda h: _eval_programs(h, req_programs, period), determined)
+    if to_confirm:
+        opening = {
+            "confirm": "Check that the question actually says that each person in claims_to_confirm claims nobody. If it does not "
+                       "say so, leave claims_as_qualifying_child out for that person and call calculate again.",
+            "claims_to_confirm": to_confirm,
+            **opening,
+        }
+    if determined:
+        return {**opening, **out}
     named = [m["fact"] for m in missing_entries if m["changes_answer"]] or [
         m["fact"] for m in missing_entries if not m["fact"].endswith(".support_received")]
     facts = list(dict.fromkeys(f for fact in named for f in fact.split(" and ")))
@@ -1193,5 +1222,6 @@ def calculate(
                      "them, add them and call calculate again. If it does not, say what is missing and give every outcome "
                      "listed in missing_facts; do not choose one.",
         "missing_facts": out.pop("missing_facts"),
+        **opening,
         **out,
     }

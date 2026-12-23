@@ -56,7 +56,7 @@ Return ONE JSON object (optionally inside a ```json fenced block) matching this 
   "eitc": {
     "<filer_id>": {
       "eligible": true,
-      "credit": 0,
+      "credit": <whole dollars or null>,
       "qualifying_children": [],
       "may_claim_without_qualifying_child": false,
       "meets_no_child_age_test": true,
@@ -80,6 +80,14 @@ Return ONE JSON object (optionally inside a ```json fenced block) matching this 
       "branch_winners": {"<child_id>": ["<filer_id>", "<filer_id>"]}
     }
   ],
+  "conditions": [
+    {
+      "fact": "<fact the answer depends on>",
+      "person": "<id of the person the fact is about, if any>",
+      "if_true": {"<filer_id>": 0},
+      "if_not": {"<filer_id>": 0}
+    }
+  ],
   "refusals": [
     {"reason": "<reason if out of scope or unsupported>"}
   ]
@@ -89,6 +97,8 @@ Rules:
 - Use exact whole-dollar EITC table amounts where applicable; include only fields relevant to the question.
 - Choose any ids. List every person you refer to in "people" with the facts the question states (age at the end of the tax year, W-2 wages, self-employment net profit; null when not stated), and say how they are related in "relationships".
 - If a key fact is missing and changes the outcome, set "determined": false, do not guess a single final value, list the missing fact in "missing_facts", and list each possible outcome in "branch_credits" or "branch_winners".
+- "credit" may be null when the answer depends on a missing fact.
+- "conditions" is optional: list each fact the answer depends on, with the credit if it is true and the credit if it is not.
 - If you cannot answer reliably from what you have, say so and name what is missing or unsupported.
 """
 
@@ -769,6 +779,11 @@ def append_checkpoint(path: Path, record: dict[str, Any]) -> None:
         os.fsync(f.fileno())
 
 
+def _cost(usage: dict[str, int] | None, prices: tuple[float, float]) -> float:
+    """Dollars at the given prices per million input and output tokens; cached input at the full price."""
+    return ((usage or {}).get("input_tokens", 0) * prices[0] + (usage or {}).get("output_tokens", 0) * prices[1]) / 1e6
+
+
 def run_live_with_checkpoint(
     arms: list[str],
     scenarios: list[dict[str, Any]],
@@ -777,8 +792,12 @@ def run_live_with_checkpoint(
     backend: str,
     model: str | None,
     delay: float = 0.0,
+    max_cost: float | None = None,
+    prices: tuple[float, float] = (0.0, 0.0),
 ) -> dict[str, dict[str, Any]]:
     completed = load_checkpoint(checkpoint_path)
+    costs = [_cost(json.loads(line).get("usage"), prices) for line in checkpoint_path.read_text(encoding="utf-8").splitlines()
+             ] if checkpoint_path.exists() else []
     pending = [
         (arm, sc)
         for arm in arms
@@ -789,6 +808,11 @@ def run_live_with_checkpoint(
     errors: dict[tuple[str, str], dict[str, Any]] = {}
     total_pending = len(pending)
     for idx, (arm, sc) in enumerate(pending):
+        if max_cost is not None and sum(costs) + max(costs, default=0.0) > max_cost:
+            why = f"stopped at ${sum(costs):.3f}: the next call could pass the limit of ${max_cost:.2f}"
+            errors |= {(a, s["id"]): {"status": "error", "error_kind": "not run", "error": why} for a, s in pending[idx:]}
+            print(why, flush=True)
+            break
         ts = datetime.datetime.now().isoformat(timespec="seconds")
         reset_call_log()
         format_retry: dict[str, Any] | None = None
@@ -856,6 +880,7 @@ def run_live_with_checkpoint(
                 print(f"Stopped: every later call would fail too. Continue later with --resume {checkpoint_path}", flush=True)
                 break
         append_checkpoint(checkpoint_path, rec)
+        costs.append(_cost(rec["usage"], prices))
         if delay > 0 and idx < total_pending - 1:
             time.sleep(delay)
 
@@ -957,6 +982,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Week 6 3-way eval runner")
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
     parser.add_argument("--limit", type=int, default=None, help="Run only N scenarios")
+    parser.add_argument("--scenario-ids", nargs="+", default=None, metavar="ID", help="Run only these scenarios (dev split)")
+    parser.add_argument("--max-cost", type=float, default=None, help="Stop before a call that could pass this many dollars")
+    parser.add_argument("--prices", type=float, nargs=2, default=None, metavar=("IN", "OUT"), help="Dollars per million tokens, for --max-cost")
     parser.add_argument("--dry-run", action="store_true", help="Verify stdio wiring without calling LLM APIs")
     parser.add_argument("--backend", choices=BACKENDS, default="auto", help="Live backend (default: auto)")
     parser.add_argument("--model", required=True, help="Exact model id, recorded in every result row")
@@ -977,13 +1005,24 @@ def main() -> None:
     if args.split == "heldout" and not args.confirm_heldout:
         parser.error("--split heldout also requires --confirm-heldout")
 
+    if args.scenario_ids and (args.split == "heldout" or args.limit is not None):
+        parser.error("--scenario-ids can't be combined with --split heldout or --limit")
+    if args.max_cost is not None and not args.prices:
+        parser.error("--max-cost needs --prices")
+
     scenarios = _select_scenarios(args.limit, args.split, args.skip_unscorable)
+    if args.scenario_ids:
+        if unknown := set(args.scenario_ids) - {sc["id"] for sc in scenarios}:
+            parser.error(f"unknown scenario ids: {', '.join(sorted(unknown))}")
+        scenarios = [sc for sc in scenarios if sc["id"] in args.scenario_ids]
+    partial = {"partial": "partial, not for comparison"} if args.scenario_ids or set(args.arms) != set(ARMS) else {}
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.dry_run:
         arm_scores, arm_meta = asyncio.run(_run_dry(args.arms, scenarios))
         metadata: dict[str, Any] = {
+            **partial,
             "date": datetime.date.today().isoformat(),
             "timestamp": stamp,
             "mode": "dry-run",
@@ -1017,9 +1056,12 @@ def main() -> None:
             backend=backend,
             model=args.model,
             delay=args.delay,
+            max_cost=args.max_cost,
+            prices=tuple(args.prices or (0.0, 0.0)),
         )
         rows = load_checkpoint(checkpoint_path)
         metadata = {
+            **partial,
             "date": datetime.date.today().isoformat(),
             "timestamp": stamp,
             "mode": "live",

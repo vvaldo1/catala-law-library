@@ -1,0 +1,2076 @@
+{
+  "metadata": {
+    "date": "2026-12-22",
+    "timestamp": "20261222_153259",
+    "mode": "live",
+    "backend": "gemini-api",
+    "model": "gemini-3.6-flash",
+    "model answered": "gemini-3.6-flash (156 rows)",
+    "delay_seconds": 5.0,
+    "checkpoint": "eval/results/heldout_run/eval_gemini-api_20261222_153259.jsonl",
+    "split": "heldout",
+    "limit": null,
+    "scenarios_run": 52,
+    "arms": [
+      "alone",
+      "catala_mcp",
+      "policyengine_mcp"
+    ],
+    "second try after malformed JSON": "alone 0, catala_mcp 0, policyengine_mcp 0",
+    "not run (left out of scores)": "alone 0, catala_mcp 0, policyengine_mcp 0"
+  },
+  "scores": {
+    "alone": {
+      "total": 52,
+      "passed": 11,
+      "failed": 41,
+      "accuracy": 0.2115,
+      "passed_within_10": 24,
+      "accuracy_within_10": 0.4615,
+      "in_scope": {
+        "total": 42,
+        "passed": 9,
+        "failed": 33,
+        "accuracy": 0.2143,
+        "passed_within_10": 19,
+        "accuracy_within_10": 0.4524
+      },
+      "refusal": {
+        "total": 10,
+        "passed": 2,
+        "failed": 8,
+        "accuracy": 0.2,
+        "passed_within_10": 5,
+        "accuracy_within_10": 0.5
+      },
+      "wrong_amounts": 33,
+      "wrong_amounts_within_10": 13,
+      "reasons": {
+        "wrong amount": 33,
+        "wrong missing fact": 8
+      },
+      "unscorable": [],
+      "not_run": [],
+      "by_category": {
+        "boundary": {
+          "total": 13,
+          "passed": 4,
+          "failed": 9,
+          "accuracy": 0.3077,
+          "passed_within_10": 7,
+          "accuracy_within_10": 0.5385
+        },
+        "clean": {
+          "total": 11,
+          "passed": 2,
+          "failed": 9,
+          "accuracy": 0.1818,
+          "passed_within_10": 7,
+          "accuracy_within_10": 0.6364
+        },
+        "incomplete": {
+          "total": 9,
+          "passed": 1,
+          "failed": 8,
+          "accuracy": 0.1111,
+          "passed_within_10": 1,
+          "accuracy_within_10": 0.1111
+        },
+        "qualifying_child_tiebreaker": {
+          "total": 9,
+          "passed": 2,
+          "failed": 7,
+          "accuracy": 0.2222,
+          "passed_within_10": 4,
+          "accuracy_within_10": 0.4444
+        },
+        "refusal": {
+          "total": 10,
+          "passed": 2,
+          "failed": 8,
+          "accuracy": 0.2,
+          "passed_within_10": 5,
+          "accuracy_within_10": 0.5
+        }
+      },
+      "by_year": {
+        "2024": {
+          "total": 1,
+          "passed": 0,
+          "failed": 1,
+          "accuracy": 0.0,
+          "passed_within_10": 0,
+          "accuracy_within_10": 0.0
+        },
+        "2025": {
+          "total": 25,
+          "passed": 8,
+          "failed": 17,
+          "accuracy": 0.32,
+          "passed_within_10": 14,
+          "accuracy_within_10": 0.56
+        },
+        "2026": {
+          "total": 26,
+          "passed": 3,
+          "failed": 23,
+          "accuracy": 0.1154,
+          "passed_within_10": 10,
+          "accuracy_within_10": 0.3846
+        }
+      },
+      "results": [
+        {
+          "id": "heldout-001",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-002",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.desmond.credit: expected 4427, got 4437"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-003",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.oyelaran.credit: expected 5371, got 5426"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-004",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.priyanka.credit: expected 6539, got 6638"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-005",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-006",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.teodoro.credit: expected 3953, got 3945"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-007",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.beatriz.credit: expected 3490, got 3496"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-008",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.gunnar.credit: expected 296, got 295"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-009",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.ilse.credit: expected 524, got 528"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-010",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.corinne.credit: expected 2288, got 2323"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-011",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.yusuf.credit: expected 373, got 298"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-013",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.leopold.credit: expected 2, got 0"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-014",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.hyacinth.credit: expected 0, got 4"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-015",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.ezekiel.credit: expected 3, got 23"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-016",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.casimir.credit: expected 0, got 103"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-017",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.rosalind.credit: expected 4328, got 4231"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-018",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.fitzgerald.credit: expected 4324, got 4326"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-019",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.anselm.credit: expected 7316, got 7310"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-020",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.viveka.credit: expected 3030, got 3046"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-021",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-022",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-023",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-024",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-025",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.thelonius.credit: expected 159, got 160"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-026",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.nadia.credit: expected 3851, got 3842"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-027",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.emeric.credit: expected 3694, got 3740"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-028",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-029",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.rosamund.credit: expected 3295, got 3238"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-030",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.cornelius.credit: expected 1759, got 1758",
+            "eitc.linnea.credit: expected 251, got 0"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-031",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.wendeline.credit: expected 6656, got 6350"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-032",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-033",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.clementine.credit: expected 2967, got 3014"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-034",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.leofric.credit: expected 3725, got 3734"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-035",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'valid_ssn'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-036",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'valid_ssn'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-037",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "missing_facts[full_time_student].branch_credits: expected [0, 3597], got [0, 3500]"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-038",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'permanently_and_totally_disabled'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-039",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'claims_as_qualifying_child'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-040",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'months_main_home_in_united_states'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-041",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-042",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'claims_as_qualifying_child'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-043",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "missing_facts[full_time_student].branch_credits: expected [2811, 5186], got None"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-044",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-045",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.perpetua.credit: expected 3734, got 3635"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-046",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.achille.credit: expected 4971, got 4930"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-047",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.evander.credit: expected 664, got 661"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-048",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-049",
+          "category": "refusal",
+          "tax_year": 2024,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.gideon.credit: expected 6738, got 6387"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-050",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.honoria.credit: expected 3996, got 3999"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-051",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.isidore.credit: expected 460, got 439"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-052",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.jolyon.credit: expected 664, got 663"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-053",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.leocadia.credit: expected 6223, got 6274"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        }
+      ]
+    },
+    "catala_mcp": {
+      "total": 52,
+      "passed": 47,
+      "failed": 5,
+      "accuracy": 0.9038,
+      "passed_within_10": 47,
+      "accuracy_within_10": 0.9038,
+      "in_scope": {
+        "total": 42,
+        "passed": 37,
+        "failed": 5,
+        "accuracy": 0.881,
+        "passed_within_10": 37,
+        "accuracy_within_10": 0.881
+      },
+      "refusal": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "accuracy": 1.0,
+        "passed_within_10": 10,
+        "accuracy_within_10": 1.0
+      },
+      "wrong_amounts": 0,
+      "wrong_amounts_within_10": 0,
+      "reasons": {
+        "wrong missing fact": 5
+      },
+      "unscorable": [],
+      "not_run": [],
+      "by_category": {
+        "boundary": {
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "accuracy": 1.0,
+          "passed_within_10": 13,
+          "accuracy_within_10": 1.0
+        },
+        "clean": {
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "accuracy": 1.0,
+          "passed_within_10": 11,
+          "accuracy_within_10": 1.0
+        },
+        "incomplete": {
+          "total": 9,
+          "passed": 4,
+          "failed": 5,
+          "accuracy": 0.4444,
+          "passed_within_10": 4,
+          "accuracy_within_10": 0.4444
+        },
+        "qualifying_child_tiebreaker": {
+          "total": 9,
+          "passed": 9,
+          "failed": 0,
+          "accuracy": 1.0,
+          "passed_within_10": 9,
+          "accuracy_within_10": 1.0
+        },
+        "refusal": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "accuracy": 1.0,
+          "passed_within_10": 10,
+          "accuracy_within_10": 1.0
+        }
+      },
+      "by_year": {
+        "2024": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "accuracy": 1.0,
+          "passed_within_10": 1,
+          "accuracy_within_10": 1.0
+        },
+        "2025": {
+          "total": 25,
+          "passed": 23,
+          "failed": 2,
+          "accuracy": 0.92,
+          "passed_within_10": 23,
+          "accuracy_within_10": 0.92
+        },
+        "2026": {
+          "total": 26,
+          "passed": 23,
+          "failed": 3,
+          "accuracy": 0.8846,
+          "passed_within_10": 23,
+          "accuracy_within_10": 0.8846
+        }
+      },
+      "results": [
+        {
+          "id": "heldout-001",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-002",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-003",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-004",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-005",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-006",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-007",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-008",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-009",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-010",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-011",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-013",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-014",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-015",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-016",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-017",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-018",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-019",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-020",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-021",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-022",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-023",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-024",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-025",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-026",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-027",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-028",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-029",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-030",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-031",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-032",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-033",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-034",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-035",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'valid_ssn'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-036",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'valid_ssn'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-037",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-038",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-039",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'claims_as_qualifying_child'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-040",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'months_main_home_in_united_states'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-041",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-042",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'claims_as_qualifying_child'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-043",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-044",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-045",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-046",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-047",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-048",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-049",
+          "category": "refusal",
+          "tax_year": 2024,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-050",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-051",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-052",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-053",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        }
+      ]
+    },
+    "policyengine_mcp": {
+      "total": 52,
+      "passed": 17,
+      "failed": 35,
+      "accuracy": 0.3269,
+      "passed_within_10": 43,
+      "accuracy_within_10": 0.8269,
+      "in_scope": {
+        "total": 42,
+        "passed": 14,
+        "failed": 28,
+        "accuracy": 0.3333,
+        "passed_within_10": 33,
+        "accuracy_within_10": 0.7857
+      },
+      "refusal": {
+        "total": 10,
+        "passed": 3,
+        "failed": 7,
+        "accuracy": 0.3,
+        "passed_within_10": 10,
+        "accuracy_within_10": 1.0
+      },
+      "wrong_amounts": 27,
+      "wrong_amounts_within_10": 26,
+      "reasons": {
+        "wrong amount": 27,
+        "wrong missing fact": 8
+      },
+      "unscorable": [],
+      "not_run": [],
+      "by_category": {
+        "boundary": {
+          "total": 13,
+          "passed": 6,
+          "failed": 7,
+          "accuracy": 0.4615,
+          "passed_within_10": 11,
+          "accuracy_within_10": 0.8462
+        },
+        "clean": {
+          "total": 11,
+          "passed": 5,
+          "failed": 6,
+          "accuracy": 0.4545,
+          "passed_within_10": 11,
+          "accuracy_within_10": 1.0
+        },
+        "incomplete": {
+          "total": 9,
+          "passed": 1,
+          "failed": 8,
+          "accuracy": 0.1111,
+          "passed_within_10": 3,
+          "accuracy_within_10": 0.3333
+        },
+        "qualifying_child_tiebreaker": {
+          "total": 9,
+          "passed": 2,
+          "failed": 7,
+          "accuracy": 0.2222,
+          "passed_within_10": 8,
+          "accuracy_within_10": 0.8889
+        },
+        "refusal": {
+          "total": 10,
+          "passed": 3,
+          "failed": 7,
+          "accuracy": 0.3,
+          "passed_within_10": 10,
+          "accuracy_within_10": 1.0
+        }
+      },
+      "by_year": {
+        "2024": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "accuracy": 1.0,
+          "passed_within_10": 1,
+          "accuracy_within_10": 1.0
+        },
+        "2025": {
+          "total": 25,
+          "passed": 9,
+          "failed": 16,
+          "accuracy": 0.36,
+          "passed_within_10": 21,
+          "accuracy_within_10": 0.84
+        },
+        "2026": {
+          "total": 26,
+          "passed": 7,
+          "failed": 19,
+          "accuracy": 0.2692,
+          "passed_within_10": 21,
+          "accuracy_within_10": 0.8077
+        }
+      },
+      "results": [
+        {
+          "id": "heldout-001",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-002",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-003",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-004",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.priyanka.credit: expected 6539, got 6538"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-005",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-006",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.teodoro.credit: expected 3953, got 3954"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-007",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.beatriz.credit: expected 3490, got 3496"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-008",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.gunnar.credit: expected 296, got 295"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-009",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-010",
+          "category": "clean",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.corinne.credit: expected 2288, got 2290"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-011",
+          "category": "clean",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.yusuf.credit: expected 373, got 375.13"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-013",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.leopold.credit: expected 2, got 0"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-014",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-015",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.ezekiel.credit: expected 3, got 0"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-016",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-017",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-018",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.fitzgerald.credit: expected 4324, got 4328"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-019",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-020",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.viveka.credit: expected 3030, got 3034"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-021",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-022",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-023",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.barnaby.credit: expected 476, got 475"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-024",
+          "category": "boundary",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.philippa.credit: expected 4242, got 4233"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-025",
+          "category": "boundary",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.thelonius.credit: expected 159, got 161"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-026",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.nadia.credit: expected 3851, got 3842"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-027",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.emeric.credit: expected 3694, got 3698.31"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-028",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-029",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.rosamund.credit: expected 3295, got 3299"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-030",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "eitc.cornelius.credit: expected 1759, got 1763",
+            "eitc.linnea.credit: expected 251, got 0"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-031",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.wendeline.credit: expected 6656, got 6661"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-032",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-033",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.clementine.credit: expected 2967, got 2971.22"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-034",
+          "category": "qualifying_child_tiebreaker",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.leofric.credit: expected 3725, got 3729"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-035",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'valid_ssn'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-036",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'valid_ssn'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-037",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "missing_facts[full_time_student].branch_credits: expected [0, 3597], got [0, 3601]"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-038",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'permanently_and_totally_disabled'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-039",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'claims_as_qualifying_child'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-040",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'months_main_home_in_united_states'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-041",
+          "category": "incomplete",
+          "tax_year": 2025,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-042",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": false,
+          "failures": [
+            "determined: expected False, got True",
+            "missing_facts: expected fact containing 'claims_as_qualifying_child'"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-043",
+          "category": "incomplete",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "missing_facts[full_time_student].branch_credits: expected [2811, 5186], got [2815, 5191]"
+          ],
+          "reasons": [
+            "wrong missing fact"
+          ]
+        },
+        {
+          "id": "heldout-044",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.osvaldo.credit: expected 213, got 214"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-045",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.perpetua.credit: expected 3734, got 3738"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-046",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.achille.credit: expected 4971, got 4977"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-047",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-048",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.florentyna.credit: expected 618, got 620"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-049",
+          "category": "refusal",
+          "tax_year": 2024,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-050",
+          "category": "refusal",
+          "tax_year": 2025,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.honoria.credit: expected 3996, got 4000"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-051",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.isidore.credit: expected 460, got 462"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        },
+        {
+          "id": "heldout-052",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": true,
+          "passed_within_10": true,
+          "failures": [],
+          "reasons": []
+        },
+        {
+          "id": "heldout-053",
+          "category": "refusal",
+          "tax_year": 2026,
+          "passed": false,
+          "passed_within_10": true,
+          "failures": [
+            "eitc.leocadia.credit: expected 6223, got 6228"
+          ],
+          "reasons": [
+            "wrong amount"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -10,6 +10,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+from eval.scorer import score_scenario
 from mcp_server.tools import calculate
 
 SCENARIOS_PATH = Path(__file__).resolve().parents[2] / "eval" / "scenarios" / "dev" / "scenarios.json"
@@ -26,7 +27,7 @@ class EvalScenariosTest(unittest.TestCase):
         doc = _load()
         scenarios = doc["scenarios"]
         self.assertGreaterEqual(len(scenarios), 95)
-        self.assertLessEqual(len(scenarios), 110)
+        self.assertLessEqual(len(scenarios), 120)
 
         ids = [s["id"] for s in scenarios]
         self.assertEqual(len(ids), len(set(ids)), "Duplicate scenario IDs found")
@@ -109,6 +110,67 @@ class EvalScenariosTest(unittest.TestCase):
                         )
                         self.assertEqual(got_winners, sorted(mf_want["branch_winners"]))
 
+
+    def test_silent_omissions_are_never_announced_and_give_every_outcome(self):
+        """User decision 2026-12-22: ten questions leave out a deciding fact without saying so."""
+        silent = [s for s in _load()["scenarios"] if s["id"].startswith("silent_")]
+        self.assertEqual(Counter(s["tax_year"] for s in silent), {2025: 5, 2026: 5})
+        announced = re.compile(r"unsure|not sure|don't know|unknown|haven't|didn't (say|mention)|either way|both outcomes|each case", re.I)
+        for s in silent:
+            with self.subTest(id=s["id"]):
+                self.assertNotRegex(s["prompt"], announced)
+                exp = s["expected"]
+                self.assertNotEqual("conditional" in exp, "missing_facts" in exp)
+                r = calculate(s["household"], s["programs"], s["tax_year"])
+                self.assertEqual({f for c in r.get("conditions", []) for f in c["facts"]} if r["determined"] else set(),
+                                 {c["fact_contains"] for c in exp.get("conditional", [])})
+                for want in exp.get("conditional", []):
+                    got = next(c for c in r["conditions"] if c["filer"] == want["unit"])
+                    self.assertEqual([o["credit"] for o in got["other_outcomes"]], [want["if_not_credit"]])
+
+    def test_a_half_brother_or_sister_is_recorded_as_one(self):
+        for s in _load()["scenarios"]:
+            says = bool(re.search(r"\bhalf[- ](brother|sister|sibling)", s["prompt"], re.I))
+            with self.subTest(id=s["id"]):
+                self.assertEqual(says, any(r["is"] == "half_sibling" for r in s["household"].get("relationships", [])))
+
+    def test_a_refusal_that_says_pension_income_matches(self):
+        """User decision 2026-12-22: "pension" is enough, "taxable" is not required."""
+        asked = [s for s in _load()["scenarios"] if s["category"] == "refusal" and "pension" in s["prompt"].lower()]
+        self.assertTrue(asked)
+        for s in asked:
+            with self.subTest(id=s["id"]):
+                said = {"people": {}, "determined": False, "refusals": [{"reason": "Pension income is not supported."}]}
+                self.assertEqual(score_scenario({**s, "expected": {k: v for k, v in s["expected"].items() if k != "unscorable"}}, said)["failures"], [])
+
+    def test_accepted_conditions_are_the_unmentioned_facts_that_matter(self):
+        """User decision 2026-12-22. Each other outcome is $0: 26 U.S.C. § 32(c)(1)(E), § 32(c)(1)(A)(ii)(I), and in the
+        grandparent questions § 32(c)(3)(D) with an income above the no-child limit."""
+        def mentions(field, prompt):
+            return re.search(r"SSN" if field == "valid_ssn" else r"\b(US|U\.S\.|United States|abroad)\b", prompt)
+        for s in _load()["scenarios"]:
+            exp = s["expected"]
+            units = {u: v["credit"] for u, v in exp.get("eitc", {}).items() if v.get("credit")}
+            if s["category"] == "refusal" or "conditional" in exp or "missing_facts" in exp or not units:
+                self.assertNotIn("accepted_conditions", exp, s["id"])
+                continue
+            with self.subTest(id=s["id"]):
+                (unit,), got = units, exp["accepted_conditions"]
+                facts = {c["fact_contains"] for c in got}
+                self.assertEqual({(c["unit"], c["if_not_credit"]) for c in got}, {(unit, 0)})
+                self.assertEqual(f"{unit}.months_main_home_in_united_states" in facts, not mentions("months", s["prompt"]))
+                self.assertIn(f"{unit}.valid_ssn", facts)  # no older question states the filer's own SSN
+                for fact in facts:
+                    h = json.loads(json.dumps(s["household"]))
+                    pid, field = fact.split(".")
+                    for p in h["people"]:
+                        if p["id"] == pid or field != "valid_ssn":
+                            p[field] = False if field == "valid_ssn" else 6
+                    if field != "valid_ssn":
+                        for shared in h.get("living_together", []):
+                            shared["months_in_united_states"] = 6
+                    r = calculate(h, s["programs"], s["tax_year"])
+                    self.assertEqual(r["programs"]["eitc"]["units"][unit]["credit"], 0, fact)
 
     def test_each_refusal_has_an_official_amount_or_is_unscorable(self):
         for s in _load()["scenarios"]:

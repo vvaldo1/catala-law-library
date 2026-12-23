@@ -26,6 +26,18 @@ def files_with_keys(paths):
     return hits
 
 
+def result_files(folder=ROOT / "eval" / "results"):
+    """Every file in the results folder and all its subfolders."""
+    return [p for p in folder.rglob("*") if p.is_file()]
+
+
+def files_with_private_ids(paths):
+    bad = re.compile(r'(session_id|uuid)\\?"\s*:\s*\\?"[0-9a-f]{8}-|/home/[^/\s"]+|/Users/[^/\s"]+')
+    # eval/run_eval.py writes its checkpoint's full path into the local reports, which git ignores
+    known = re.compile(r"checkpoint\W+/\S+?\.jsonl")
+    return [str(p) for p in paths if bad.search(known.sub("", p.read_text(encoding="utf-8", errors="replace")))]
+
+
 class NoApiKeysTest(unittest.TestCase):
     def test_pattern_is_detected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -49,14 +61,24 @@ class NoApiKeysTest(unittest.TestCase):
             self.assertEqual(files_with_keys([clean]), [])
 
     def test_results_and_activity_logs_hold_no_key(self):
-        paths = list((ROOT / "eval" / "results").rglob("*")) + [ROOT / "ACTIVITY_LOG.md", ROOT / "PROGRESS.md"]
+        paths = result_files() + [ROOT / "ACTIVITY_LOG.md", ROOT / "PROGRESS.md"]
         paths += list((ROOT / "archive").glob("ACTIVITY_LOG_*.md"))
         self.assertEqual(files_with_keys(paths), [])
 
-    def test_result_rows_hold_no_session_ids_or_home_paths(self):
-        bad = re.compile(r'(session_id|uuid)\\?"\s*:\s*\\?"[0-9a-f]{8}-|/home/[^/\s"]+|/Users/[^/\s"]+')
-        hits = [str(p) for p in (ROOT / "eval" / "results").glob("*.jsonl") if bad.search(p.read_text(encoding="utf-8"))]
-        self.assertEqual(hits, [])
+    def test_scans_reach_every_subfolder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            leaks = [Path(tmp) / n for n in ("top.jsonl", "a/row.jsonl", "a/b/report.md", "a/b/console.txt")]
+            for leak in leaks:
+                leak.parent.mkdir(parents=True, exist_ok=True)
+                leak.write_text('"path": "/home/' + 'someone/x", "key": "' + "AIza" + "B" * 35 + '"', encoding="utf-8")
+            names = sorted(map(str, leaks))
+            self.assertEqual(sorted(files_with_keys(result_files(Path(tmp)))), names)
+            self.assertEqual(sorted(files_with_private_ids(result_files(Path(tmp)))), names)
+
+    def test_results_hold_no_session_ids_or_home_paths(self):
+        files = result_files()
+        self.assertIn("heldout_run", {p.parent.name for p in files})
+        self.assertEqual(files_with_private_ids(files), [])
 
     def test_gitignore_covers_env_files(self):
         for path in (".env", "eval/.env", ".env.local"):
