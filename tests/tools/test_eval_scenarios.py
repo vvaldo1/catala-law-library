@@ -27,7 +27,7 @@ class EvalScenariosTest(unittest.TestCase):
         doc = _load()
         scenarios = doc["scenarios"]
         self.assertGreaterEqual(len(scenarios), 95)
-        self.assertLessEqual(len(scenarios), 120)
+        self.assertLessEqual(len(scenarios), 130)
 
         ids = [s["id"] for s in scenarios]
         self.assertEqual(len(ids), len(set(ids)), "Duplicate scenario IDs found")

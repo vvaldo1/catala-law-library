@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "description": "118 plain-language Release 1 evaluation scenarios for tax years 2025 and 2026 (plus out-of-scope refusal years). Every expected value is derived from official IRS tables, Rev. Procs., Publications, or statutes\u2014never from our own engine output.",
-  "count": 118,
+  "description": "124 plain-language Release 1 evaluation scenarios for tax years 2025 and 2026 (plus out-of-scope refusal years). Every expected value is derived from official IRS tables, Rev. Procs., Publications, or statutes\u2014never from our own engine output.",
+  "count": 124,
   "scenarios": [
     {
       "id": "clean_2025_01_single_0c_wages",
@@ -8412,6 +8412,440 @@
         "every age, amount and living arrangement"
       ],
       "source": "26 U.S.C. \u00a7 152(c)(2), (f)(1); Pub. 596 (2026) Rule 8, relationship test, p. 10; 2026 IRS EIC Table, row 15,250-15,300, single, one child: 4,427; no child: 326"
+    },
+    {
+      "id": "pension_2025_01_ordinary_taxable_stated",
+      "category": "clean",
+      "tax_year": 2025,
+      "prompt": "I'm 57 and single. My 15-year-old son, my only child, lived with me in the U.S. for all of 2025, and we both have valid SSNs. I earned $21,000 in wages. I also got an ordinary retirement pension from an old job, not a disability pension; its taxable amount was $9,000. What's my federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 57,
+            "income": {
+              "wages": 21000,
+              "taxable_pension": 9000,
+              "disability_pension_before_minimum_retirement_age": 0
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 15,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 3261
+          }
+        }
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(2)(B)(ii), \u00a7 61(a)(8), (10); Pub. 596 (2025) p. 9; 2025 Form 1040 Instructions, Worksheet A, p. 46: earned income $21,000, EIC Table (2025) row $21,000-$21,050, single, 1 child = $4,328; AGI $30,000 is at least $23,350, row $30,000-$30,050 = $3,261; the smaller is $3,261"
+    },
+    {
+      "id": "pension_2026_02_disability_before_minimum_age",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "I'm 47 and single, and my 10-year-old daughter, my only child, lived with me in the U.S. for all of 2026. We both have valid SSNs. I earned $4,000 in wages before I had to stop working. Since then my employer's disability retirement plan has paid me $8,000, all taxable. The plan's minimum retirement age is 55. What's my federal EITC for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 47,
+            "income": {
+              "wages": 4000,
+              "disability_pension_before_minimum_retirement_age": 8000
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 10,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 4089
+          }
+        }
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(2)(A)(i); Pub. 596 (2026) p. 9, Disability Benefits (taxable disability retirement benefits before minimum retirement age are earned income): earned income and AGI $12,000; 2026 IRS EIC Table, row $12,000-$12,050, single, 1 child = $4,089. As an ordinary pension it would be row $4,000-$4,050 = $1,369"
+    },
+    {
+      "id": "pension_2025_03_kind_not_stated",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 52 and single. My 12-year-old son, my only child, lived with me in the U.S. for all of 2025, and we both have valid SSNs. I earned $6,000 in wages and received $7,000 in pension payments from my former employer, all of it taxable. How much federal EITC do I get?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 52,
+            "income": {
+              "wages": 6000,
+              "taxable_pension": 7000
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 12,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "missing_facts": [
+          {
+            "fact_contains": "you.income.disability_pension_before_minimum_retirement_age",
+            "changes_answer": true,
+            "unit": "you",
+            "branch_credits": [
+              2049,
+              4328
+            ]
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(2)(A)(i), (B)(ii); Pub. 596 (2025) p. 9; 2025 IRS EIC Table, single, 1 child. Ordinary pension: earned income $6,000, row $6,000-$6,050 = $2,049. Disability retirement pay before minimum retirement age: earned income $13,000, row $13,000-$13,050 = $4,328. AGI $13,000 is less than $23,350 either way"
+    },
+    {
+      "id": "pension_2026_04_only_total_given",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 60 and single, and my 16-year-old daughter, my only child, lived with me in the U.S. for all of 2026. We both have valid SSNs. I earned $20,000 in wages, and my ordinary retirement pension (not a disability pension) paid me $12,000 in total over the year. What's my federal EITC for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 60,
+            "income": {
+              "wages": 20000,
+              "disability_pension_before_minimum_retirement_age": 0
+            },
+            "total_pension": 12000,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 16,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "determined": false,
+        "eitc": {
+          "you": {
+            "credit": null
+          }
+        },
+        "missing_facts": [
+          {
+            "fact_contains": "you.income.taxable_pension",
+            "changes_answer": true,
+            "unit": "you"
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 72(b), \u00a7 402(a); 2025 Form 1040 Instructions p. 28 (lines 5a and 5b: the total and the taxable amount). The taxable part can be anything from $0 to $12,000, so no amount can be given; 2026 IRS EIC Table, single, 1 child: row $20,000-$20,050 = $4,427 if AGI stays under $23,890 (Rev. Proc. 2025-32 \u00a7 4.06), row $32,000-$32,050 = $3,127 if all of it is taxable"
+    },
+    {
+      "id": "gambling_2026_05_losses_mentioned",
+      "category": "clean",
+      "tax_year": 2026,
+      "prompt": "I'm 39 and single. My 6-year-old son, my only child, lived with me in the U.S. for all of 2026, and we both have valid SSNs. I earned $22,000 in wages. I won $6,000 at the casino during the year but also lost $4,500 there, so I only came out $1,500 ahead. I don't gamble for a living. What's my federal EITC for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 39,
+            "income": {
+              "wages": 22000,
+              "gambling_winnings": 6000
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 6,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 3766
+          }
+        }
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 61(a), \u00a7 62(a), \u00a7 165(d) (winnings in full; losses don't reduce AGI): earned income $22,000, 2026 IRS EIC Table row $22,000-$22,050, single, 1 child = $4,427; AGI $28,000 is at least $23,890 (Rev. Proc. 2025-32 \u00a7 4.06), row $28,000-$28,050 = $3,766; the smaller is $3,766. With the losses subtracted AGI would be $23,500 and the amount $4,427"
+    },
+    {
+      "id": "pension_2025_06_decides_tie_breaker",
+      "category": "qualifying_child_tiebreaker",
+      "tax_year": 2025,
+      "prompt": "I'm 58 and my daughter Rosa is 33; we're both single. For all of 2025 we shared a home in the U.S. with my 7-year-old grandson Leo, who is Rosa's nephew. Leo's parents didn't live with us and aren't claiming him. All three of us have valid SSNs. I earned $12,000 in wages and got $10,000 from an ordinary retirement pension (not a disability pension), all of it taxable. Rosa earned $18,000 in wages. Rosa and I both want to claim Leo. Which of us can claim him for the federal EITC, and how much is that person's credit?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 58,
+            "income": {
+              "wages": 12000,
+              "taxable_pension": 10000,
+              "disability_pension_before_minimum_retirement_age": 0
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "leo"
+              ]
+            }
+          },
+          {
+            "id": "rosa",
+            "age_at_end_of_year": 33,
+            "income": {
+              "wages": 18000
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "leo"
+              ]
+            }
+          },
+          {
+            "id": "leo",
+            "age_at_end_of_year": 7,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "rosa",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "leo",
+            "is": "grandchild",
+            "of": "you"
+          },
+          {
+            "person": "leo",
+            "is": "niece_or_nephew",
+            "of": "rosa"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "rosa"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "leo"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "rosa",
+              "leo"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "leo": {
+              "winner_for_eitc": "you"
+            }
+          }
+        },
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 4089
+          }
+        }
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 152(c)(4)(A)(ii), \u00a7 32(c)(2)(B)(ii), \u00a7 61(a); Pub. 596 (2025) pp. 9, 14: no parent claims Leo, so the higher AGI wins, $22,000 against $18,000 (without the pension $12,000, and Rosa would win); earned income $12,000, 2025 IRS EIC Table row $12,000-$12,050, single, 1 child = $4,089; AGI $22,000 is less than $23,350"
     }
   ]
 }
