@@ -391,6 +391,12 @@ computes one case per call, supports more income types, and doesn't round to the
   A crash or a malformed answer stays a failed row. A question that timed out five times or whose tool didn't connect counts as never answered.
 - A change to a frozen input after the first question is written makes the questions practice questions.
 
+**An expected answer that turns out to be wrong after the runs** (user decision 2026-12-23, added before any question existed)
+
+- The official score and the verdict stay as they are, with the wrong answer in them. No question is removed.
+- The corrected score is published beside them: the same stored answers of all three arms and all three runs, scored with the corrected expected
+  answer. The report names the question, the official source and what changed.
+
 **Unsupported income**
 
 - These questions are reported in a table of their own and are not in the pass rule. The table keeps right amounts and refusals apart.

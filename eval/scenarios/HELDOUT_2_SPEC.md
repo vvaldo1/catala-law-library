@@ -17,8 +17,8 @@ the frozen versions are in `eval/FROZEN.md`. The first set and its own specifica
 **Never run our tool, PolicyEngine or a model on a question before the test**, also not to check an answer. If one of them was run, or its output
 was seen, the question is out.
 
-If a mistake is found after step 5 and before the first run, correct it from the source, log it and record the new hash. After the first run nothing
-is changed; the mistake is reported next to the result.
+If a mistake is found after step 5 and before the first run, correct it from the source, log it and record the new hash. After the first run the
+official score stays as it is, and the corrected score is published beside it (`eval/FROZEN.md`).
 
 ## Size and types
 
