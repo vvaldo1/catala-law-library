@@ -460,7 +460,18 @@ when it is finished, before the first run.
   several facts, also one joined by brackets, colons or dashes; some of both passed before. Months and nights lived together still count as related
   facts, so a list with both can pass. None of 1,166 stored rows changes.
 
-**The final freeze is still open** until the test rules and the specification are finished.
+## Final freeze for the second held-out test (2026-12-24, user decision)
+
+**Everything in the table below is final**, with rules version 1.8.0, for all three arms. No question exists yet.
+
+- Why a new freeze: the freeze of 2026-12-23 was opened again for the prompt line and the scorer fixes above. Each closes a case where a right answer
+  could fail or a wrong one could pass. None was made for a question of the new set, and none changes our tool, the PolicyEngine tool or the law code.
+- Since that freeze these hashes changed: the scorer, the runner (it holds the prompt) and the system prompt of each arm.
+- **Nothing in the table changes until all three runs are finished**, whatever is found. A mistake in the scorer found before that is handled by the
+  reading by hand and the corrected score beside the official one. A change anyway makes the questions practice questions.
+- Known and left as it is: an everyday wording that shares few words with the name of the fact can still be missed, for every arm. So can a list of the
+  right fact with only one other, or months and nights together, still pass. The reading by hand covers both.
+- The only line that is still added is the hash of the question file, before the first run.
 
 ## What the hashes cover
 
