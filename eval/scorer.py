@@ -46,7 +46,8 @@ def _refusal_matches(expected_needle: str, raw_reason: str) -> bool:
 
 
 _STOPWORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "is", "of", "on", "or", "the", "to", "with"}
-_ABBREVIATIONS = ((r"social security number", "ssn"), (r"adjusted gross income", "agi"), (r"\bu\.s\.|\bus\b", "united states"))
+_ABBREVIATIONS = ((r"social security number", "ssn"), (r"adjusted gross income", "agi"), (r"\bu\.s\.|\bus\b", "united states"),
+                  (r"\bliv(?:ed?|es|ing)\b((?: (?!with\b|together\b)\w+){0,8}) in the united states\b", r"home\1 in the united states"))
 
 
 def _field_words_match(field: str, fact_text: str) -> bool:
@@ -64,7 +65,7 @@ def _stems(text: str) -> set[str]:
     for pattern, repl in _ABBREVIATIONS:
         text = re.sub(pattern, repl, text)
     words = set(re.findall(r"[a-z]+|\d+", text)) - _STOPWORDS
-    return {re.sub(r"(?<=\w{3})(?:ing|ed|es|s|e)$", "", {"children": "child", "lives": "live"}.get(w, w)) for w in words}
+    return {re.sub(r"(?<=\w{3})(?:ing|ed|es|s|e)$", "", {"children": "child", "lives": "live", "stated": "said"}.get(w, w)) for w in words}
 
 
 @functools.cache
@@ -125,6 +126,9 @@ def _without_dollars(text: str) -> str:
 
 
 _SENTENCE_END = r"(?<=[\w)\]])[.!?;](?=\s|$)"
+_US = re.compile(r"\bU\.S\b(?:\.(?=\s*[^A-Z\s]))?")  # its last point ends a sentence only before a capital letter
+_LIVED_WITH = re.compile(r"\b(?:liv\w*|nights?)\b.*\b(with|together)\b", re.I)
+_NOTE = r"(?<=\S)\s*[(\[]|:(?=\s|$)|\s-+\s|(?<!\d)\s*[\u2013\u2014]|\bbecause\b"
 _PLAIN_WORDS = _stems("lived whether if how much many what who you your they their he she filer taxpayer child parent all any year month amount time end have has had was were not")
 
 
@@ -132,22 +136,24 @@ def _other_facts(field: str, holders: list[str], text: str) -> int:
     """How many parts of the text name another household field: by nothing but words of its name, or by more of them than of this field's."""
     names = {f: _stems(f.replace("_", " ")) for f in _schema_words() if f not in (field, *holders)}
     count = 0
-    for part in re.split(rf"{_SENTENCE_END}|[,;/\n]|\b(?:and|or)\b", text):
+    for part in re.split(rf"{_SENTENCE_END}|{_NOTE}|[,;/\n]|\b(?:and|or)\b", text):
         words, best = _stems(part.replace("_", " ").replace(".", " ")) - _PLAIN_WORDS, _described_fields(part)
         own = words & _stems(field.replace("_", " "))
-        if words != own:
+        if _LIVED_WITH.search(part) and not {"living_together", "months", "nights"} & {field, *holders} and not {"spous", "unit"} & words:
+            count += 1
+        elif words != own:
             count += any(words <= n or f in best and len(words & n) >= max(2, len(own) + 1) for f, n in names.items())
     return count
 
 
 def _missing_fact_matches(expected_path: str, got: dict[str, Any], household: dict[str, Any]) -> bool:
-    """The fact as a whole, or its first sentence by itself when an explanation follows (user decision 2026-12-23).
+    """The fact as a whole, or its first part by itself: up to the end of the sentence or a note (user decisions 2026-12-23 and 2026-12-24).
 
-    A first sentence about another fact, or a list of several facts that holds the right one, names nothing.
+    A first part about another fact, or a list of several facts that holds the right one, names nothing.
     """
     *holders, field = expected_path.split(".")
-    text = _without_dollars(str(got.get("fact_words") or got.get("fact") or ""))
-    first = re.split(_SENTENCE_END, text, maxsplit=1)[0]
+    text = _US.sub("US", _without_dollars(str(got.get("fact_words") or got.get("fact") or ""))).rstrip(" .!?;")
+    first = re.split(f"{_SENTENCE_END}|{_NOTE}", text, maxsplit=1)[0]
     others = _other_facts(field, holders, text)
     if others > 1:
         return False
@@ -171,7 +177,7 @@ def _fact_fits(expected_path: str, got: dict[str, Any], household: dict[str, Any
 
     if not re.search(rf"\.{re.escape(field)}\b", fact_text):
         words = [_without_dollars(got.get("fact_words", fact_text))]
-        if re.search(r"\bliv\w*\b.*\b(with|together)\b", words[0], re.I):  # living with someone, wherever that was
+        if _LIVED_WITH.search(words[0]):  # living with someone, wherever that was
             words.append(re.sub(r"\bin the (united states|u\.s\.|us\b)", " ", words[0], flags=re.I))
         if not any(fits(name, text) for name in (field, *_MADE_OF.get(field, ())) for text in words):
             return False

@@ -301,6 +301,70 @@ class ConditionalGradingTest(unittest.TestCase):
                             self.assertIn("wrong missing fact", self._field(fact=joined)["reasons"])
                             self.assertIn("wrong missing fact", self._ranged({"note": "The credit is between $3,127 and $4,427."}, fact=joined)["reasons"])
 
+    NOTES = (" (not stated in the question)", ": not stated in the question", " - not stated in the question", " \u2014 the question does not say",
+             "\u2014not stated", " because the credit depends on it", " [not stated]")
+
+    def test_a_note_in_the_same_sentence_does_not_hide_the_fact(self):
+        """User decision 2026-12-24: the part before a bracket, colon, dash or "because" is also matched by itself."""
+        for fact in ("Taxable part of the pension", "How much of the $12,000 pension is taxable", "taxable_pension"):
+            for note in (*self.NOTES, " (the credit is lowest if everything is taxable and highest if nothing is)", " because after-tax contributions come back tax-free"):
+                for r in (self._field(fact=fact + note), self._ranged({"note": "The credit is between $3,127 and $4,427."}, fact=fact + note)):
+                    with self.subTest(fact=fact + note):
+                        self.assertEqual(r["failures"], [])
+        for fact in ("Pension: how much of it is taxable", "Missing fact: taxable part of the pension", "Not stated: taxable pension", "Pension (taxable part)"):
+            with self.subTest(fact=fact):
+                self.assertEqual(self._field(fact=fact)["failures"], [])
+
+    def test_a_wrong_fact_before_a_note_still_fails(self):
+        for wrong in ("Valid social security number", "Months the child lived with the filer", "Total pension payments received", "Your wages", "Age",
+                      "Disability retirement pay before the minimum retirement age", "Main home in the U.S.", "Whether you lived in the US"):
+            for note in (*self.NOTES, " (all of the pension could be taxable)", ": the pension could be taxable", " - part of the pension may be taxable",
+                         " \u2014 taxable pension", " because the pension could be taxable", " (taxable_pension)"):
+                with self.subTest(fact=wrong + note):
+                    self.assertIn("wrong missing fact", self._field(fact=wrong + note)["reasons"])
+
+    def test_a_list_of_facts_in_or_after_a_note_fails(self):
+        for right in ("taxable pension", "Taxable part of the pension"):
+            for rest in (" (valid SSN, wages, age)", ": valid SSN, wages, age", " - valid SSN; wages; age", " \u2014 or valid SSN, or wages", " (not stated), valid SSN, wages",
+                         ", not stated, valid SSN, months in the United States", " because the valid SSN, the wages and the age are not stated"):
+                with self.subTest(fact=right + rest):
+                    self.assertIn("wrong missing fact", self._field(fact=right + rest)["reasons"])
+
+    def test_a_list_joined_by_notes_fails(self):
+        """Three facts in a row, the right one in any place, whatever joins them; also a wrong fact with the right one in its note."""
+        household = {"people": [{"id": "p"}, {"id": "c"}], "living_together": [{"people": ["p", "c"]}]}
+        facts = {"p.valid_ssn": "whether you have a valid Social Security number", "p.income.taxable_pension": "taxable part of the pension",
+                 "p.months_main_home_in_united_states": "whether you lived in the US", "living_together.c.nights": "nights the child spent with you",
+                 "living_together.c.months": "how many months the child lived with you", "c.full_time_student": "whether the child was a full-time student",
+                 "p.marital.lived_apart_from_spouse_last_6_months": "whether you lived apart from your spouse for the last 6 months"}
+        for right, words in facts.items():
+            fits = lambda text: any(_missing_fact_matches(right, {"fact": text, "person": w}, household) for w in "pc")  # noqa: E731
+            others = [f for k, f in facts.items() if k != right and not (right.startswith("living") and k.startswith("living"))]
+            self.assertTrue(fits(words))
+            for x, y in zip(others, others[1:] + others[:1]):
+                for joined in (", ", "; ", ". ", " or ", " (", ": ", " - ", " \u2014 ", " because "):
+                    for listed in ((words, x, y), (x, words, y), (x, y, words)):
+                        with self.subTest(right=right, listed=joined.join(listed)):
+                            self.assertFalse(fits(joined.join(listed)))
+                    if joined not in (", ", "; ", " or "):
+                        with self.subTest(right=right, note=x + joined + words):
+                            self.assertFalse(fits(x + joined + words))
+
+    def test_living_in_the_united_states_is_the_home_there(self):
+        """User decision 2026-12-24, for every way of writing the country."""
+        for place in ("in the US", "in the U.S.", "in the United States"):
+            for fact in (f"whether you lived {place}", f"whether you and your child lived {place}", f"lived {place} for more than half of the year",
+                         f"whether you lived for more than half of the year {place}", f"living {place}", f"whether you live {place}"):
+                for note in ("", ". This decides the credit.", *self.NOTES):
+                    with self.subTest(fact=fact + note):
+                        self.assertTrue(_names_condition(self.HOME, {"fact": fact + note, "person": "p"}, self.HOUSEHOLD))
+                    for other in ("p.valid_ssn", "p.income.taxable_pension", "living_together.c.months", "c.full_time_student"):
+                        with self.subTest(fact=fact + note, other=other):
+                            self.assertFalse(_names_condition(other, {"fact": fact + note, "person": "c" if "c." in other else "p"}, self.HOUSEHOLD))
+        for fact in ("whether you lived abroad", "months the child lived with you", "whether you lived apart from your spouse", "valid SSN", "whether you are married"):
+            with self.subTest(wrong=fact):
+                self.assertFalse(_names_condition(self.HOME, {"fact": fact, "person": "p"}, self.HOUSEHOLD))
+
     def test_numbers_that_are_no_dollar_amounts_still_count(self):
         home = {"people": [{"id": "p"}]}
         months = {"fact": "whether the main home was in the U.S. for 6 to 12 months", "person": "p"}
@@ -1308,6 +1372,13 @@ class PlainLanguageFactTest(unittest.TestCase):
                 if other != expected:
                     with self.subTest(expected=expected, fact=fact):
                         self.assertFalse(self._passes(expected, fact, person))
+
+    def test_a_note_changes_neither_of_the_two(self):
+        for expected, _, _ in self.RIGHT:
+            for other, fact, person in self.RIGHT:
+                for note in ConditionalGradingTest.NOTES:
+                    with self.subTest(expected=expected, fact=fact + note):
+                        self.assertEqual(self._passes(expected, fact + note, person), other == expected)
 
     def test_vague_or_unrelated_facts_fail(self):
         for expected, _, person in self.RIGHT:

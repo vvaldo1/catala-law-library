@@ -443,8 +443,14 @@ when it is finished, before the first run.
   rule: one sentence may join several facts that must all be true. 1 of 1,166 stored rows changes, only its reason.
 - Checked with 3 practice questions on all three arms: every pass and fail is right when read by hand.
 
-**The final freeze is still open.** A gap in the scorer, older than these changes, was found: a note in the same sentence can hide the right fact. The
-hashes below are current, but no question is written before that is decided.
+**Changed on 2026-12-24, still before any question existed** (user decision):
+
+- Scorer, every arm: a note in the same sentence can no longer hide the right fact. The part before a bracket, colon, dash or "because" is also
+  matched by itself, and "lived in the US" counts as the home in the United States. A wrong fact before such a note fails, and so does a list of
+  several facts, also one joined by brackets, colons or dashes; some of both passed before. Months and nights lived together still count as related
+  facts, so a list with both can pass. None of 1,166 stored rows changes.
+
+**The final freeze is still open** until the test rules and the specification are finished.
 
 ## What the hashes cover
 
@@ -453,7 +459,7 @@ the tool outputs and the error messages. Not covered: the version of Claude Code
 
 | Input | SHA-256 |
 |---|---|
-| eval/scorer.py | `b0db1fc40e5859ae6013b4e4eb499234fafbeb9ba66f778eeb1c7bf73819b6b1` |
+| eval/scorer.py | `0d6e6c2615d1c5abc382d94e94cf27a419502ad735655d5be9ec214959c9a896` |
 | rules 1.8.0 and tool code: laws/, mcp_server/ (every file) | `26a08c2c43bc138ffa1b65a6a814fa4c6051b879169dd7c10ae0f378165852a7` |
 | eval/pe_mcp_server.py | `18d17dc651d1820789cc5d07ebe8ba0b576ef1cf9ce205c5272050d0b3920a88` |
 | eval/run_eval.py | `6852d3b4ffc819bff8583143d25de2c2671f0549df69e042f8645aee7c82af1d` |
