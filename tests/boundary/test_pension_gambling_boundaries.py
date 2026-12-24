@@ -149,6 +149,13 @@ class TieBreakerAgiTest(unittest.TestCase):
                             self.assertEqual(self.winner(*args, kind, amount, year), want)
 
 
+def relative(kind, amount):
+    return {"people": [{"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
+                       {"id": "mom", "age_at_end_of_year": 70, "income": {kind: amount},
+                        "support_received": [{"provider": "you", "amount": 20000}]}],
+            "relationships": [{"person": "mom", "is": "parent", "of": "you"}]}
+
+
 class QualifyingRelativeLimitTest(unittest.TestCase):
     """26 U.S.C. § 152(d)(1)(B), § 61(a); Pub. 501 (2025) p. 19; Rev. Proc. 2023-34 § 3.24, 2024-40 § 2.24, 2025-32 § 4.23."""
 
@@ -157,11 +164,7 @@ class QualifyingRelativeLimitTest(unittest.TestCase):
             for kind in NEW:
                 for amount, meets in ((limit - 1, True), (limit, False), (limit + 1, False)):
                     with self.subTest(year=year, kind=kind, amount=amount):
-                        r = evaluate_definitions({
-                            "people": [{"id": "you", "age_at_end_of_year": 45, "tax_return": {}},
-                                       {"id": "mom", "age_at_end_of_year": 70, "income": {kind: amount},
-                                        "support_received": [{"provider": "you", "amount": 20000}]}],
-                            "relationships": [{"person": "mom", "is": "parent", "of": "you"}]}, year)
+                        r = evaluate_definitions(relative(kind, amount), year)
                         mom = r["taxpayers"]["you"]["persons"]["mom"]
                         self.assertEqual((mom["qualifying_relative"]["meets_gross_income_test"],
                                           mom["dependent"]["can_claim_as_dependent"]), (meets, meets))

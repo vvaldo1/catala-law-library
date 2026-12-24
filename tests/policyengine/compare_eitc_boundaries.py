@@ -15,7 +15,9 @@ Run with the test-only PolicyEngine environment:
     .venv-policyengine/bin/python -m tests.policyengine.compare_eitc_boundaries
 
 PolicyEngine (AGPL-3.0) is a comparison only; official IRS sources decide what
-is correct. Writes tests/policyengine/eitc_boundary_comparison_2025_2026.json.
+is correct. Writes tests/policyengine/eitc_boundary_comparison_2025_2026.json,
+or with --pension-gambling the cases of tests/boundary/test_pension_gambling_boundaries.py
+to tests/policyengine/pension_gambling_comparison_2025_2026.json.
 """
 
 from __future__ import annotations
@@ -23,16 +25,20 @@ from __future__ import annotations
 import datetime
 import importlib.metadata
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
 from policyengine_us import Simulation
 
 from laws import RULES_VERSION
+from laws.federal.definitions import evaluate_definitions
 from laws.federal.eitc import evaluate_eitc
 from tests.boundary.test_eitc_boundaries import _THRESHOLDS, _household, _table_credit, single
+from tests.boundary.test_pension_gambling_boundaries import AGI_ONLY, DISABILITY, NEW, EitcLimitsTest, _worksheet_a, relative
 
 OUT_PATH = Path(__file__).resolve().parent / "eitc_boundary_comparison_2025_2026.json"
+PENSION_GAMBLING_PATH = OUT_PATH.with_name("pension_gambling_comparison_2025_2026.json")
 
 
 def _separated_household(lived_apart: bool, invalid_ssn: bool = False) -> dict:
@@ -221,6 +227,64 @@ def collect_cases() -> list[dict]:
     return cases
 
 
+def collect_pension_gambling_cases() -> list[dict]:
+    """The credit cases of EitcLimitsTest: $1 on each side of every EITC limit, by income type."""
+    cases = []
+
+    def add(group, year, fs, kids, income, earned):
+        agi = sum(income.values())
+        name = "_".join(f"{k}{v}" for k, v in income.items())
+        cases.append({"id": f"{year}_{group}_{fs}_k{kids}_{name}", "group": group, "tax_year": year,
+                      "household": _household(fs, income, kids=kids),
+                      "expected_credit": _worksheet_a(year, fs, kids, earned, agi), "expected_ei": earned, "note": "",
+                      "same_limit_as": f"{year}_{group}_{fs}_k{kids}_w{agi}"})  # the wages-only case, which has its label
+
+    limits = EitcLimitsTest().limits
+    for name in ("phase_out_start", "phase_out_end"):
+        for year, fs, kids, amount in limits(name):
+            wages = _THRESHOLDS[year]["phase_in_end"][kids]
+            for kind in AGI_ONLY:
+                add(name, year, fs, kids, {"wages": wages, kind: amount - wages}, wages)
+            add(name, year, fs, kids, {DISABILITY: amount}, amount)
+    for year, cfg in _THRESHOLDS.items():
+        for kids, limit in cfg["phase_in_end"].items():
+            for amount in (limit - 1, limit, limit + 1):
+                add("phase_in_end", year, "single", kids, {DISABILITY: amount}, amount)
+        for kind in AGI_ONLY:
+            for amount in (cfg["investment_limit"] - 1, cfg["investment_limit"], cfg["investment_limit"] + 1):
+                add("investment_income_limit", year, "single", 1, {"wages": 5000, kind: amount}, 5000)
+    return cases
+
+
+def compare_relatives() -> list[dict]:
+    """The gross income limit for a qualifying relative, $1 on each side; PolicyEngine is told who the dependent is."""
+    results = []
+    for year, limit in {2025: 5200, 2026: 5300}.items():  # Rev. Proc. 2024-40 § 2.24, 2025-32 § 4.23
+        cases = [(kind, amount) for kind in NEW for amount in (limit - 1, limit, limit + 1)]
+        situation = {"people": {}, "tax_units": {}, "households": {}, "marital_units": {}, "families": {}}
+        for i, (kind, amount) in enumerate(cases):
+            you, mom = members = [f"you{i}", f"mom{i}"]
+            situation["people"][you] = {"age": {year: 45}, "employment_income": {year: 40000}}
+            situation["people"][mom] = {"age": {year: 70}, "is_tax_unit_dependent": {year: True}}
+            _map_income(situation["people"][mom], {kind: amount}, year)
+            for group in ("tax_units", "families"):
+                situation[group][f"{group}{i}"] = {"members": members}
+            situation["households"][f"h{i}"] = {"members": members, "state_name": {year: "TX"}}
+            situation["marital_units"].update({f"mu_{m}": {"members": [m]} for m in members})
+        sim = Simulation(situation=situation)
+        ids = list(sim.populations["person"].ids)
+        meets, income = (sim.calculate(v, year) for v in ("is_qualifying_relative_dependent", "dependent_gross_income"))
+        for i, (kind, amount) in enumerate(cases):
+            ours = evaluate_definitions(relative(kind, amount), year)["taxpayers"]["you"]["persons"]["mom"]["qualifying_relative"]
+            at = ids.index(f"mom{i}")
+            entry = {"id": f"{year}_relative_{kind}_{amount}", "tax_year": year, "expected": amount < limit,
+                     "ours": ours["meets_gross_income_test"], "policyengine": bool(meets[at]),
+                     "policyengine_gross_income": float(income[at])}
+            assert entry["ours"] == entry["expected"] == entry["policyengine"], f"label this difference: {entry}"
+            results.append(entry)
+    return results
+
+
 def _pe_age(person: dict, tax_year: int) -> tuple[int, bool]:
     """Return (age_for_pe, used_birth_year_fallback).
 
@@ -249,6 +313,14 @@ def _map_income(person_pe: dict, income: dict, tax_year: int) -> None:
         # PolicyEngine rejects setting sum-alias variables directly only if
         # needed, so set non_qualified_dividend_income (same EITC treatment).
         person_pe["non_qualified_dividend_income"] = {tax_year: income["dividends"]}
+    if income.get("taxable_pension"):
+        person_pe["taxable_private_pension_income"] = {tax_year: income["taxable_pension"]}
+    if income.get("gambling_winnings"):
+        person_pe["gambling_winnings"] = {tax_year: income["gambling_winnings"]}
+    if income.get(DISABILITY):
+        # gross income comes from the first, EITC earned income from the second
+        person_pe["disability_benefits"] = {tax_year: income[DISABILITY]}
+        person_pe["disability_benefits_before_minimum_retirement_age"] = {tax_year: income[DISABILITY]}
 
 
 def build_batched_situation(cases: list[dict], tax_year: int) -> tuple[dict, list[str], dict[str, list[str]]]:
@@ -444,8 +516,7 @@ def label_earned_income_disagreement(case_id: str, ours_ei: float, pe_ei: float)
     raise AssertionError(f"Unlabeled earned income disagreement: {case_id} ({ours_ei} vs {pe_ei})")
 
 
-def run_comparison() -> dict:
-    cases = collect_cases()
+def run_comparison(cases: list[dict]) -> dict:
     results = []
 
     for year in (2025, 2026):
@@ -493,11 +564,12 @@ def run_comparison() -> dict:
             ei_diff = round(ours_val["earned_income"] - pe_val["earned_income"], 2)
             agrees_credit = credit_diff == 0.0
             agrees_ei = abs(ei_diff) <= 0.01
+            assert not agrees_ei or abs(ours_val["agi"] - pe_val["agi"]) <= 0.01, f"{cid}: AGI {ours_val['agi']} vs {pe_val['agi']}"
 
             label = None
             reason = None
             if not agrees_credit:
-                label, reason = label_credit_disagreement(cid, ours_val, pe_val, c["expected_credit"])
+                label, reason = label_credit_disagreement(c.get("same_limit_as", cid), ours_val, pe_val, c["expected_credit"])
                 assert label in ALLOWED_LABELS, f"Invalid label {label!r} for {cid}"
 
             ei_label = None
@@ -570,10 +642,16 @@ def run_comparison() -> dict:
 
 
 def main() -> None:
-    report = run_comparison()
-    OUT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    new = "--pension-gambling" in sys.argv[1:]
+    path = PENSION_GAMBLING_PATH if new else OUT_PATH
+    report = run_comparison(collect_pension_gambling_cases() if new else collect_cases())
+    if new:
+        report["qualifying_relative_gross_income"] = compare_relatives()
+        report["metadata"]["not_compared"] = "Tie-breakers: PolicyEngine does not decide between two people who claim the same child."
+        print(f"qualifying relative: {len(report['qualifying_relative_gross_income'])} cases, all agree")
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     meta = report["metadata"]
-    print(f"Wrote {OUT_PATH}")
+    print(f"Wrote {path.name}")
     print(
         f"versions: policyengine-us={meta['policyengine_us_version']} "
         f"policyengine-core={meta['policyengine_core_version']} "
