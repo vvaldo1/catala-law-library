@@ -287,6 +287,20 @@ system prompts and the tool docstrings are unchanged.
 - The old held-out questions 044 (pension) and 051 (gambling) expected a refusal and are unchanged. The published result
   belongs to the tagged version, which did refuse them.
 
+## Scorer change: no credit section counts as a blank amount (user decision 2026-12-23)
+
+Reason: practice question `pension_2026_04` gives only the total pension, so no amount can be known. An answer that named the right
+missing fact and left `credit` blank passed; the same answer without the credit section failed as "missing from response". Found
+with hand-made answers before any model answered the question.
+
+- When the answer depends on a missing fact and no amount can be known, leaving the credit section out counts as a blank amount, the
+  same for every arm. Where the outcomes are known (`branch_credits`, `conditional`), it already did.
+- Unchanged: the answer must still name the right missing fact and give every known outcome. No amount without the fact fails, and
+  so does an amount where none can be known, and a left-out section where the amount is known.
+
+All 961 stored practice rows re-scored (928 here, 33 `claude-cli` rows in the old private repository): **no row changes**, neither
+the verdict nor a reason. The held-out result was not re-scored.
+
 ## What the hashes cover
 
 Not covered: the user prompt template, the parameter schemas of coverage and
@@ -294,7 +308,7 @@ required_facts, tool outputs and error messages.
 
 | Input | SHA-256 |
 |---|---|
-| eval/scorer.py | `039d5b3bc6ae18c20b00587f1121a1b07fb543d242bad43a91d3054d41efaeb6` |
+| eval/scorer.py | `8aa9cd831f6648fa8d94a0e4d26c524eaca0de61780928056541a1076d4bfca1` |
 | system prompt (alone) | `8b95ec52496f68ba0e65e82c061c807657114640888dcbdcd4f55d574ec7709b` |
 | system prompt (catala_mcp) | `f323324dd2a35dcb6706d178d4257dca18f757c009b831334779063182214cdb` |
 | system prompt (policyengine_mcp) | `3d7499943253cbc81e4da07f149fafda6f31256cd28bdbac13d1b598cbf53371` |

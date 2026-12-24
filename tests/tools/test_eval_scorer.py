@@ -157,6 +157,28 @@ class ConditionalGradingTest(unittest.TestCase):
                     r = self._missing(main, **answer)
                     self.assertEqual((r["passed"], r["passed_within_10"], r["reasons"]), (False, False, ["wrong missing fact"]))
 
+    def test_no_credit_section_counts_as_a_blank_amount_when_a_fact_is_missing(self):
+        """User decision 2026-12-23. The question has no known outcomes to give, only the fact to name."""
+        sc = {"id": "part", "category": "incomplete", "tax_year": 2026,
+              "expected": {"determined": False, "eitc": {"you": {"credit": None}},
+                           "missing_facts": [{"fact_contains": "you.income.taxable_pension", "changes_answer": True, "unit": "you"}]}}
+        named = [{"fact": "taxable part of the pension", "changes_answer": True}]
+        blank = ({"eitc": {"you": {"credit": None}}}, {"eitc": {}}, {"eitc": None}, {})
+        for section in blank:
+            with self.subTest(section=section):
+                self.assertEqual(score_scenario(sc, {"determined": False, "missing_facts": named, **section})["failures"], [])
+                for facts in ([], [{"fact": "whether the filer is a full-time student", "changes_answer": True}]):
+                    self.assertEqual(score_scenario(sc, {"determined": False, "missing_facts": facts, **section})["reasons"], ["wrong missing fact"])
+        for amount in (0, 4427):
+            with self.subTest(amount=amount):
+                self.assertFalse(score_scenario(sc, {"determined": False, "missing_facts": named, "eitc": {"you": {"credit": amount}}})["passed"])
+
+    def test_no_credit_section_still_fails_when_an_amount_is_known(self):
+        sc = {"id": "known", "category": "clean", "tax_year": 2025, "expected": {"eitc": {"you": {"credit": 0}}}}
+        for section in ({"eitc": {}}, {"eitc": None}, {}):
+            with self.subTest(section=section):
+                self.assertFalse(score_scenario(sc, {"determined": True, **section})["passed"])
+
     def test_the_other_outcome_may_be_the_main_amount_of_a_conditional_answer(self):
         ssn = ("valid SSN", "kid", [3409, 649])
         self.assertEqual(self._required(649, [ssn])["failures"], [])

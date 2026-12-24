@@ -676,6 +676,8 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
         elif stated and uid == wants[0]["unit"] and {w["fact_contains"] for w in required} <= stated and _whole_dollars(got.get("credit")) in {
                 w["if_not_credit"] for w in wants if w["fact_contains"] in stated}:
             want = {}  # the main fields give another official outcome (user decision 2026-12-22)
+        if got is None and want.get("credit", 0) is None:
+            got = {}  # no amount can be known: leaving the section out is a blank amount (user decision 2026-12-23)
         if got is None:
             fail(who, f"eitc.{uid}: missing from response")
             continue
