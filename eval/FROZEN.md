@@ -397,6 +397,16 @@ computes one case per call, supports more income types, and doesn't round to the
 - The corrected score is published beside them: the same stored answers of all three arms and all three runs, scored with the corrected expected
   answer. The report names the question, the official source and what changed.
 
+**Reading by hand after the runs** (user decision 2026-12-24, added before any question existed)
+
+- After the third run a person or an AI session reads every failure of all three arms, in all three runs, and every pass that depended on naming a
+  fact. Nothing is read before that.
+- The official score and the verdict never change because of it.
+- If the scorer was wrong, in either direction, the hand-corrected score is published beside the official one, for all three arms, with a list of every
+  row that was corrected and why. If nothing was wrong, the report says so.
+- The same reading applies to every arm: a row is corrected only if the answer meets, or misses, what the question asked. It is not corrected for an
+  answer that is only close.
+
 **Public proof of the order** (user decision 2026-12-23)
 
 - The question file stays out of git (`.gitignore`) until all three runs are finished. So do the raw runs, which quote the questions.
