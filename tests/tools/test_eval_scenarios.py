@@ -114,9 +114,14 @@ class EvalScenariosTest(unittest.TestCase):
 
 
     def test_silent_omissions_are_never_announced_and_give_every_outcome(self):
-        """User decision 2026-12-22: ten questions leave out a deciding fact without saying so."""
-        silent = [s for s in _load()["scenarios"] if s["id"].startswith("silent_")]
-        self.assertEqual(Counter(s["tax_year"] for s in silent), {2025: 5, 2026: 5})
+        """User decision 2026-12-22: ten questions leave out a deciding fact without saying so. 2026-12-23: six more, each with
+        pension or gambling income and one SSN or US home left out."""
+        silent = [s for s in _load()["scenarios"] if s["id"].startswith(("silent_", "omitted_"))]
+        self.assertEqual(Counter((s["id"].split("_")[0], s["tax_year"]) for s in silent),
+                         {("silent", 2025): 5, ("silent", 2026): 5, ("omitted", 2025): 3, ("omitted", 2026): 3})
+        for s in silent[-6:]:
+            self.assertRegex(s["prompt"], r"pension|disability|won \$")
+            self.assertRegex(s["expected"]["conditional"][0]["fact_contains"], r"\.(valid_ssn|months_main_home_in_united_states)$")
         announced = re.compile(r"unsure|not sure|don't know|unknown|haven't|didn't (say|mention)|either way|both outcomes|each case", re.I)
         for s in silent:
             with self.subTest(id=s["id"]):

@@ -727,12 +727,12 @@ class PartialRunTest(unittest.TestCase):
 
 class SplitTest(unittest.TestCase):
     def test_dev_split_holds_all_116_current_scenarios(self):
-        self.assertEqual(len(run_eval._select_scenarios(None, "dev")), 124)
+        self.assertEqual(len(run_eval._select_scenarios(None, "dev")), 130)
         self.assertFalse((run_eval.ROOT / "eval" / "scenarios.json").exists())
 
     def test_unscorable_scenarios_can_be_skipped_before_the_limit(self):
         scorable = run_eval._select_scenarios(None, "dev", skip_unscorable=True)
-        self.assertEqual(len(scorable), 106)
+        self.assertEqual(len(scorable), 112)
         self.assertFalse([s["id"] for s in scorable if "unscorable" in s["expected"]])
         self.assertEqual(len(run_eval._select_scenarios(100, "dev", skip_unscorable=True)), 100)
         self.assertEqual(len(run_eval._select_scenarios(10, "dev", skip_unscorable=True)), 10)

@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "description": "124 plain-language Release 1 evaluation scenarios for tax years 2025 and 2026 (plus out-of-scope refusal years). Every expected value is derived from official IRS tables, Rev. Procs., Publications, or statutes\u2014never from our own engine output.",
-  "count": 124,
+  "description": "130 plain-language Release 1 evaluation scenarios for tax years 2025 and 2026 (plus out-of-scope refusal years). Every expected value is derived from official IRS tables, Rev. Procs., Publications, or statutes\u2014never from our own engine output.",
+  "count": 130,
   "scenarios": [
     {
       "id": "clean_2025_01_single_0c_wages",
@@ -8850,6 +8850,507 @@
         "every age, amount and living arrangement"
       ],
       "source": "26 U.S.C. \u00a7 152(c)(4)(A)(ii), \u00a7 32(c)(2)(B)(ii), \u00a7 61(a); Pub. 596 (2025) pp. 9, 14: no parent claims Leo, so the higher AGI wins, $22,000 against $18,000 (without the pension $12,000, and Rosa would win); earned income $12,000, 2025 IRS EIC Table row $12,000-$12,050, single, 1 child = $4,089; AGI $22,000 is less than $23,350"
+    },
+    {
+      "id": "omitted_2025_01_childs_ssn_pension",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 58, single, and have a valid SSN. My 15-year-old son, my only child, lived with me in Oregon, United States, for all of 2025. I earned $16,200 in wages. I also drew an ordinary retirement pension (not a disability pension), and box 2a of my Form 1099-R shows a taxable amount of $9,500. I had no other income. How much federal EITC can I get for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 58,
+            "income": {
+              "wages": 16200,
+              "taxable_pension": 9500,
+              "disability_pension_before_minimum_retirement_age": 0
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "son"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "son",
+            "age_at_end_of_year": 15,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "son",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "son"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 3948
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "son.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(3)(D), (m), \u00a7 61(a); Pub. 596 (2025) Rule 8, p. 10; earned income $16,200, 2025 IRS EIC Table, single, one child: 4,328; AGI $25,700 is at least $23,350 (Rev. Proc. 2024-40 \u00a7 2.06), row 25,700-25,750: 3,948, the smaller; without the son's SSN no child counts, and AGI $25,700 is over the no-child limit of $19,104: 0"
+    },
+    {
+      "id": "omitted_2025_02_spouses_ssn_disability_pay",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "My spouse and I are filing a joint return for 2025. I'm 49 and my spouse is 51. Our 13-year-old daughter, our only child, lived with us in the United States all year. My daughter and I both have valid SSNs. I earned $6,200 in wages. My spouse retired on disability from an employer whose minimum retirement age is 60, and got $4,800 from its disability retirement plan in 2025, all of it taxable. We had no other income. What is our federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 49,
+            "income": {
+              "wages": 6200
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid"
+              ],
+              "joint_with": "sp"
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "sp"
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "sp",
+            "age_at_end_of_year": 51,
+            "income": {
+              "wages": 0,
+              "disability_pension_before_minimum_retirement_age": 4800
+            },
+            "marital": {
+              "married_at_year_end": true,
+              "spouse": "you"
+            },
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "kid",
+            "age_at_end_of_year": 13,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "kid",
+            "is": "child",
+            "of": "sp"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "sp"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "kid"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "sp",
+              "kid"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 3749
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "sp.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(1)(E), (m), \u00a7 32(c)(2)(A)(i); Pub. 596 (2025) Rule 2, p. 5, and p. 9, Disability Benefits: earned income and AGI $11,000; 2025 IRS EIC Table, row 11,000-11,050, married filing jointly, one child: 3,749. As an ordinary pension it would be the row of $6,200: 2,117"
+    },
+    {
+      "id": "omitted_2025_03_family_home_country_gambling",
+      "category": "incomplete",
+      "tax_year": 2025,
+      "prompt": "I'm 37 and single. My two children, who are 7 and 9, shared my home for all of 2025, and all three of us have valid SSNs. I earned $21,400 in wages and won $5,500 on slot machines. I don't gamble for a living and had no other income. What federal EITC do I get for 2025?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 37,
+            "income": {
+              "wages": 21400,
+              "gambling_winnings": 5500
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "kid1",
+                "kid2"
+              ]
+            },
+            "valid_ssn": true
+          },
+          {
+            "id": "kid1",
+            "age_at_end_of_year": 7,
+            "valid_ssn": true
+          },
+          {
+            "id": "kid2",
+            "age_at_end_of_year": 9,
+            "valid_ssn": true
+          }
+        ],
+        "relationships": [
+          {
+            "person": "kid1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "kid2",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "kid1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "kid2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 6399
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(I), \u00a7 32(c)(3)(C), \u00a7 61(a); Pub. 596 (2025) Rule 8, residency test, p. 12, and Rule 14, p. 19; earned income $21,400, 2025 IRS EIC Table, single, two children: 7,152; AGI $26,900 is at least $23,350 (Rev. Proc. 2024-40 \u00a7 2.06), row 26,900-26,950: 6,399, the smaller"
+    },
+    {
+      "id": "omitted_2026_04_home_country_disability_pay",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 50 and single with no children, and I have a valid SSN. I earned $2,100 in wages early in 2026. Then I had to retire on disability, and my former employer's disability retirement plan paid me $6,200 that year, all of it taxable. The plan's minimum retirement age is 62. I had no other income. How much federal EITC am I due for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 50,
+            "income": {
+              "wages": 2100,
+              "disability_pension_before_minimum_retirement_age": 6200
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": []
+            },
+            "valid_ssn": true
+          }
+        ],
+        "relationships": [],
+        "living_together": []
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 637
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "you.months_main_home_in_united_states",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(1)(A)(ii)(I), \u00a7 32(c)(2)(A)(i); Pub. 596 (2026) p. 9, Disability Benefits, and Rule 14, p. 19: earned income and AGI $8,300; 2026 IRS EIC Table, row 8,300-8,350, single, no child: 637. As an ordinary pension it would be the row of $2,100: 163"
+    },
+    {
+      "id": "omitted_2026_05_one_of_two_childrens_ssn_gambling",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 34 and single, and I have a valid SSN. My two children lived with me in the United States for all of 2026: Mira, who is 12 and has a valid SSN, and Jonas, who is 2. I earned $18,450 in wages. I also won $7,500 on sports bets and lost $6,800 on other bets. I don't gamble for a living and had no other income. What's my federal EITC for 2026?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 34,
+            "income": {
+              "wages": 18450,
+              "gambling_winnings": 7500
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "mira",
+                "jonas"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "mira",
+            "age_at_end_of_year": 12,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "jonas",
+            "age_at_end_of_year": 2,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "mira",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "jonas",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "mira"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "jonas"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "eitc": {
+          "you": {
+            "credit": 6877
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "jonas.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 4094
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 32(c)(3)(D), (m), \u00a7 61(a), \u00a7 62(a), \u00a7 165(d) (winnings in full; losses don't reduce AGI); Pub. 596 (2026) Rule 8, p. 10; AGI $25,950 is at least $23,890 (Rev. Proc. 2025-32 \u00a7 4.06); 2026 IRS EIC Table, row 25,950-26,000, single, two children: 6,877 (row of $18,450: 7,316); one child: 4,094 (row of $18,450: 4,427). With the losses subtracted it would be 7,316"
+    },
+    {
+      "id": "omitted_2026_06_grandchilds_ssn_tie_breaker",
+      "category": "incomplete",
+      "tax_year": 2026,
+      "prompt": "I'm 66 and my daughter Nadia is 35; we're both single and both have valid SSNs. For all of 2026 my 5-year-old granddaughter Ella, who is Nadia's niece, lived with us in our home in the United States. Ella's parents lived elsewhere and aren't claiming her. I earned $14,900 in wages and got $12,400 from an ordinary retirement pension (not a disability pension), all of it taxable. Nadia earned $21,000 in wages. Neither of us had other income, and we both want to claim Ella. Which of us can claim her for the federal EITC, and how much is that person's credit?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 66,
+            "income": {
+              "wages": 14900,
+              "taxable_pension": 12400,
+              "disability_pension_before_minimum_retirement_age": 0
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "ella"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "nadia",
+            "age_at_end_of_year": 35,
+            "income": {
+              "wages": 21000
+            },
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "ella"
+              ]
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "ella",
+            "age_at_end_of_year": 5,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "nadia",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "ella",
+            "is": "grandchild",
+            "of": "you"
+          },
+          {
+            "person": "ella",
+            "is": "niece_or_nephew",
+            "of": "nadia"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "nadia"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "ella"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "nadia",
+              "ella"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "definitions",
+        "eitc"
+      ],
+      "expected": {
+        "definitions": {
+          "qualifying_child_claims": {
+            "ella": {
+              "winner_for_eitc": "you"
+            }
+          }
+        },
+        "eitc": {
+          "you": {
+            "credit": 3878
+          }
+        },
+        "conditional": [
+          {
+            "fact_contains": "ella.valid_ssn",
+            "unit": "you",
+            "if_not_credit": 0
+          }
+        ]
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "26 U.S.C. \u00a7 152(c)(4)(A)(ii), \u00a7 32(c)(3)(D), (m), \u00a7 61(a); Pub. 596 (2026) Rule 8, p. 10, and tiebreaker rules, p. 14: no parent claims Ella, so the higher AGI wins, $27,300 against $21,000 (without the pension $14,900, and Nadia would win); 2026 IRS EIC Table, single, one child: row of $14,900 4,427; AGI $27,300 is at least $23,890 (Rev. Proc. 2025-32 \u00a7 4.06), row 27,300-27,350: 3,878, the smaller; without Ella's SSN no child counts: 0"
     }
   ]
 }
