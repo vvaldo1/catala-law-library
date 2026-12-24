@@ -70,7 +70,16 @@ Tried only on Linux (Debian 13) with Python 3.13 and opam 2.3. You need git, a C
    .venv-mcp/bin/python -m tests.tools.mcp_integration_check
    ```
 
-   This should print `OK for our server`. The PolicyEngine server it skips is needed only to repeat our comparison.
+   This should print a line that contains `OK for our server`. The PolicyEngine server it skips is needed only to repeat our
+   comparison.
+
+4. Try an example without an AI app:
+
+   ```
+   python3 -m scripts.example
+   ```
+
+   This asks the example question [below](#connect-it-to-an-ai-app) and should print `Credit: $576`.
 
 The whole test suite is `python3 -m unittest` (about two minutes). It should end with
 `OK (expected failures=12)`: nine examples for years this library doesn't cover, and three
@@ -81,10 +90,11 @@ The whole test suite is `python3 -m unittest` (about two minutes). It should end
 The server runs on your own computer and speaks MCP, the protocol many AI apps use to call tools. Your AI app still sends your
 questions, and the tool's answers, to its own provider.
 
-In Claude Code, with `/path/to/catala_law_library` replaced by the real folder:
+In Claude Code, with `/path/to/catala_law_library` replaced by the real folder (`--scope user` makes the tools available in every
+folder; without it, only in the folder where you run the command):
 
 ```
-claude mcp add catala-law -e PYTHONPATH=/path/to/catala_law_library -- /path/to/catala_law_library/.venv-mcp/bin/python -m mcp_server.server
+claude mcp add --scope user catala-law -e PYTHONPATH=/path/to/catala_law_library -- /path/to/catala_law_library/.venv-mcp/bin/python -m mcp_server.server
 ```
 
 In apps with a JSON settings file, such as Claude Desktop:
@@ -196,14 +206,16 @@ So: give the AI all the facts yourself, and read what it says it assumed.
 
 ## Changing the rules
 
-The law code is in the `.catala_en` files under `laws/federal/`. The Python in `generated/` is compiled from them, for example:
+The law code is in the `.catala_en` files under `laws/federal/`. The Python in `generated/` is compiled from them:
 
 ```
 eval $(opam env)
 catala python --no-stdlib laws/federal/eitc/eitc.catala_en -o laws/federal/eitc/generated/eitc.py
+catala python --no-stdlib laws/federal/definitions/definitions.catala_en -o laws/federal/definitions/generated/definitions.py
+catala python --no-stdlib laws/federal/payroll/payroll.catala_en -o laws/federal/payroll/generated/payroll.py
 ```
 
-The same command works for `definitions` and `payroll`. Run the tests afterwards.
+The warnings about unused variables and fields are expected. Run the tests afterwards.
 
 ## How the rules are checked
 
