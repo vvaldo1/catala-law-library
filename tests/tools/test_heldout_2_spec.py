@@ -5,11 +5,57 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+from laws.household import INCOME_TYPES, RELATIONSHIPS
+from mcp_server.schema import HOUSEHOLD_SCHEMA
+
 SCENARIOS = Path(__file__).resolve().parents[2] / "eval" / "scenarios"
 FILE = SCENARIOS / "heldout_2" / "scenarios.json"
 CATEGORY = {"clean": "clean", "boundary": "boundary", "tie_breaker": "qualifying_child_tiebreaker", "unknown_fact": "incomplete",
             "left_out_fact": "incomplete", "pension_gambling": None, "unsupported_income": "refusal"}
+OPEN_FACTS = ("valid_ssn", "months_main_home_in_united_states", "months", "nights", "full_time_student", "lived_apart_from_spouse_last_6_months",
+              "taxable_pension", "disability_pension_before_minimum_retirement_age", "form_8862_attached")
+UNSUPPORTED = {"capital_gains": "capital gain", "social_security_benefits": "social security", "rental_income": "rental", "royalties": "royalt",
+               "alimony_received": "alimony", "ira_distribution": "ira", "jury_duty_pay": "jury", "canceled_debt": "debt", "prizes_and_awards": "prize",
+               "hobby_income": "hobby", "scholarship_income": "scholarship", "strike_benefits": "strike"}
 FIELDS = ("id", "type", "category", "tax_year", "prompt", "household", "programs", "constructed", "expected", "source")
+
+
+def _field_names(node):
+    """Every field name of the household form."""
+    for name, sub in node.get("properties", {}).items():
+        yield name
+        yield from _field_names(sub["anyOf"][0] if "anyOf" in sub else sub)
+    if "items" in node:
+        yield from _field_names(node["items"])
+
+
+def _form_errors(value, node):
+    """Fields and words that the household form doesn't have, and values of the wrong kind; nothing is calculated."""
+    node = node["anyOf"][0] if "anyOf" in node else node
+    kinds = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float), "boolean": bool}
+    if not isinstance(value, kinds[node["type"]]) or isinstance(value, bool) != (node["type"] == "boolean"):
+        return ["a value of the wrong kind"]
+    if "enum" in node and value not in node["enum"]:
+        return ["a word that is not allowed"]
+    if isinstance(value, list):
+        return [e for v in value for e in _form_errors(v, node["items"])]
+    if isinstance(value, dict) and "properties" in node:
+        known = {**node["properties"], **({k: {"type": "number"} for k in UNSUPPORTED} if "wages" in node["properties"] else {})}
+        return [e for k, v in value.items() for e in (_form_errors(v, known[k]) if k in known else [f"no field of this name: {k}"])]
+    return []
+
+
+def _states(household, path):
+    """The household gives the value of this field path, "<person>.<field>" or "<person>.living_together.<person>.<field>"."""
+    who, *steps = path.split(".")
+    if steps[0] == "living_together":
+        return any(set(t["people"]) == {who, steps[1]} and steps[2] in t for t in household.get("living_together", []))
+    node = next(p for p in household["people"] if p["id"] == who)
+    for step in steps:
+        if not isinstance(node, dict) or step not in node:
+            return False
+        node = node[step]
+    return True
 
 
 def _facts(s):
@@ -49,6 +95,16 @@ def spec_errors(data, existing):
         if str(s["tax_year"]) not in s["prompt"]:
             errors.append(f"{name}: the question doesn't name its tax year")
         people = [p["id"] for p in s["household"]["people"]]
+        errors += [f"{name}: household: {e}" for e in sorted(set(_form_errors(s["household"], HOUSEHOLD_SCHEMA)))]
+        for m in [*exp.get("missing_facts", []), *exp.get("conditional", [])]:
+            who, *steps = str(m.get("fact_contains")).split(".")
+            if who not in people or not steps or steps[-1] not in OPEN_FACTS or (steps[0] == "living_together" and (len(steps) != 3 or steps[1] not in people)):
+                errors.append(f"{name}: fact_contains")
+            elif _states(s["household"], m["fact_contains"]):
+                errors.append(f"{name}: the household gives the open fact")
+        unsupported = {k for p in s["household"]["people"] for k in p.get("income", {}) if k in UNSUPPORTED}
+        if unsupported and s["category"] != "refusal" or s["category"] == "refusal" and [UNSUPPORTED[k] for k in unsupported] != [exp.get("refusal_contains")]:
+            errors.append(f"{name}: unsupported income")
         named = [*exp.get("eitc", {}), *(m[k] for m in [*exp.get("missing_facts", []), *exp.get("conditional", [])] for k in ("unit", "child") if k in m)]
         if not set(named) <= set(people) or len({(p.get("age_at_end_of_year"), json.dumps(p.get("income"), sort_keys=True)) for p in s["household"]["people"]}) != len(people):
             errors.append(f"{name}: people")
@@ -78,6 +134,18 @@ class HeldoutTwoTest(unittest.TestCase):
     def test_the_file_follows_the_spec(self):
         self.assertEqual(spec_errors(json.loads(FILE.read_text(encoding="utf-8")), _existing()), [])
 
+    def test_the_spec_names_everything_a_writer_may_use(self):
+        """User decision 2026-12-24: no writer has to open the code, the tools or old questions."""
+        spec = (SCENARIOS / "HELDOUT_2_SPEC.md").read_text(encoding="utf-8")
+        missing = {n for n in [*_field_names(HOUSEHOLD_SCHEMA), *INCOME_TYPES, *RELATIONSHIPS, *OPEN_FACTS, *CATEGORY, *UNSUPPORTED] if f"`{n}`" not in spec}
+        self.assertEqual(missing, set())
+        self.assertEqual([k for k, word in UNSUPPORTED.items() if f"| `{k}` | `{word}` |" not in spec], [])
+
+    def test_the_spec_does_not_say_how_answers_are_graded(self):
+        spec = " ".join((SCENARIOS / "HELDOUT_2_SPEC.md").read_text(encoding="utf-8").lower().split())
+        self.assertEqual([w for w in ("graded", "grading", "within $10", "complete answer", "correct refusal", "counts only if", "the arm", "arms", "as the only outcomes")
+                          if w in spec], [])
+
     def test_the_spec_quotes_no_existing_question_and_not_the_prompt(self):
         from eval.run_eval import _SYSTEM_BASE
         spec = " ".join((SCENARIOS / "HELDOUT_2_SPEC.md").read_text(encoding="utf-8").split())
@@ -95,14 +163,15 @@ def _good():
         for n in range(8):
             exp = {"eitc": {"p": {"credit": 100}}}
             if kind == "unsupported_income":
-                exp |= {"refusal_contains": "x", "amount_source": "y"}
+                exp |= {"refusal_contains": "jury", "amount_source": "y"}
             if kind == "unknown_fact":
-                exp = {"determined": False, "eitc": {"p": {"credit": None}}, "missing_facts": [{"fact_contains": "p.x", "changes_answer": True, "unit": "p", "credit_range": [1, 9]}]}
+                exp = {"determined": False, "eitc": {"p": {"credit": None}}, "missing_facts": [{"fact_contains": "p.income.taxable_pension", "changes_answer": True, "unit": "p", "credit_range": [1, 9]}]}
             if kind == "left_out_fact":
                 exp["conditional"] = [{"fact_contains": "p.valid_ssn", "unit": "p", "if_not_credit": 0}]
             year = 2025 + n % 2
             out.append({"id": f"{kind}_{n}", "type": kind, "category": category or "clean", "tax_year": year, "prompt": f"In {year}?", "programs": ["eitc"],
-                        "household": {"people": [{"id": "p", "age_at_end_of_year": 30 + n, "income": {"wages": 1000 * len(out) + 7}}]},
+                        "household": {"people": [{"id": "p", "age_at_end_of_year": 30 + n, "income": {"wages": 1000 * len(out) + 7,
+                                                                                                       **({"jury_duty_pay": 50} if kind == "unsupported_income" else {})}}]},
                         "constructed": ["all"], "expected": exp, "source": "s"})
     return {"count": len(out), "scenarios": out}
 
@@ -129,6 +198,14 @@ class SpecCheckerTest(unittest.TestCase):
             "clean with an open fact": lambda s: s[0]["expected"].update(conditional=[{"fact_contains": "p.valid_ssn", "unit": "p", "if_not_credit": 0}]),
             "refusal without a source": lambda s: s[by["unsupported_income"]]["expected"].pop("amount_source"),
             "swapped range": lambda s: s[by["unknown_fact"]]["expected"]["missing_facts"][0].update(credit_range=[9, 1]),
+            "a field that doesn't exist": lambda s: s[0]["household"]["people"][0].update(ssn=True),
+            "a relationship that doesn't exist": lambda s: s[0]["household"].update(relationships=[{"person": "p", "is": "cousin", "of": "p"}]),
+            "an amount as text": lambda s: s[0]["household"]["people"][0]["income"].update(wages="9"),
+            "an open fact that is not on the list": lambda s: s[by["unknown_fact"]]["expected"]["missing_facts"][0].update(fact_contains="p.us_resident"),
+            "an open fact of nobody": lambda s: s[by["unknown_fact"]]["expected"]["missing_facts"][0].update(fact_contains="taxable_pension"),
+            "an open fact the household gives": lambda s: s[by["left_out_fact"]]["household"]["people"][0].update(valid_ssn=True),
+            "unsupported income in another type": lambda s: s[0]["household"]["people"][0]["income"].update(hobby_income=5),
+            "a word for other income": lambda s: s[by["unsupported_income"]]["expected"].update(refusal_contains="hobby"),
             "condition on another fact": lambda s: s[by["left_out_fact"]]["expected"]["conditional"][0].update(fact_contains="p.age"),
         }.items():
             with self.subTest(name):
