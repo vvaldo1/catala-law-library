@@ -350,6 +350,17 @@ class ConditionalGradingTest(unittest.TestCase):
                         with self.subTest(right=right, note=x + joined + words):
                             self.assertFalse(fits(x + joined + words))
 
+    def test_two_related_fields_named_together_keep_their_note(self):
+        """The right field and one other pass as before, with a note behind them too."""
+        household = {"people": [{"id": "p"}, {"id": "c"}], "living_together": [{"people": ["p", "c"]}]}
+        for right, fact in (("c.full_time_student", "c.permanently_and_totally_disabled and c.full_time_student"),
+                            ("p.income.taxable_pension", "p.income.taxable_pension and p.income.disability_pension_before_minimum_retirement_age"),
+                            ("p.marital.lived_apart_from_spouse_last_6_months",
+                             "p.marital.written_separation_agreement and p.marital.lived_apart_from_spouse_last_6_months")):
+            for note in ("", ". The question does not say.", *self.NOTES):
+                with self.subTest(right=right, fact=fact + note):
+                    self.assertTrue(_missing_fact_matches(right, {"fact": fact + note, "person": right[0]}, household))
+
     def test_living_in_the_united_states_is_the_home_there(self):
         """User decision 2026-12-24, for every way of writing the country."""
         for place in ("in the US", "in the U.S.", "in the United States"):

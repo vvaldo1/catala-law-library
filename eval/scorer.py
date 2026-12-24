@@ -154,13 +154,12 @@ def _missing_fact_matches(expected_path: str, got: dict[str, Any], household: di
     *holders, field = expected_path.split(".")
     text = _US.sub("US", _without_dollars(str(got.get("fact_words") or got.get("fact") or ""))).rstrip(" .!?;")
     first = re.split(f"{_SENTENCE_END}|{_NOTE}", text, maxsplit=1)[0]
-    others = _other_facts(field, holders, text)
+    others, first_others = _other_facts(field, holders, text), _other_facts(field, holders, first)
     if others > 1:
         return False
-    if first == text or not _other_facts(field, holders, first):
-        if _fact_fits(expected_path, got, household):
-            return True
-    return first != text and not others and _fact_fits(expected_path, {**got, "fact": first, "fact_words": first}, household)
+    if (first == text or not first_others) and _fact_fits(expected_path, got, household):
+        return True
+    return first != text and first_others == others and _fact_fits(expected_path, {**got, "fact": first, "fact_words": first}, household)
 
 
 def _fact_fits(expected_path: str, got: dict[str, Any], household: dict[str, Any]) -> bool:

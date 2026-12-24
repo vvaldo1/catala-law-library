@@ -469,7 +469,7 @@ the tool outputs and the error messages. Not covered: the version of Claude Code
 
 | Input | SHA-256 |
 |---|---|
-| eval/scorer.py | `0d6e6c2615d1c5abc382d94e94cf27a419502ad735655d5be9ec214959c9a896` |
+| eval/scorer.py | `29dda49bab537463c06ac1d6597048705b15d39adc7da6e5fddc2c0e5a03822f` |
 | rules 1.8.0 and tool code: laws/, mcp_server/ (every file) | `26a08c2c43bc138ffa1b65a6a814fa4c6051b879169dd7c10ae0f378165852a7` |
 | eval/pe_mcp_server.py | `18d17dc651d1820789cc5d07ebe8ba0b576ef1cf9ce205c5272050d0b3920a88` |
 | eval/run_eval.py | `6852d3b4ffc819bff8583143d25de2c2671f0549df69e042f8645aee7c82af1d` |
