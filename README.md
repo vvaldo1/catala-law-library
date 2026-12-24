@@ -183,6 +183,11 @@ What you should know about this result:
   leaving it out, without telling the user.
 - All 5 questions this library got wrong had a missing fact. The AI alone and with PolicyEngine failed the same five.
 
+**The next test, with new questions, is in preparation, and this time you can check the order.** The rules of the test are published in
+[`eval/FROZEN.md`](eval/FROZEN.md) before any question exists, and the SHA-256 of the question file is added there before the first of its three
+runs. The questions stay unpublished until all three runs are finished. Then they are published too, and anyone can compare them with the hash.
+This shows that rules and questions weren't changed after a result. It can't show that nobody tried the questions in private before.
+
 Every row and the failure analysis are in [`eval/results/heldout_run/`](eval/results/heldout_run/). The grading rules and their
 changes are in [`eval/FROZEN.md`](eval/FROZEN.md).
 

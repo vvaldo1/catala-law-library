@@ -13,6 +13,7 @@ from mcp_server import schema
 
 ROOT = Path(__file__).resolve().parents[2]
 SERVERS = ("mcp_server/server.py", "eval/pe_mcp_server.py")
+UNPUBLISHED = "eval/scenarios/heldout_2/scenarios.json"  # stays out of git until its three runs are finished; only its hash is public
 
 
 def _sha(text: str) -> str:
@@ -56,6 +57,12 @@ def current_hashes() -> dict[str, str]:
     return hashes
 
 
+def table_errors(recorded: dict[str, str], current: dict[str, str]) -> list[str]:
+    """The inputs whose recorded hash is missing, old or left over. A recorded hash of the unpublished questions needs no file."""
+    return sorted(k for k in recorded.keys() | current.keys()
+                  if recorded.get(k) != current.get(k) and not (k == UNPUBLISHED and k not in current))
+
+
 class FrozenTest(unittest.TestCase):
     def test_reads_every_tool_of_both_servers(self):
         self.assertEqual(sorted(_tool_docstrings(ROOT / SERVERS[0])), ["calculate", "coverage", "required_facts"])
@@ -66,7 +73,24 @@ class FrozenTest(unittest.TestCase):
         recorded = dict(re.findall(r"^\| (.+?) \| `([0-9a-f]{64})` \|$", text, re.M))
         current = current_hashes()
         table = "\n".join(f"| {k} | `{v}` |" for k, v in current.items())
-        self.assertEqual(recorded, current, "eval/FROZEN.md is out of date; its table must read:\n" + table)
+        self.assertEqual(table_errors(recorded, current), [], "eval/FROZEN.md is out of date; its table must read:\n" + table)
+
+    def test_the_unpublished_questions_need_a_hash_but_no_file(self):
+        base = {"eval/scorer.py": "a"}
+        for name, recorded, current, wrong in (
+                ("a copy without the file", {**base, UNPUBLISHED: "q"}, base, []),
+                ("the file with its hash", {**base, UNPUBLISHED: "q"}, {**base, UNPUBLISHED: "q"}, []),
+                ("not written yet", base, base, []),
+                ("the file without a hash", base, {**base, UNPUBLISHED: "q"}, [UNPUBLISHED]),
+                ("a changed file", {**base, UNPUBLISHED: "q"}, {**base, UNPUBLISHED: "r"}, [UNPUBLISHED]),
+                ("another input missing", {**base, "eval/scenarios/heldout/scenarios.json": "h"}, base, ["eval/scenarios/heldout/scenarios.json"]),
+                ("another input changed", base, {"eval/scorer.py": "b"}, ["eval/scorer.py"])):
+            with self.subTest(name):
+                self.assertEqual(table_errors(recorded, current), wrong)
+
+    def test_the_question_folder_stays_out_of_git_until_it_is_published(self):
+        ignored = "/eval/scenarios/heldout_2/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertTrue(ignored or (ROOT / UNPUBLISHED).exists(), "take the folder out of .gitignore only together with publishing the questions")
 
 
 if __name__ == "__main__":

@@ -397,6 +397,14 @@ computes one case per call, supports more income types, and doesn't round to the
 - The corrected score is published beside them: the same stored answers of all three arms and all three runs, scored with the corrected expected
   answer. The report names the question, the official source and what changed.
 
+**Public proof of the order** (user decision 2026-12-23)
+
+- The question file stays out of git (`.gitignore`) until all three runs are finished. So do the raw runs, which quote the questions.
+- Its SHA-256 goes into the table below, and that commit is pushed to GitHub before the first run. The rules above are pushed before the first question
+  is written.
+- After the third run the folder is taken out of `.gitignore` and the file is published unchanged. Anyone can then compare it with the hash.
+- What this can't show: that nobody ran the questions in private before the test.
+
 **Unsupported income**
 
 - These questions are reported in a table of their own and are not in the pass rule. The table keeps right amounts and refusals apart.
@@ -425,6 +433,18 @@ practice rows re-scored with it: **no row changes** (9 of them are on unsupporte
 
 Frozen from here on: everything in the table below, with rules version 1.8.0. The questions are written after this. Their file joins the table
 when it is finished, before the first run.
+
+**Changed after that, before any question existed** (user decisions 2026-12-23, after a check of the frozen prompt on 7 practice questions):
+
+- Shared prompt, every arm: one line says what `winner_for_eitc` means. A right answer had failed because the field could be read as who may
+  claim the child or as who gets it.
+- Scorer, every arm: the first sentence of a fact is also matched by itself, because an explanation after it could point to another field. A first
+  sentence about another fact fails, and so does a list of several facts that holds the right one; some of both passed before. Conditions keep their
+  rule: one sentence may join several facts that must all be true. 1 of 1,166 stored rows changes, only its reason.
+- Checked with 3 practice questions on all three arms: every pass and fail is right when read by hand.
+
+**The final freeze is still open.** A gap in the scorer, older than these changes, was found: a note in the same sentence can hide the right fact. The
+hashes below are current, but no question is written before that is decided.
 
 ## What the hashes cover
 

@@ -12,7 +12,8 @@ the frozen versions are in `eval/FROZEN.md`. The first set and its own specifica
    the source; if the source doesn't settle it, drop the question.
 4. Run the structure check (`python3 -m unittest tests.tools.test_heldout_2_spec`) and the perfect-answer check
    (`python3 -m eval.heldout_self_check --split heldout_2 --confirm-heldout`). Both print ids, counts and field names only.
-5. Add the hash of the file to `eval/FROZEN.md` and commit. From then on nobody opens the file until the last run is finished.
+5. Add the hash of the file to `eval/FROZEN.md`, commit and push it. The file itself stays out of git, and so does every text that quotes it. From then
+   on nobody opens it until the last run is finished; then it is published unchanged.
 
 **Never run our tool, PolicyEngine or a model on a question before the test**, also not to check an answer. If one of them was run, or its output
 was seen, the question is out.
