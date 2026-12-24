@@ -320,6 +320,18 @@ All 971 stored practice rows re-scored (928 here, 33 `claude-cli` rows in the ol
 **One row changes**: `pension_2026_04_only_total_given`, claude-sonnet-5-6, catala_mcp, pass to fail. That check is now 9 of 10. The
 held-out result was not re-scored.
 
+## Scorer change: dollar amounts don't choose the missing fact (user decision 2026-12-23)
+
+Reason: in the second Claude check a right answer to `pension_2026_04` named the fact "taxable part of the $12,000 pension, $0 to $12,000".
+The scorer compares such words with the field descriptions, and the 0 pointed it to another field.
+
+- Dollar amounts in the name of a fact, also as a span ("$0 to $12,000", "0 to 12,000 dollars"), are ignored when the fact is matched. The
+  same for every arm. A wrong fact still fails, with or without amounts beside it. Other numbers (months, ages) still count.
+
+All 979 stored practice rows re-scored (928 here, 33 `claude-cli` rows in the old private repository, 18 from the two Claude checks).
+**One row changes**: `pension_2026_04_only_total_given`, claude-sonnet-5-6, catala_mcp, second check, fail to pass. That check is now 8 of 8.
+The held-out result was not re-scored.
+
 ## What the hashes cover
 
 Not covered: the user prompt template, the parameter schemas of coverage and
@@ -327,7 +339,7 @@ required_facts, tool outputs and error messages.
 
 | Input | SHA-256 |
 |---|---|
-| eval/scorer.py | `ff2004e5886143ee8444ff41558bcefe719624cbd701755c6a0034e2a4d35c20` |
+| eval/scorer.py | `22e19cc48b5517ea8648ce5339d837b7f697b80289e199fa4a122aef5a061d35` |
 | system prompt (alone) | `8b95ec52496f68ba0e65e82c061c807657114640888dcbdcd4f55d574ec7709b` |
 | system prompt (catala_mcp) | `f323324dd2a35dcb6706d178d4257dca18f757c009b831334779063182214cdb` |
 | system prompt (policyengine_mcp) | `3d7499943253cbc81e4da07f149fafda6f31256cd28bdbac13d1b598cbf53371` |

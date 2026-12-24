@@ -115,6 +115,15 @@ def _names_the_person(segments: list[str], got: dict[str, Any], household: dict[
 _MADE_OF = {"tax_return": ("claims_as_qualifying_child",)}
 
 
+_AMOUNT = r"(?:\$\s?\d[\d,]*(?:\.\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:dollars|usd)\b)"
+_AMOUNTS = re.compile(rf"(?:\d[\d,.]*\s*(?:to|and|through|[-\u2013\u2014])\s*)?{_AMOUNT}", re.I)
+
+
+def _without_dollars(text: str) -> str:
+    """An amount in the name of a fact says how much, not which fact (user decision 2026-12-23)."""
+    return _AMOUNTS.sub(" ", text)
+
+
 def _missing_fact_matches(expected_path: str, got: dict[str, Any], household: dict[str, Any]) -> bool:
     """The exact field path, or words that fit the field and no other field better, about the person the path names."""
     fact_text = str(got.get("fact") or "")
@@ -128,7 +137,7 @@ def _missing_fact_matches(expected_path: str, got: dict[str, Any], household: di
         return best == [name] or (not best or name in best) and _field_words_match(name, text)
 
     if not re.search(rf"\.{re.escape(field)}\b", fact_text):
-        words = [got.get("fact_words", fact_text)]
+        words = [_without_dollars(got.get("fact_words", fact_text))]
         if re.search(r"\bliv\w*\b.*\b(with|together)\b", words[0], re.I):  # living with someone, wherever that was
             words.append(re.sub(r"\bin the (united states|u\.s\.|us\b)", " ", words[0], flags=re.I))
         if not any(fits(name, text) for name in (field, *_MADE_OF.get(field, ())) for text in words):
@@ -145,7 +154,7 @@ def _names_condition(path: str, got: dict[str, Any], household: dict[str, Any]) 
     A US home is shared by the people who live together, so it may be named for any of them.
     """
     who = [p["id"] for p in household.get("people", [])] if path.endswith(_HOME) else [got.get("person")]
-    text = str(got.get("fact_words") or got.get("fact") or "")
+    text = _without_dollars(str(got.get("fact_words") or got.get("fact") or ""))
     parts = [{**got, "person": w, "fact_words": c, "fact": c} for c in re.split(r",|;|\band\b", text) if c.strip() for w in who]
     return any(_missing_fact_matches(path, m, household) for m in [got, *parts])
 

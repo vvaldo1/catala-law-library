@@ -5,7 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from eval.scorer import _canonical, format_gate, format_markdown_report, gate, load_repeats, score_run, score_scenario
+from eval.scorer import (
+    _canonical, _missing_fact_matches, _names_condition, _without_dollars, format_gate, format_markdown_report, gate, load_repeats, score_run,
+    score_scenario,
+)
 
 
 PARENTS_HOUSEHOLD = {
@@ -205,6 +208,30 @@ class ConditionalGradingTest(unittest.TestCase):
         for name, answer in right.items():
             with self.subTest(name):
                 self.assertEqual(self._ranged(**answer)["failures"], [])
+
+    def test_dollar_amounts_do_not_choose_the_fact(self):
+        """User decision 2026-12-23: "$0" pointed to another field, whose description holds a 0."""
+        for amounts in ("$0 to $12,000", "from $0 up to the full $12,000", "anything between 0 and $12,000", "$ 0 - $12,000.00", "0 to 12,000 dollars"):
+            for fact in (f"taxable part of the $12,000 pension, {amounts}", f"taxable_pension (taxable part of the pension, {amounts}; a range)"):
+                with self.subTest(fact=fact):
+                    self.assertEqual(self._ranged({"note": "The credit is between $3,127 and $4,427."}, fact=fact)["failures"], [])
+
+    def test_a_wrong_fact_still_fails_with_or_without_amounts(self):
+        for fact in ("disability retirement pay before the minimum retirement age", "total pension payments received", "months the child lived with the filer",
+                     "valid social security number", "wages", "age", "$0 to $12,000", "$12,000"):
+            for text in (fact, f"{fact}, $0 to $12,000", f"$12,000 {fact}"):
+                with self.subTest(fact=text):
+                    self.assertIn("wrong missing fact", self._ranged({"note": "The credit is between $3,127 and $4,427."}, fact=text)["reasons"])
+
+    def test_numbers_that_are_no_dollar_amounts_still_count(self):
+        home = {"people": [{"id": "p"}]}
+        months = {"fact": "whether the main home was in the U.S. for 6 to 12 months", "person": "p"}
+        self.assertTrue(_missing_fact_matches("p.months_main_home_in_united_states", months, home))
+        self.assertEqual(_without_dollars(months["fact"]), months["fact"])
+
+    def test_an_amount_with_a_comma_does_not_split_a_condition(self):
+        got = {"fact": "the $12,000 pension's owner has a valid SSN", "person": "p"}
+        self.assertTrue(_names_condition("p.valid_ssn", got, {"people": [{"id": "p"}]}))
 
     def test_grading_a_range_leaves_the_answer_as_it_was(self):
         eitc = {"me": {"credit": "between $3,127 and $4,427"}}

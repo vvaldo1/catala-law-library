@@ -9,6 +9,9 @@ from the first check. These are practice questions, written by the same people a
 
 ## Score: 7 of 8
 
+Later the same day the scorer was changed to ignore dollar amounts when it matches a missing fact. Under that rule pension_2026_04 passes and
+the score is **8 of 8**. The text below is the original report.
+
 | Question | Official answer | Model | Scorer |
 |---|---|---|---|
 | omitted_2025_01, son's SSN; pension | $3,948; $0 without the SSN | the same, both given | pass |
