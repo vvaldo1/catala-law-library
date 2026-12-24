@@ -1,9 +1,10 @@
 # Frozen eval inputs
 
 SHA-256 of everything that decides how an eval answer is produced and graded:
-the scorer file, the full system prompt each arm receives, the docstring of
-every tool both MCP servers expose, the input schema of both
-calculate tools, and every held-out scenario file. `tests/tools/test_eval_frozen.py` fails when
+the scorer file, the law code and our tool's code with the rules version, the
+PolicyEngine tool with its lock file, the runner, the full system prompt each
+arm receives, the docstring of every tool both MCP servers expose, the input
+schema of both calculate tools, and every held-out scenario file. `tests/tools/test_eval_frozen.py` fails when
 any of them changes and this table was not updated.
 
 Changing a frozen input means: record the reason in ACTIVITY_LOG.md, update this
@@ -366,17 +367,74 @@ Both comparisons with PolicyEngine 2.239.12 were rerun on rules 1.8.0: every one
 What stays different, because it is what the tools are: ours works out a range, asks for missing facts and names conditions; PolicyEngine
 computes one case per call, supports more income types, and doesn't round to the EIC Table.
 
+## Rules for the second held-out test (user decision 2026-12-23, written before any of its questions existed)
+
+**The test**
+
+- Questions: `eval/scenarios/heldout_2/scenarios.json`, about 60, written by `eval/scenarios/HELDOUT_2_SPEC.md` after this freeze.
+- Model claude-sonnet-5-6, through Claude Code on the user's subscription (`claude-cli`). All three arms. **Three full runs.** At most 16 model
+  replies per question for every arm.
+- Command, once per run: `.venv-mcp/bin/python -m eval.run_eval --backend claude-cli --model claude-sonnet-5-6 --split heldout_2
+  --confirm-heldout --out-dir archive/heldout_2_runs`. Verdict: `python3 -m eval.scorer <run 1>.json <run 2>.json <run 3>.json`.
+
+**Pass rule**, the same as last time, on all three runs together. Only income the tool covers counts.
+
+- Exact amounts: `catala_mcp` leads each other arm by at least 10 percentage points, with the 95% interval of the lead above zero.
+- Within $10 against `alone`: the same.
+- Within $10 against `policyengine_mcp`: not lower.
+- The interval is the paired bootstrap described above, over questions, with the three answers to a question kept together.
+
+**No second chances**
+
+- No run is repeated and none is added after a result has been seen. The scorer gives a verdict only for exactly three complete runs.
+- A run stopped by a usage limit is resumed with `--resume <checkpoint>`, never restarted. It asks only the questions that were never answered.
+  A crash or a malformed answer stays a failed row. A question that timed out five times or whose tool didn't connect counts as never answered.
+- A change to a frozen input after the first question is written makes the questions practice questions.
+
+**Unsupported income**
+
+- These questions are reported in a table of their own and are not in the pass rule. The table keeps right amounts and refusals apart.
+- If the arm's tool refused, an amount in the answer is a failure, even a right one, unless the answer also tells the user that this income isn't
+  supported. "The tool refused" means: a `calculate` call came back with the status "refused", or the last one with "error". The same for every arm.
+
+**Where the rules could favor our tool** (told to the user before the freeze)
+
+1. PolicyEngine doesn't round to the EIC Table, so it can't give many exact amounts. In the first held-out run 19 of its 28 failures were within
+   $10. Decision: the pass rule stays, but every report says that the exact lead is mostly rounding, and "better than PolicyEngine" may be claimed only
+   if the gate is passed and the 95% interval of the within-$10 lead over it is above zero.
+2. Leaving out a condition fails, but the prompt called `conditions` optional, and only our tool told the model to state one. Decision: the shared
+   prompt now tells every arm to list a fact that the question doesn't state and the answer depends on.
+3. Our tool names missing facts, conditions and ranges itself; the other arms have to find them. At least 16 questions are about that. Not
+   changed, because it is what the tool is for; every report shows the scores by question type.
+4. The pass rule covers only income our tool supports. PolicyEngine supports more. The table on unsupported income shows that side.
+5. On unsupported income, refusing for the right reason passes like a right amount. That favors a tool that refuses, so the two are counted apart.
+6. The questions are written by the same people as the tool, and the tool's texts were checked on this model twice.
+
+Against our tool: in practice the rule on amounts after a refusal can only hit `catala_mcp`, because PolicyEngine refuses almost nothing.
+
+**Code for these rules**, with tests: the split `heldout_2`, the three-run verdict, the resume rule, the refusal rule, the two tables. All 979 stored
+practice rows re-scored with it: **no row changes** (9 of them are on unsupported topics after a refusal of the tool).
+
+## Freeze for the second held-out test (2026-12-23)
+
+Frozen from here on: everything in the table below, with rules version 1.8.0. The questions are written after this. Their file joins the table
+when it is finished, before the first run.
+
 ## What the hashes cover
 
-Not covered: the user prompt template, the parameter schemas of coverage and
-required_facts, tool outputs and error messages.
+Since 2026-12-23 the code of both tools and the runner is covered whole, so also the user prompt template, every parameter schema,
+the tool outputs and the error messages. Not covered: the version of Claude Code and the model behind its name; each run records both.
 
 | Input | SHA-256 |
 |---|---|
-| eval/scorer.py | `ec21ed2bb34aec6aff63c7f85abbfa15e10141b172490fcce49e31bcbce54802` |
-| system prompt (alone) | `adfc63235cf47ae5bc24c8aad043f761717f5adf17655ff6c37d13b7ee1b5ae9` |
-| system prompt (catala_mcp) | `0c9f5ddc61b98de6a0405ce84eeb5cec2dcc19a901e628a4934372e58d036e55` |
-| system prompt (policyengine_mcp) | `ac98c69e6b0b24a1e155f3e14563bc9e76297156f9c15c78554749701f9e3f6a` |
+| eval/scorer.py | `8c47c41bc515e2cd7d0812c099a2d1abd78d4e412f252f576fd815b0fc7927bc` |
+| rules 1.8.0 and tool code: laws/, mcp_server/ (every file) | `26a08c2c43bc138ffa1b65a6a814fa4c6051b879169dd7c10ae0f378165852a7` |
+| eval/pe_mcp_server.py | `18d17dc651d1820789cc5d07ebe8ba0b576ef1cf9ce205c5272050d0b3920a88` |
+| eval/run_eval.py | `dbbc47bdbebaf0a933ae0535ca94c735e1eb43106b0ad7c9539ca606cdae0cb9` |
+| eval/requirements-pe-mcp.lock | `fbb3f5134f33d2d6a2caf1223fb04859935a8250cf9cf10ca370df665fece945` |
+| system prompt (alone) | `42b4a18b348d898ce963dfae54d81257864176fee17c942bd053b915e6938a21` |
+| system prompt (catala_mcp) | `50818ba3e05c0e27732ccc9f67140a544305398b89cdbc76e4fae5ba40be4b2c` |
+| system prompt (policyengine_mcp) | `bcf0d0ce3f97c7af74b120e5a9a2049bb78e5d809cb4cf14014c1661f73d7830` |
 | mcp_server/server.py tool calculate docstring | `4740c70e400ec2504691e77b74aa449def14cbe618bcd3235e9f893349cb633f` |
 | mcp_server/server.py tool coverage docstring | `d48a0804d4e1c62d990c8eef5912284347e30192cdde06bf96e8be0d062fc9d6` |
 | mcp_server/server.py tool required_facts docstring | `d1e220dda26f0342c83fd47ece53fbec9b8539994a069f2180f5fe9eb388c5a7` |

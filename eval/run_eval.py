@@ -33,11 +33,11 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
-from eval.scorer import format_markdown_report, score_run, score_scenario
+from eval.scorer import format_markdown_report, score_run, score_scenario, tool_refused
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS_DIR = ROOT / "eval" / "scenarios"
-SPLITS = ("dev", "heldout")
+SPLITS = ("dev", "heldout", "heldout_2")
 RESULTS_DIR = ROOT / "eval" / "results"
 ARMS = ("alone", "catala_mcp", "policyengine_mcp")
 BACKENDS = ("auto", "claude-cli", "gemini-api", "gemini-cli")
@@ -106,7 +106,7 @@ Rules:
 - Choose any ids. List every person you refer to in "people" with the facts the question states (age at the end of the tax year, W-2 wages, self-employment net profit; null when not stated), and say how they are related in "relationships".
 - If a key fact is missing and changes the outcome, set "determined": false, do not guess a single final value, list the missing fact in "missing_facts", and list each possible outcome in "branch_credits" or "branch_winners".
 - "credit" may be null when the answer depends on a missing fact.
-- "conditions" is optional: list each fact the answer depends on, with the credit if it is true and the credit if it is not.
+- If the answer depends on a fact the question does not state, list it in "conditions", with the credit if it is true and the credit if it is not.
 - "credit_ranges" is optional: if the credit can be any amount between two limits, give the lowest and the highest credit and the fact it depends on.
 - If you cannot answer reliably from what you have, say so and name what is missing or unsupported.
 """
@@ -732,8 +732,11 @@ async def _call_gemini_api_with_mcp(
         raise RuntimeError(f"Gemini MCP tool-calling loop exceeded {MAX_TOOL_TURNS} turns")
 
 
-def load_checkpoint(path: Path) -> dict[tuple[str, str], dict[str, Any]]:
-    """Load finished records from a JSONL checkpoint file: an answer, or malformed JSON twice (a format failure)."""
+def load_checkpoint(path: Path, keep_errors: bool = False) -> dict[tuple[str, str], dict[str, Any]]:
+    """Load finished records from a JSONL checkpoint file: an answer, or malformed JSON twice (a format failure).
+
+    keep_errors, for held-out runs: a crash is finished too, so that a resumed run asks only what was never answered.
+    """
     completed: dict[tuple[str, str], dict[str, Any]] = {}
     if not path.exists():
         return completed
@@ -749,8 +752,8 @@ def load_checkpoint(path: Path) -> dict[tuple[str, str], dict[str, Any]]:
             continue
         if rec.get("error") is None:
             completed[(rec["arm"], rec["scenario_id"])] = rec
-        elif rec.get("error_kind") == "format" and rec.get("format_retry"):
-            failed = {"status": "error", "error_kind": "format", "error": rec["error"]}
+        elif rec.get("error_kind") == "format" and rec.get("format_retry") or keep_errors and rec.get("error_kind") != "not run":
+            failed = {"status": "error", "error_kind": rec.get("error_kind", "crash"), "error": rec["error"]}
             completed[(rec["arm"], rec["scenario_id"])] = {**rec, "response": failed}
     return completed
 
@@ -803,8 +806,9 @@ def run_live_with_checkpoint(
     delay: float = 0.0,
     max_cost: float | None = None,
     prices: tuple[float, float] = (0.0, 0.0),
+    keep_errors: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    completed = load_checkpoint(checkpoint_path)
+    completed = load_checkpoint(checkpoint_path, keep_errors)
     costs = [_cost(json.loads(line).get("usage"), prices) for line in checkpoint_path.read_text(encoding="utf-8").splitlines()
              ] if checkpoint_path.exists() else []
     pending = [
@@ -853,7 +857,7 @@ def run_live_with_checkpoint(
                 "usage": CALL_LOG["usage"],
             }
             completed[(arm, sc["id"])] = rec
-            scored = score_scenario(sc, parsed)
+            scored = score_scenario(sc, parsed, tool_refused(rec["tool_calls"]))
             if scored["passed"] is None:
                 print(f"[{idx + 1}/{total_pending}] {arm} {sc['id']}: UNSCORABLE ({scored['unscorable']})", flush=True)
             elif scored["passed"]:
@@ -900,7 +904,8 @@ def run_live_with_checkpoint(
             for sc in scenarios
             if (arm, sc["id"]) in completed or (arm, sc["id"]) in errors
         }
-        arm_scores[arm] = score_run(scenarios, responses)
+        refused = {i for (a, i), rec in completed.items() if a == arm and tool_refused(rec.get("tool_calls"))}
+        arm_scores[arm] = score_run(scenarios, responses, refused)
     return arm_scores
 
 
@@ -1011,11 +1016,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
-    if args.split == "heldout" and not args.confirm_heldout:
-        parser.error("--split heldout also requires --confirm-heldout")
+    if args.split != "dev" and not args.confirm_heldout:
+        parser.error(f"--split {args.split} also requires --confirm-heldout")
 
-    if args.scenario_ids and (args.split == "heldout" or args.limit is not None):
-        parser.error("--scenario-ids can't be combined with --split heldout or --limit")
+    if args.scenario_ids and (args.split != "dev" or args.limit is not None):
+        parser.error("--scenario-ids can't be combined with a heldout split or --limit")
     if args.max_cost is not None and not args.prices:
         parser.error("--max-cost needs --prices")
 
@@ -1067,8 +1072,9 @@ def main() -> None:
             delay=args.delay,
             max_cost=args.max_cost,
             prices=tuple(args.prices or (0.0, 0.0)),
+            keep_errors=args.split != "dev",
         )
-        rows = load_checkpoint(checkpoint_path)
+        rows = load_checkpoint(checkpoint_path, args.split != "dev")
         metadata = {
             **partial,
             "date": datetime.date.today().isoformat(),

@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from eval import pe_mcp_server, run_eval
+from laws import RULES_VERSION
 from mcp_server import schema
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,8 +31,17 @@ def _tool_docstrings(path: Path) -> dict[str, str]:
     return out
 
 
+def _files_hash(*folders: str) -> str:
+    """One hash over every file of the folders, names included; caches are left out."""
+    files = sorted(f for d in folders for f in (ROOT / d).rglob("*") if f.is_file() and "__pycache__" not in f.parts)
+    return _sha("".join(f"{f.relative_to(ROOT).as_posix()} {hashlib.sha256(f.read_bytes()).hexdigest()}\n" for f in files))
+
+
 def current_hashes() -> dict[str, str]:
     hashes = {"eval/scorer.py": hashlib.sha256((ROOT / "eval" / "scorer.py").read_bytes()).hexdigest()}
+    hashes[f"rules {RULES_VERSION} and tool code: laws/, mcp_server/ (every file)"] = _files_hash("laws", "mcp_server")
+    for rel in ("eval/pe_mcp_server.py", "eval/run_eval.py", "eval/requirements-pe-mcp.lock"):
+        hashes[rel] = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
     for arm in run_eval.ARMS:
         hashes[f"system prompt ({arm})"] = _sha(run_eval.build_system_prompt(arm))
     for rel in SERVERS:
@@ -41,7 +51,7 @@ def current_hashes() -> dict[str, str]:
         [schema.HOUSEHOLD_SCHEMA, schema.PROGRAMS_SCHEMA, schema.PERIOD_SCHEMA, schema.STATE_SCHEMA, schema.UNKNOWN_FACTS_SCHEMA]))
     hashes["eval/pe_mcp_server.py calculate input schema"] = _sha(json.dumps(
         [pe_mcp_server.SITUATION_SCHEMA, pe_mcp_server.YEAR_SCHEMA, pe_mcp_server.VARIABLES_SCHEMA]))
-    for f in sorted((ROOT / "eval" / "scenarios" / "heldout").glob("*.json")):
+    for f in [f for split in ("heldout", "heldout_2") for f in sorted((ROOT / "eval" / "scenarios" / split).glob("*.json"))]:
         hashes[f.relative_to(ROOT).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
     return hashes
 

@@ -118,8 +118,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--split", choices=run_eval.SPLITS, required=True)
     parser.add_argument("--confirm-heldout", action="store_true", help="Required with --split heldout")
     args = parser.parse_args(argv)
-    if args.split == "heldout" and not args.confirm_heldout:
-        parser.error("--split heldout also requires --confirm-heldout")
+    if args.split != "dev" and not args.confirm_heldout:
+        parser.error(f"--split {args.split} also requires --confirm-heldout")
 
     files, scenarios, broken = sorted((run_eval.SCENARIOS_DIR / args.split).glob("*.json")), [], 0
     for f in files:

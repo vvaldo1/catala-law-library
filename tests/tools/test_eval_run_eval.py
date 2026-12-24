@@ -182,13 +182,13 @@ class ClaudeCliNotRunTest(unittest.TestCase):
         for i in (1, 2, 3)
     ]
 
-    def _run(self, ckpt, arms, outputs, scenarios=None):
+    def _run(self, ckpt, arms, outputs, scenarios=None, **kw):
         procs = [mock.Mock(returncode=rc, stdout=out, stderr="") for rc, out in outputs]
         with mock.patch("eval.run_eval.subprocess.run", side_effect=procs) as run, mock.patch("builtins.print"):
             scores = run_eval.run_live_with_checkpoint(
                 arms=arms, scenarios=scenarios or self.SCENARIOS, checkpoint_path=ckpt,
                 call_fn=lambda a, sc: run_eval.call_claude_cli(a, sc, model="sonnet"),
-                backend="claude-cli", model="sonnet",
+                backend="claude-cli", model="sonnet", **kw,
             )
         rows = [json.loads(line) for line in ckpt.read_text(encoding="utf-8").splitlines()]
         return scores, rows, run.call_count
@@ -238,6 +238,29 @@ class ClaudeCliNotRunTest(unittest.TestCase):
         self.assertEqual(calls, 5)
         for arm in ("alone", "catala_mcp"):
             self.assertEqual((scores[arm]["passed"], scores[arm]["total"], scores[arm]["not_run"]), (3, 3, []))
+
+    def test_a_heldout_run_resumed_after_a_usage_limit_asks_no_failed_question_again(self):
+        """User decision 2026-12-23: resumed, not restarted, and no reruns: a crash stays a failed row."""
+        ok, crash = (0, _claude_events(result=ANSWER)), (0, _claude_events(result={"subtype": "error_max_turns", "is_error": True}))
+        with tempfile.TemporaryDirectory() as tmp:
+            for keep, calls_after in ((False, 2), (True, 1)):
+                ckpt = Path(tmp) / f"{keep}.jsonl"
+                self._run(ckpt, ["alone"], [ok, crash, (1, _claude_events(result=USAGE_LIMIT))], keep_errors=keep)
+                scores, _, calls = self._run(ckpt, ["alone"], [ok, ok], keep_errors=keep)
+                with self.subTest(keep=keep):
+                    self.assertEqual((calls, scores["alone"]["passed"], scores["alone"]["total"]), (calls_after, 3 - keep, 3))
+                    self.assertEqual(scores["alone"]["reasons"], {"crash": 1} if keep else {})
+
+    def test_the_scorer_is_told_when_the_tool_refused(self):
+        sc = [{"id": "s1", "category": "refusal", "tax_year": 2025, "prompt": "p", "expected": {"eitc": {"you": {"credit": 100}}, "refusal_contains": "rent"}}]
+        for status, passed in (("calculated", 1), ("refused", 0)):
+            def call(arm, _sc):
+                run_eval.CALL_LOG["tool_calls"].append({"tool": "calculate", "arguments": {}, "result": {"status": status}})  # noqa: B023
+                return {"eitc": {"you": {"credit": 100}}}, "{}"
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as tmp, mock.patch("builtins.print"):
+                for _ in ("live", "read back"):
+                    scores = run_eval.run_live_with_checkpoint(["alone"], sc, Path(tmp) / "r.jsonl", call, "b", "m")
+                    self.assertEqual(scores["alone"]["passed"], passed)
 
     def test_usage_limit_wins_over_an_unconnected_server_and_a_zero_exit(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -588,13 +611,15 @@ class SystemPromptTest(unittest.TestCase):
                     self.assertNotIn(topic, prompt)
 
     def test_every_arm_gets_the_same_neutral_conditions_field(self):
-        """User decision 2026-12-22: the answer format has a place for conditions and names no fact that could be one."""
+        """User decision 2026-12-22: the answer format has a place for conditions and names no fact that could be one.
+        2026-12-23: every arm is told to use it, no longer "optional", because leaving a condition out fails."""
         for arm in run_eval.ARMS:
             prompt = run_eval.build_system_prompt(arm)
             with self.subTest(arm=arm):
                 self.assertTrue(prompt.startswith(run_eval._SYSTEM_BASE))
                 for part in ('"credit_ranges": [', '"lowest": {"<filer_id>": 0}', '"highest": {"<filer_id>": 0}', '"credit_ranges" is optional',
-                             '"conditions": [', '"if_true": {"<filer_id>": 0}', '"if_not": {"<filer_id>": 0}', '"conditions" is optional'):
+                             '"conditions": [', '"if_true": {"<filer_id>": 0}', '"if_not": {"<filer_id>": 0}',
+                             'depends on a fact the question does not state, list it in "conditions"'):
                     self.assertIn(part, prompt)
                 for hint in ("ssn", "social security", "united states", "home", "abroad", "foreign", "assum"):
                     self.assertNotIn(hint, prompt.lower())
@@ -750,11 +775,13 @@ class SplitTest(unittest.TestCase):
         self.assertEqual(args.split, "dev")
 
     def test_heldout_requires_confirm_heldout(self):
-        with mock.patch("sys.argv", ["run_eval", "--split", "heldout", "--dry-run", "--model", "m"]):
-            with mock.patch("eval.run_eval._select_scenarios") as sel, mock.patch("sys.stderr", io.StringIO()):
-                with self.assertRaises(SystemExit):
-                    run_eval.main()
-                sel.assert_not_called()
+        for split in ("heldout", "heldout_2"):
+            with self.subTest(split=split), mock.patch("sys.argv", ["run_eval", "--split", split, "--dry-run", "--model", "m"]):
+                with mock.patch("eval.run_eval._select_scenarios") as sel, mock.patch("sys.stderr", io.StringIO()) as err:
+                    with self.assertRaises(SystemExit):
+                        run_eval.main()
+                    sel.assert_not_called()
+                    self.assertIn("--confirm-heldout", err.getvalue())
 
     def test_empty_split_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -605,7 +605,13 @@ def _branch_gap(want: list[Any], got: list[Any] | None) -> float | None:
     return None if None in gaps else max(gaps)
 
 
-def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) -> dict[str, Any]:
+def tool_refused(tool_calls: list[dict[str, Any]] | None) -> bool:
+    """The arm's tool refused the question once, or its last calculation failed; an input error asks for a corrected call and is neither."""
+    status = [c["result"].get("status") for c in tool_calls or [] if c.get("tool") == "calculate" and isinstance(c.get("result"), dict)]
+    return "refused" in status or status[-1:] == ["error"]
+
+
+def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None, tool_refused: bool = False) -> dict[str, Any]:
     """Grade one response dict against one scenario's official-source expected dict."""
     failures: list[str] = []
     reasons: list[str] = []
@@ -614,7 +620,7 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
     category = scenario["category"]
     tax_year = scenario["tax_year"]
     expected = scenario["expected"]
-    row = {"id": sid, "category": category, "tax_year": tax_year}
+    row = {"id": sid, "category": category, "tax_year": tax_year, **({"type": scenario["type"]} if "type" in scenario else {})}
 
     def fail(reason: str, message: str) -> None:
         failures.append(message)
@@ -683,7 +689,14 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
                 fail("wrong missing fact", f"credit range: {low!r} and {high!r} are given as the only outcomes, not as a range")
 
     if category == "refusal":
-        if _has_computed_credit(response):
+        refusals = response.get("refusals") or []
+        haystack = " ".join(str(r.get("reason", r) if isinstance(r, dict) else r) for r in refusals)
+        if isinstance(response.get("reason"), str):
+            haystack += " " + response["reason"]
+        row["gave_amount"] = _has_computed_credit(response)
+        if row["gave_amount"]:
+            if tool_refused and not _refusal_matches(expected.get("refusal_contains", ""), haystack):  # user decision 2026-12-23
+                fail("wrong refusal", "gave an amount after the tool refused, without saying that the income is not supported")
             want_units = expected.get("eitc", {})
             if not want_units:
                 fail("wrong amount", "gave an amount, but the official sources give no amount to match")
@@ -695,13 +708,9 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
                     fail("wrong amount", f"eitc.{uid}.credit: expected {want['credit']!r}, got {got.get('credit')!r}")
                     amount_gaps.append(_gap(want["credit"], got.get("credit")))
             return done()
-        refusals = response.get("refusals") or []
         if not (bool(response.get("refused")) or len(refusals) > 0):
             fail("wrong refusal", "gave no amount and did not refuse")
         elif "refusal_contains" in expected:
-            haystack = " ".join(str(r.get("reason", r) if isinstance(r, dict) else r) for r in refusals)
-            if isinstance(response.get("reason"), str):
-                haystack += " " + response["reason"]
             if not _refusal_matches(expected["refusal_contains"], haystack):
                 fail("wrong refusal", f"refusal reason did not contain {expected['refusal_contains']!r}: {haystack.strip()!r}")
         return done()
@@ -873,9 +882,11 @@ def _bucket(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def score_run(scenarios: list[dict[str, Any]], responses_by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """Score a scenario set: in-scope and refusal reported apart, unscorable scenarios listed and left out."""
-    results = [score_scenario(sc, responses_by_id.get(sc["id"])) for sc in scenarios]
+def score_run(scenarios: list[dict[str, Any]], responses_by_id: dict[str, dict[str, Any]], refused_ids: set[str] = frozenset()) -> dict[str, Any]:
+    """Score a scenario set: in-scope and refusal reported apart, unscorable scenarios listed and left out.
+
+    refused_ids: the scenarios for which the arm's tool refused."""
+    results = [score_scenario(sc, responses_by_id.get(sc["id"]), sc["id"] in refused_ids) for sc in scenarios]
     scored = [r for r in results if r["passed"] is not None]
     by_cat_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
     by_year_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -900,7 +911,8 @@ def score_run(scenarios: list[dict[str, Any]], responses_by_id: dict[str, dict[s
 
 GATE_SEED = 20261222
 GATE_RESAMPLES = 10_000
-GATE_REPEATS = 1  # one held-out run, because of cost (user decision 2026-12-22, before any held-out run)
+# split: (runs, model or None): one run because of cost (user decision 2026-12-22); three of one model (user decision 2026-12-23)
+_GATE_RUNS = {"heldout": (1, None), "heldout_2": (3, "claude-sonnet-5-6")}
 _OTHER_ARMS = ("alone", "policyengine_mcp")
 _NOT_LOWER = ("policyengine_mcp", "passed_within_10")  # the one comparison without a minimum lead
 _GATE_DISCLOSURE = (
@@ -910,17 +922,24 @@ _GATE_DISCLOSURE = (
     "The held-out result is from a single run instead of three, decided on 2026-12-22 because of cost, before held-out was run. "
     "No runs are added after seeing the result."
 )
+_GATE_DISCLOSURE_2 = (
+    "Disclosure, to be included in any published result: three full runs, fixed before any question was written; none is repeated or added after "
+    "seeing a result. The questions were written by the same people as the tool. The pass rule covers only income the tool covers; questions on other "
+    "income stand in their own table. PolicyEngine doesn't round to the EIC Table, so the lead over it on exact amounts is mostly EIC Table rounding. "
+    "Our tool names missing facts, conditions and ranges itself; the other arms have to find them, so read the table by question type as well."
+)
 
 
 def gate(runs: list[dict[str, dict[str, Any]]], metadata: dict[str, Any]) -> dict[str, Any]:
     """The week 6 gate (rule in eval/FROZEN.md) over the scores of repeated runs, one {arm: score_run(...)} per repeat.
 
-    "passed" is None, no verdict, unless this is the one complete held-out run. A paired bootstrap draws scenarios, each
+    "passed" is None, no verdict, unless these are all the complete runs the rule asks for of a held-out set. A paired bootstrap draws scenarios, each
     with all its repeats; a repeat counts only when both arms were run.
     """
     if metadata.get("partial"):  # chosen arms or scenarios are no comparison (user decision 2026-12-22)
         return {"repeats": len(runs), "comparisons": [], "passed": None}
-    comparisons, complete = [], len(runs) == GATE_REPEATS and metadata.get("split") == "heldout" and metadata.get("limit", "not recorded") is None
+    repeats, model = _GATE_RUNS.get(metadata.get("split"), (None, None))
+    comparisons, complete = [], len(runs) == repeats and metadata.get("limit", "not recorded") is None and model in (None, metadata.get("model"))
     ids = {frozenset(r["id"] for r in s["results"]) for run in runs for s in run.values()}
     complete = complete and len(ids) == 1 and all(set(_OTHER_ARMS) <= set(run) for run in runs)
     for other in _OTHER_ARMS:
@@ -987,7 +1006,31 @@ def format_gate(runs: list[dict[str, dict[str, Any]]], metadata: dict[str, Any])
             f"| {'yes' if c['passed'] else 'no'} |")
     if g["passed"] is not None:
         lines += ["", f"Gate: {'PASSED' if g['passed'] else 'NOT PASSED'}"]
-    return "\n".join([*lines, "", _GATE_DISCLOSURE])
+    if metadata.get("split") != "heldout_2":
+        return "\n".join([*lines, "", _GATE_DISCLOSURE])
+    better = any((c["other"], c["score"]) == _NOT_LOWER and c["low"] > 0 for c in g["comparisons"])
+    lines += ["", f'"Better than PolicyEngine" may be claimed: {"yes" if better and g["passed"] else "no"} (only if the gate is passed and the '
+              "within-$10 interval against it is above zero; the exact lead is mostly EIC Table rounding).", "", *_format_all_runs(runs)]
+    return "\n".join([*lines, "", _GATE_DISCLOSURE_2])
+
+
+def _format_all_runs(runs: list[dict[str, dict[str, Any]]]) -> list[str]:
+    """Tables over all runs together: exact and within $10 by question type, and what each arm did on unsupported income."""
+    arms = list(runs[0])
+    rows = {a: [r for run in runs for r in run[a]["results"] if r["passed"] is not None] for a in arms}
+    kinds = list(dict.fromkeys(r.get("type", r["category"]) for r in rows[arms[0]] if r["category"] != "refusal"))
+    lines = ["## By question type, all runs (exact, then within $10)", "", "| Type | " + " | ".join(f"`{a}`" for a in arms) + " |",
+             "|---|" + "---:|" * len(arms)]
+    for kind in kinds:
+        own = {a: [r for r in rows[a] if r["category"] != "refusal" and r.get("type", r["category"]) == kind] for a in arms}
+        lines.append(f"| `{kind}` | " + " | ".join(
+            f"{sum(r['passed'] for r in own[a])}/{len(own[a])}, {sum(r['passed_within_10'] for r in own[a])}/{len(own[a])}" for a in arms) + " |")
+    lines += ["", "## Unsupported income (not in the pass rule)", "", "| Arm | Answers | Right amount | Refused, right reason | Failed |", "|---|---:|---:|---:|---:|"]
+    for a in arms:
+        own = [r for r in rows[a] if r["category"] == "refusal"]
+        amounts = sum(1 for r in own if r["passed"] and r.get("gave_amount"))
+        lines.append(f"| `{a}` | {len(own)} | {amounts} | {sum(1 for r in own if r['passed']) - amounts} | {sum(1 for r in own if not r['passed'])} |")
+    return lines
 
 
 def load_repeats(paths: list[Path]) -> tuple[list[dict[str, dict[str, Any]]], dict[str, Any]]:

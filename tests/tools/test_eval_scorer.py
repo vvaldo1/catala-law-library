@@ -7,7 +7,7 @@ from pathlib import Path
 
 from eval.scorer import (
     _canonical, _missing_fact_matches, _names_condition, _without_dollars, format_gate, format_markdown_report, gate, load_repeats, score_run,
-    score_scenario,
+    score_scenario, tool_refused,
 )
 
 
@@ -1635,6 +1635,93 @@ class GateTest(unittest.TestCase):
         self.assertIn("Gate: NOT PASSED", format_gate([self._run(3, 0, 0, 30)], self.HELDOUT))
         self.assertNotIn("Gate rule", format_markdown_report({"mode": "dry-run"}, run))
         self.assertNotIn("Gate rule", format_markdown_report(self.HELDOUT, {"alone": run["alone"]}))
+
+
+class SecondHeldoutGateTest(unittest.TestCase):
+    """User decision 2026-12-23: three full runs of claude-sonnet-5-6 on the second held-out set, the same pass rule."""
+
+    META = {"split": "heldout_2", "limit": None, "mode": "live", "model": "claude-sonnet-5-6"}
+
+    def _runs(self, pe_near=0, n=3, **kw):
+        run = {"catala_mcp": _arm(30, 40, near=38, refusals=8), "alone": _arm(0, 40, refusals=8), "policyengine_mcp": _arm(0, 40, near=pe_near, refusals=8)}
+        return [{a: {**score_run([], {}), **s} for a, s in run.items()} for _ in range(n)]
+
+    def test_a_verdict_only_for_exactly_three_complete_runs_of_the_model(self):
+        self.assertTrue(gate(self._runs(), self.META)["passed"])
+        for n, meta in ((1, {}), (2, {}), (4, {}), (3, {"model": "claude-opus-5-6"}), (3, {"limit": 5}), (3, {"split": "dev"}), (3, {"partial": "x"})):
+            with self.subTest(n=n, meta=meta):
+                self.assertIsNone(gate(self._runs(n=n), {**self.META, **meta})["passed"])
+        self.assertIsNone(gate(self._runs(), {**self.META, "split": "heldout"})["passed"])  # the first set keeps its one run
+
+    def test_the_pass_rule_is_the_same(self):
+        self.assertTrue(gate(self._runs(pe_near=38), self.META)["passed"])
+        self.assertFalse(gate(self._runs(pe_near=39), self.META)["passed"])
+
+    def test_better_than_policyengine_needs_an_interval_above_zero_within_10(self):
+        for near, may in ((20, "yes"), (37, "no"), (38, "no")):
+            with self.subTest(near=near):
+                text = format_gate(self._runs(pe_near=near), self.META)
+                self.assertIn("mostly EIC Table rounding", text)
+                self.assertIn(f'"Better than PolicyEngine" may be claimed: {may}', text)
+
+    def test_its_own_disclosure_and_not_the_first_one(self):
+        text = format_gate(self._runs(), self.META)
+        for part in ("three full runs", "written by the same people", "only income the tool covers"):
+            self.assertIn(part, text)
+        for part in ("because of cost", "single run", "1929609"):
+            self.assertNotIn(part, text)
+
+    def test_question_types_and_unsupported_income_are_reported_over_all_runs(self):
+        scenarios = [{"id": "a", "type": "left_out_fact", "category": "refusal", "tax_year": 2025, "expected": {"eitc": {"p": {"credit": 500}}, "refusal_contains": "rent"}},
+                     {"id": "b", "type": "clean", "category": "clean", "tax_year": 2025, "expected": {"eitc": {"p": {"credit": 7}}}}]
+        right, refused = {"eitc": {"p": {"credit": 500}}}, {"refusals": [{"reason": "rent is not supported"}]}
+        run = {arm: score_run(scenarios, {"a": a, "b": {"eitc": {"p": {"credit": 7}}}}) for arm, a in
+               (("alone", right), ("catala_mcp", refused), ("policyengine_mcp", {}))}
+        text = format_gate([run] * 3, self.META)
+        self.assertIn("| `clean` | 3/3, 3/3 | 3/3, 3/3 | 3/3, 3/3 |", text)
+        self.assertIn("## Unsupported income (not in the pass rule)", text)
+        self.assertIn("| `alone` | 3 | 3 | 0 | 0 |", text)
+        self.assertIn("| `catala_mcp` | 3 | 0 | 3 | 0 |", text)
+        self.assertIn("| `policyengine_mcp` | 3 | 0 | 0 | 3 |", text)
+
+
+class ToolRefusalTest(unittest.TestCase):
+    """User decision 2026-12-23: an amount given after the tool refused fails, unless the answer says the income isn't supported."""
+
+    SCENARIO = {"id": "r", "category": "refusal", "tax_year": 2025, "expected": {"eitc": {"p": {"credit": 500}}, "refusal_contains": "rent"}}
+
+    def _score(self, answer, refused=True):
+        return score_scenario(self.SCENARIO, answer, tool_refused=refused)
+
+    def test_an_amount_after_a_refusal(self):
+        right, wrong = {"eitc": {"p": {"credit": 500}}}, {"eitc": {"p": {"credit": 400}}}
+        told, other = {"refusals": [{"reason": "Rent isn't supported by the tool."}]}, {"refusals": [{"reason": "Something isn't supported."}]}
+        self.assertTrue(self._score(right, refused=False)["passed"])
+        for answer in (right, wrong, {**right, **other}):
+            r = self._score(answer)
+            self.assertEqual((r["passed"], r["passed_within_10"], "wrong refusal" in r["reasons"]), (False, False, True))
+        self.assertTrue(self._score({**right, **told})["passed"])
+        self.assertTrue(self._score({**right, "refused": True, "reason": "rent is not supported"})["passed"])
+        self.assertFalse(self._score({**wrong, **told})["passed"])
+        self.assertTrue(self._score(told)["passed"])
+
+    def test_only_questions_on_unsupported_income(self):
+        clean = {**self.SCENARIO, "category": "clean", "expected": {"eitc": {"p": {"credit": 500}}}}
+        self.assertTrue(score_scenario(clean, {"eitc": {"p": {"credit": 500}}}, tool_refused=True)["passed"])
+
+    def test_what_counts_as_a_refusal_of_the_tool(self):
+        call = lambda status: {"tool": "calculate", "arguments": {}, "result": {"status": status}}  # noqa: E731
+        for statuses, want in ((["refused"], True), (["refused", "calculated"], True), (["input_error", "calculated"], False), (["calculated"], False),
+                               (["error"], True), (["error", "calculated"], False), (["input_error"], False), ([], False)):
+            with self.subTest(statuses=statuses):
+                self.assertEqual(tool_refused([call(s) for s in statuses]), want)
+        self.assertFalse(tool_refused(None))
+        self.assertFalse(tool_refused([{"tool": "coverage", "result": {"status": "error"}}, {"tool": "calculate", "result": None}]))
+
+    def test_our_own_tool_refuses_with_that_status(self):
+        from mcp_server.tools import calculate
+        h = {"people": [{"id": "p", "age_at_end_of_year": 40, "income": {"wages": 9000, "rent": 100}, "tax_return": {"claims_as_qualifying_child": []}}]}
+        self.assertTrue(tool_refused([{"tool": "calculate", "result": calculate(h, ["eitc"], 2025)}]))
 
 
 class LoadRepeatsTest(unittest.TestCase):
