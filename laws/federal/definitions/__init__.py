@@ -65,7 +65,8 @@ def evaluate_definitions(household: dict, tax_year: int) -> dict:
     """Definitions results for every taxpayer and person in the household.
 
     Raises HouseholdError for a malformed description. Unsupported situations
-    come back as refusals with their reason and no other results.
+    come back as refusals with their reason and no other results; so does a
+    pension given only in total, as a missing fact.
     """
     h = household_schema.read(household)
     period = C.TaxPeriod(tax_year=Integer(tax_year), year_start=Date((tax_year, 1, 1)),
@@ -77,7 +78,8 @@ def evaluate_definitions(household: dict, tax_year: int) -> dict:
         out["refusals"].append({"reason": f"tax year {tax_year} is outside the years the definitions cover "
                                           f"({', '.join(map(str, COVERAGE['definitions']))}) "
                                           f"in rules version {RULES_VERSION}"})
-    if out["refusals"]:
+    out["missing_facts"] += h.missing
+    if out["refusals"] or h.missing:
         return out
     try:
         out.update(_Evaluation(h, period, out["missing_facts"]).results())

@@ -10,7 +10,7 @@ from __future__ import annotations
 import datetime
 import json
 
-from laws.household import PARTIES
+from laws.household import DISABILITY_PENSION, PARTIES
 
 from . import schema as s
 
@@ -44,6 +44,23 @@ def _is_date(value):
         return bool(datetime.date.fromisoformat(value))
     except ValueError:
         return False
+
+
+def _misnamed_income(key):
+    """(reason, corrected part of the person) for a supported type of income under another name, or None."""
+    low = key.lower()
+    if key == "total_pension":
+        return "it belongs on the person object, beside income", {"total_pension": "<amount>"}
+    if ("gambl" in low or "lotter" in low) and "loss" in low:
+        return ("gambling losses never reduce AGI (26 U.S.C. § 62(a), § 165(d)): leave them out and give the winnings in full as "
+                "gambling_winnings"), {"income": {"gambling_winnings": "<amount>"}}
+    if "gambl" in low or "lotter" in low:
+        return "gambling and lottery winnings are entered as gambling_winnings", {"income": {"gambling_winnings": "<amount>"}}
+    if any(k in low for k in ("pension", "annuit", "disability_retire")) and not any(k in low for k in ("social", "railroad", "ira")):
+        return ("the taxable part of a pension or annuity is entered as taxable_pension, or as " + DISABILITY_PENSION + " if it is "
+                "disability retirement pay before that age; if only the total is known, give total_pension on the person instead"
+                ), {"income": {"taxable_pension": "<amount>"}}
+    return None
 
 
 def missing_argument(name, beside, example):
@@ -313,6 +330,15 @@ class _Checker:
                 else:
                     example = {"id": pid, key: self.fix(node["properties"][key], value, (pid,))}
                 self.add(where, reason, example)
+        income = person["income"] if isinstance(person.get("income"), dict) else {}
+        for key in income:
+            if key not in s.INCOME["properties"] and (found := _misnamed_income(key)):
+                self.add(f"{path}.income.{key}", f"unknown type of income; {found[0]}", {"id": pid, **found[1]})
+        taxable = sum(v for v in (income.get("taxable_pension"), income.get(DISABILITY_PENSION)) if _is_type("number", v))
+        total = person.get("total_pension")
+        if _is_type("number", total) and total < taxable:
+            self.add(f"{path}.total_pension", f"{total} is less than the taxable part given in income ({taxable})",
+                     {"id": pid, "total_pension": "<amount>"})
 
 
 def household_errors(household):

@@ -17,12 +17,15 @@ Catala team.
   including head of household. These also work for 2024.
 - Self-employment tax, as far as the credit needs it.
 - Income from wages, self-employment, unemployment, interest and dividends.
+- Pensions and annuities, by their taxable part. If only the total is known, the tool asks for the taxable part. It also asks
+  whether the pension is disability pay from before the employer's minimum retirement age, because that counts as earned income.
+- Gambling winnings, in full. Losses are never subtracted, because they don't reduce the income the credit looks at.
 
 When a missing fact would change the answer, the tool names the fact and gives the outcome for each case.
 
 ## What it doesn't cover
 
-- Any other income, such as pensions, Social Security, capital gains, gambling or rent. The tool refuses and says why.
+- Any other income, such as Social Security, IRA withdrawals, capital gains, alimony or rent. The tool refuses and says why.
 - Any other credit, tax or benefit, and all state and local taxes.
 - Other tax years.
 - Business losses, the optional methods for self-employment tax, and special rules for clergy and church employees.
@@ -221,7 +224,7 @@ The warnings about unused variables and fields are expected. Run the tests after
 
 - Every cell of the IRS EITC tables for 2025 and 2026 (22,248 checks), all matching.
 - The worked examples in IRS Publications 501 and 596, apart from the three below.
-- 257 cases at the edges of the rules, such as $1 above and below each limit.
+- 777 cases at the edges of the rules, such as $1 above and below each limit.
 - A comparison with PolicyEngine, where every difference is labeled. IRS sources decide what is right, not PolicyEngine.
 
 Mistakes we made ourselves while building this, recorded up to December 20, 2026, are in [`docs/INCIDENTS.md`](docs/INCIDENTS.md). The

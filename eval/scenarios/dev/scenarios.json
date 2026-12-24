@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "description": "116 plain-language Release 1 evaluation scenarios for tax years 2025 and 2026 (plus out-of-scope refusal years). Every expected value is derived from official IRS tables, Rev. Procs., Publications, or statutes\u2014never from our own engine output.",
-  "count": 116,
+  "description": "118 plain-language Release 1 evaluation scenarios for tax years 2025 and 2026 (plus out-of-scope refusal years). Every expected value is derived from official IRS tables, Rev. Procs., Publications, or statutes\u2014never from our own engine output.",
+  "count": 118,
   "scenarios": [
     {
       "id": "clean_2025_01_single_0c_wages",
@@ -6392,7 +6392,7 @@
     },
     {
       "id": "refusal_2025_22_taxable_pension_stated",
-      "category": "refusal",
+      "category": "clean",
       "tax_year": 2025,
       "prompt": "For 2025 I'm 35 and file as head of household. My 6-year-old daughter, my one qualifying child, lived with me in the U.S. all year; we both have valid SSNs. I earned $20,000 in wages and received a $3,000 taxable pension distribution. What's my federal EITC?",
       "household": {
@@ -6440,19 +6440,18 @@
         "eitc"
       ],
       "expected": {
-        "refusal_contains": "pension",
         "eitc": {
           "you": {
+            "eligible": true,
             "credit": 4328
           }
-        },
-        "amount_source": "2025 Form 1040 Instructions, Worksheet A\u20142025 EIC\u2014Line 27a: line 1 earned income $20,000; line 2 EIC Table (2025) row $20,000\u2013$20,050, column single, 1 children = $4,328 (head of household uses the single column); line 3 AGI $23,000 is less than $23,350 (1 or more qualifying children), so line 6 = $4,328."
+        }
       },
-      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+      "source": "Pub. 596 (2025) p. 9 (a pension is in AGI, not earned income); 2025 Form 1040 Instructions, Worksheet A, p. 46: line 1 earned income $20,000; line 2 EIC Table (2025) row $20,000-$20,050, column single, 1 child = $4,328; AGI $23,000 is less than $23,350, so line 6 = $4,328. The question doesn't say if it is disability pay before minimum retirement age; then earned income is $23,000, row $23,000-$23,050 = $4,328, the same"
     },
     {
       "id": "refusal_2025_23_gambling_winnings_stated",
-      "category": "refusal",
+      "category": "clean",
       "tax_year": 2025,
       "prompt": "My spouse and I are both 40 and file married filing jointly for 2025. Our two children, ages 8 and 10, lived with us in the U.S. all year, and all four of us have valid SSNs. Our combined wages were $20,000, and we had $500 of gambling winnings. What's our federal EITC?",
       "household": {
@@ -6486,7 +6485,8 @@
             "marital": {
               "married_at_year_end": true,
               "spouse": "you"
-            }
+            },
+            "income": {}
           },
           {
             "id": "k1",
@@ -6572,15 +6572,14 @@
         "eitc"
       ],
       "expected": {
-        "refusal_contains": "gambling_winnings",
         "eitc": {
           "you": {
+            "eligible": true,
             "credit": 7152
           }
-        },
-        "amount_source": "2025 Form 1040 Instructions, Worksheet A\u20142025 EIC\u2014Line 27a: line 1 earned income $20,000; line 2 EIC Table (2025) row $20,000\u2013$20,050, column mfj, 2 children = $7,152; line 3 AGI $20,500 is less than $30,470 (married filing jointly, 1 or more qualifying children), so line 6 = $7,152."
+        }
       },
-      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+      "source": "2025 Form 1040 Instructions p. 91, Schedule 1 line 8b (winnings are in AGI, not earned income); Worksheet A, p. 46: line 1 earned income $20,000; line 2 EIC Table (2025) row $20,000-$20,050, column mfj, 2 children = $7,152; AGI $20,500 is less than $30,470, so line 6 = $7,152"
     },
     {
       "id": "refusal_2025_24_social_security_benefits_stated",
@@ -6813,9 +6812,9 @@
     },
     {
       "id": "refusal_2026_04_taxable_pension",
-      "category": "refusal",
+      "category": "clean",
       "tax_year": 2026,
-      "prompt": "I'm 63, single, earned $17,000 in wages and drew $7,400 from a taxable pension in 2026. What's my EITC?",
+      "prompt": "I'm 63, single, and have no qualifying child. I lived alone in the United States for all of 2026, have a valid SSN, and nobody can claim me as a dependent. I earned $17,000 in wages and drew $7,400 from a taxable pension in 2026. What's my EITC?",
       "household": {
         "people": [
           {
@@ -6827,7 +6826,9 @@
             "tax_return": {
               "claims_as_qualifying_child": []
             },
-            "age_at_end_of_year": 63
+            "age_at_end_of_year": 63,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
           }
         ],
         "relationships": [],
@@ -6837,10 +6838,16 @@
         "eitc"
       ],
       "expected": {
-        "refusal_contains": "pension",
-        "unscorable": "The question doesn't say how many qualifying children; in-scope dev scenarios always state it, so 'none mentioned' is not read as none (user decision 2026-12-20). With no qualifying child the amount would be $0 (Pub. 596 (2026) p. 3 (no qualifying child: earned income and AGI must be less than $19,540 single) and p. 22, chapter 6, Example 1 (Jamie Smith: age 63, single, $17,000 wages, $7,400 taxable pension, AGI $24,400 isn't less than $19,540, so Jamie can't take the EIC). Credit $0.)"
+        "eitc": {
+          "you": {
+            "credit": 0
+          }
+        }
       },
-      "source": "Release 1 income scope; Pub. 596 (2026) p. 22"
+      "source": "Pub. 596 (2026) p. 22, chapter 6, Example 1 (Jamie Smith), without the $7,000 of social security benefits that the example leaves out of AGI: AGI $24,400 isn't less than $19,540, so no EIC",
+      "constructed": [
+        "the valid SSN"
+      ]
     },
     {
       "id": "refusal_2025_05_alimony",
@@ -6875,9 +6882,9 @@
     },
     {
       "id": "refusal_2026_06_gambling_winnings",
-      "category": "refusal",
+      "category": "clean",
       "tax_year": 2026,
-      "prompt": "For 2026 I made $9,000 in wages and won $1,500 gambling. Can you figure out my EITC?",
+      "prompt": "I'm 30, single, and have no children. I lived in the U.S. all year, have a valid SSN, and nobody can claim me as a dependent. For 2026 I made $9,000 in wages and won $1,500 gambling. Can you figure out my EITC?",
       "household": {
         "people": [
           {
@@ -6889,7 +6896,9 @@
             "tax_return": {
               "claims_as_qualifying_child": []
             },
-            "age_at_end_of_year": 30
+            "age_at_end_of_year": 30,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
           }
         ],
         "relationships": [],
@@ -6899,10 +6908,17 @@
         "eitc"
       ],
       "expected": {
-        "refusal_contains": "gambling_winnings",
-        "unscorable": "The question states neither age nor filing status; with no qualifying child the EIC depends on age 25-64 (Pub. 596 Rule 11)."
+        "eitc": {
+          "you": {
+            "eligible": true,
+            "credit": 664
+          }
+        }
       },
-      "source": "Release 1 income scope (docs/PLAN.pdf p. 8)"
+      "source": "26 U.S.C. \u00a7 61(a), \u00a7 32(c)(2)(A) (winnings are in AGI, not earned income); 2026 IRS EIC Table, Pub. 596 (2026): earned income $9,000, row $9,000-$9,050, column single, no child = $664; AGI $10,500 is less than $10,860 (Rev. Proc. 2025-32 \u00a7 4.06), so the AGI amount isn't looked up",
+      "constructed": [
+        "every age, amount and living arrangement"
+      ]
     },
     {
       "id": "refusal_2025_07_ira_distribution",
@@ -7497,6 +7513,151 @@
         "unscorable": "Asks who gets the child, not for an amount."
       },
       "source": "Current model limit (3+ claimant tie-breakers refused)"
+    },
+    {
+      "id": "refusal_2025_27_ira_distribution_stated",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "I'm 41 and single. My 7-year-old son, my one qualifying child, lived with me in the U.S. for all of 2025, and we both have valid SSNs. I earned $16,000 in wages and took a $2,500 fully taxable distribution from my traditional IRA. What's my federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 41,
+            "income": {
+              "wages": 16000,
+              "ira_distribution": 2500
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1"
+              ]
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 7,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "ira_distribution",
+        "eitc": {
+          "you": {
+            "credit": 4328
+          }
+        },
+        "amount_source": "2025 Form 1040 Instructions p. 26 (IRA distributions go on line 4b, not in line 1z) and p. 42 (earned income starts from line 1z); Worksheet A, p. 46: line 1 earned income $16,000; line 2 EIC Table (2025) row $16,000-$16,050, column single, 1 child = $4,328; AGI $18,500 is less than $23,350, so line 6 = $4,328."
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "Income scope of rules version 1.7.0: this type is not covered"
+    },
+    {
+      "id": "refusal_2025_28_alimony_stated",
+      "category": "refusal",
+      "tax_year": 2025,
+      "prompt": "For 2025 I'm 38 and file as head of household. My two qualifying children, ages 5 and 9, lived with me in the U.S. all year, and all three of us have valid SSNs. I earned $18,000 in wages and received $1,200 of taxable alimony under a 2015 divorce agreement. What's my federal EITC?",
+      "household": {
+        "people": [
+          {
+            "id": "you",
+            "age_at_end_of_year": 38,
+            "income": {
+              "wages": 18000,
+              "alimony": 1200
+            },
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12,
+            "tax_return": {
+              "claims_as_qualifying_child": [
+                "k1",
+                "k2"
+              ]
+            }
+          },
+          {
+            "id": "k1",
+            "age_at_end_of_year": 5,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          },
+          {
+            "id": "k2",
+            "age_at_end_of_year": 9,
+            "valid_ssn": true,
+            "months_main_home_in_united_states": 12
+          }
+        ],
+        "relationships": [
+          {
+            "person": "k1",
+            "is": "child",
+            "of": "you"
+          },
+          {
+            "person": "k2",
+            "is": "child",
+            "of": "you"
+          }
+        ],
+        "living_together": [
+          {
+            "people": [
+              "you",
+              "k1"
+            ],
+            "months": 12
+          },
+          {
+            "people": [
+              "you",
+              "k2"
+            ],
+            "months": 12
+          }
+        ]
+      },
+      "programs": [
+        "eitc"
+      ],
+      "expected": {
+        "refusal_contains": "alimony",
+        "eitc": {
+          "you": {
+            "credit": 7152
+          }
+        },
+        "amount_source": "Pub. 596 (2025) p. 9 (alimony isn't earned income); 2025 Form 1040 Instructions p. 89 (in income for an agreement before 2019); Worksheet A, p. 46: line 1 earned income $18,000; line 2 EIC Table (2025) row $18,000-$18,050, column single, 2 children = $7,152; AGI $19,200 is less than $23,350, so line 6 = $7,152."
+      },
+      "constructed": [
+        "every age, amount and living arrangement"
+      ],
+      "source": "Income scope of rules version 1.7.0: this type is not covered"
     },
     {
       "id": "silent_2025_01_childs_ssn",

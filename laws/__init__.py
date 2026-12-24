@@ -6,7 +6,7 @@ COVERAGE lists the tax years each module answers; it must agree with each
 module's own Catala year check.
 """
 
-RULES_VERSION = "1.6.0"
+RULES_VERSION = "1.7.0"
 
 COVERAGE = {
     "definitions": (2024, 2025, 2026),

@@ -271,6 +271,22 @@ The full table is in PROGRESS.md.
 
 No more changes to the scorer, the system prompts or the tools before the first public release. Every hash below stays as it is.
 
+## Tool change: pension and gambling income (user decision 2026-12-23)
+
+Reason: rules version 1.7.0 covers taxable pensions, disability retirement pay before minimum retirement age and gambling
+winnings, for 2025 and 2026. The tool can only accept them through its input schema, so that hash changes. The scorer, the
+system prompts and the tool docstrings are unchanged.
+
+- New income types `taxable_pension`, `disability_pension_before_minimum_retirement_age` and `gambling_winnings`, and
+  `total_pension` on a person, for a pension whose taxable part is not known.
+- The scorer reads the field descriptions of this schema to recognize a missing fact in plain words, so adding fields can change
+  how such a fact is matched. No stored result was re-scored or changed.
+- Practice questions: four that expected a refusal for a pension or gambling now have an official amount
+  (`refusal_2025_22`, `refusal_2025_23`, `refusal_2026_04`, `refusal_2026_06`; the last two were first completed with the facts
+  they left out). Two new ones on income that is still refused: `refusal_2025_27`, `refusal_2025_28`.
+- The old held-out questions 044 (pension) and 051 (gambling) expected a refusal and are unchanged. The published result
+  belongs to the tagged version, which did refuse them.
+
 ## What the hashes cover
 
 Not covered: the user prompt template, the parameter schemas of coverage and
@@ -286,6 +302,6 @@ required_facts, tool outputs and error messages.
 | mcp_server/server.py tool coverage docstring | `d48a0804d4e1c62d990c8eef5912284347e30192cdde06bf96e8be0d062fc9d6` |
 | mcp_server/server.py tool required_facts docstring | `d1e220dda26f0342c83fd47ece53fbec9b8539994a069f2180f5fe9eb388c5a7` |
 | eval/pe_mcp_server.py tool calculate docstring | `960635f3e419eb0d8d4fb5d41ee28dc802a2bd699380b437dcdcdef33085055a` |
-| mcp_server/schema.py calculate input schema | `e4d3c21209ce545d425d1a5b685297aece52703ce51398d19f3cb443f9216d99` |
+| mcp_server/schema.py calculate input schema | `0cb461b273ded6533f161e1b74c9f0950431c956ae6ceff69ddef0d800674807` |
 | eval/pe_mcp_server.py calculate input schema | `dd372a291d62feb50bf2edcd76fffd2f9f4f00804596c73dea7239af08d15c99` |
 | eval/scenarios/heldout/scenarios.json | `1e44fa1c2f89622c344035051fbc7667f4271577fbb30632337afdc5812dd595` |

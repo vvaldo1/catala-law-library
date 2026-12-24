@@ -202,6 +202,9 @@ declaration structure Income:
   data taxable_interest content money
   data tax_exempt_interest content money
   data dividends content money
+  data taxable_pension content money
+  data disability_pension_before_minimum_retirement_age content money
+  data gambling_winnings content money
 
 declaration scope PersonFacts:
   input period content TaxPeriod
@@ -212,6 +215,7 @@ declaration scope PersonFacts:
   output age_at_end_of_year content integer
   output born_during_year content boolean
   output died_during_year content boolean
+  internal pension_and_gambling content money
   output gross_income content money
   output agi_from_income content money
 
@@ -239,17 +243,25 @@ scope PersonFacts:
     -- NoDate : false
     -- OnDate content d : d >= period.year_start and d <= period.year_end
 
+  # 26 U.S.C. § 61(a)(8), (10), § 72(a)-(b), § 402(a): only the taxable part of a pension or annuity is gross income.
+  # § 61(a): gambling winnings in full; § 62(a) allows no wagering loss outside a trade or business, and § 165(d) only
+  # limits the deduction (2025 Form 1040 instructions, p. 91, Schedule 1 line 8b; Pub. 525 (2025), p. 33)
+  definition pension_and_gambling equals
+    income.taxable_pension + income.disability_pension_before_minimum_retirement_age + income.gambling_winnings
+
   # 26 U.S.C. § 61(a), § 152(d)(1)(B); tax-exempt interest is excluded by
   # § 103(a); IRS Pub. 501 (2025), p. 19
   definition gross_income equals
     income.wages + income.self_employment_gross_income + income.unemployment
     + income.taxable_interest + income.dividends
+    + pension_and_gambling
 
   # 26 U.S.C. § 62(a)(1); § 164(f)(2): the deduction for one-half of
   # self-employment tax is attributable to the trade or business
   definition agi_from_income equals
     income.wages + income.self_employment - self_employment_tax_deduction
     + income.unemployment + income.taxable_interest + income.dividends
+    + pension_and_gambling
 
 declaration enumeration SupportKind:
   -- General

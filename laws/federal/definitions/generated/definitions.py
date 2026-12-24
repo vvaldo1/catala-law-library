@@ -151,7 +151,7 @@ class Parameters(CatalaStruct):
     }
 
 class Income(CatalaStruct):
-    __slots__ = ('wages', 'self_employment', 'self_employment_gross_income', 'unemployment', 'taxable_interest', 'tax_exempt_interest', 'dividends')
+    __slots__ = ('wages', 'self_employment', 'self_employment_gross_income', 'unemployment', 'taxable_interest', 'tax_exempt_interest', 'dividends', 'taxable_pension', 'disability_pension_before_minimum_retirement_age', 'gambling_winnings')
     wages: Money
     self_employment: Money
     self_employment_gross_income: Money
@@ -159,6 +159,9 @@ class Income(CatalaStruct):
     taxable_interest: Money
     tax_exempt_interest: Money
     dividends: Money
+    taxable_pension: Money
+    disability_pension_before_minimum_retirement_age: Money
+    gambling_winnings: Money
     name = 'Income'
     fields = {
         'wages': 'wages', # content Money
@@ -168,6 +171,9 @@ class Income(CatalaStruct):
         'taxable_interest': 'taxable_interest', # content Money
         'tax_exempt_interest': 'tax_exempt_interest', # content Money
         'dividends': 'dividends', # content Money
+        'taxable_pension': 'taxable_pension', # content Money
+        'disability_pension_before_minimum_retirement_age': 'disability_pension_before_minimum_retirement_age', # content Money
+        'gambling_winnings': 'gambling_winnings', # content Money
     }
 
 class PersonFacts(CatalaStruct):
@@ -873,204 +879,207 @@ loc = (Array([SourcePosition(filename="laws/federal/definitions/definitions.cata
               SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=182, start_column=22, end_line=182, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
               SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=189, start_column=22, end_line=189, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
               SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=195, start_column=22, end_line=195, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=212, start_column=10, end_line=212, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=213, start_column=10, end_line=213, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=214, start_column=10, end_line=214, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=215, start_column=10, end_line=215, end_column=22, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=216, start_column=10, end_line=216, end_column=25, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=225, start_column=5, end_line=230, end_column=31, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=228, start_column=28, end_line=228, end_column=89, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=233, start_column=5, end_line=235, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=238, start_column=5, end_line=240, end_column=74, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=245, start_column=5, end_line=246, end_column=49, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=251, start_column=5, end_line=252, end_column=71, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=285, start_column=43, end_line=285, end_column=85, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=303, start_column=10, end_line=303, end_column=15, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=304, start_column=10, end_line=304, end_column=21, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=305, start_column=10, end_line=305, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=306, start_column=10, end_line=306, end_column=20, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=307, start_column=10, end_line=307, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=308, start_column=10, end_line=308, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=309, start_column=10, end_line=309, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=310, start_column=10, end_line=310, end_column=37, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=311, start_column=10, end_line=311, end_column=39, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=312, start_column=10, end_line=312, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=316, start_column=5, end_line=316, end_column=84, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=319, start_column=5, end_line=320, end_column=82, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=323, start_column=5, end_line=324, end_column=73, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=328, start_column=5, end_line=329, end_column=106, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=333, start_column=5, end_line=334, end_column=82, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=337, start_column=5, end_line=339, end_column=51, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=343, start_column=5, end_line=344, end_column=97, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=347, start_column=49, end_line=347, end_column=72, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=350, start_column=51, end_line=350, end_column=77, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=353, start_column=48, end_line=353, end_column=70, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=366, start_column=10, end_line=366, end_column=38, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=371, start_column=5, end_line=373, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=382, start_column=22, end_line=382, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=408, start_column=10, end_line=408, end_column=33, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=409, start_column=10, end_line=409, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=410, start_column=10, end_line=410, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=411, start_column=10, end_line=411, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=412, start_column=10, end_line=412, end_column=33, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=413, start_column=10, end_line=413, end_column=39, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=414, start_column=10, end_line=414, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=415, start_column=10, end_line=415, end_column=38, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=418, start_column=14, end_line=418, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=418, start_column=35, end_line=418, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=419, start_column=14, end_line=419, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=419, start_column=34, end_line=419, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=420, start_column=14, end_line=420, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=420, start_column=32, end_line=420, end_column=49, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=424, start_column=5, end_line=426, end_column=96, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=430, start_column=5, end_line=433, end_column=90, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=439, start_column=22, end_line=439, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=443, start_column=5, end_line=444, end_column=66, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=215, start_column=10, end_line=215, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=216, start_column=10, end_line=216, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=217, start_column=10, end_line=217, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=219, start_column=10, end_line=219, end_column=22, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=220, start_column=10, end_line=220, end_column=25, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=229, start_column=5, end_line=234, end_column=31, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=232, start_column=28, end_line=232, end_column=89, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=237, start_column=5, end_line=239, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=242, start_column=5, end_line=244, end_column=74, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=250, start_column=5, end_line=250, end_column=112, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=255, start_column=5, end_line=257, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=257, start_column=7, end_line=257, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=262, start_column=5, end_line=264, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=264, start_column=7, end_line=264, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=297, start_column=43, end_line=297, end_column=85, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=315, start_column=10, end_line=315, end_column=15, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=316, start_column=10, end_line=316, end_column=21, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=317, start_column=10, end_line=317, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=318, start_column=10, end_line=318, end_column=20, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=319, start_column=10, end_line=319, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=320, start_column=10, end_line=320, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=321, start_column=10, end_line=321, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=322, start_column=10, end_line=322, end_column=37, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=323, start_column=10, end_line=323, end_column=39, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=324, start_column=10, end_line=324, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=328, start_column=5, end_line=328, end_column=84, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=331, start_column=5, end_line=332, end_column=82, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=335, start_column=5, end_line=336, end_column=73, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=340, start_column=5, end_line=341, end_column=106, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=345, start_column=5, end_line=346, end_column=82, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=349, start_column=5, end_line=351, end_column=51, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=355, start_column=5, end_line=356, end_column=97, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=359, start_column=49, end_line=359, end_column=72, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=362, start_column=51, end_line=362, end_column=77, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=365, start_column=48, end_line=365, end_column=70, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=378, start_column=10, end_line=378, end_column=38, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=383, start_column=5, end_line=385, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=394, start_column=22, end_line=394, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=420, start_column=10, end_line=420, end_column=33, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=421, start_column=10, end_line=421, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=422, start_column=10, end_line=422, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=423, start_column=10, end_line=423, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=424, start_column=10, end_line=424, end_column=33, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=425, start_column=10, end_line=425, end_column=39, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=426, start_column=10, end_line=426, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=427, start_column=10, end_line=427, end_column=38, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=430, start_column=14, end_line=430, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=430, start_column=35, end_line=430, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=431, start_column=14, end_line=431, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=431, start_column=34, end_line=431, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=432, start_column=14, end_line=432, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=432, start_column=32, end_line=432, end_column=49, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=436, start_column=5, end_line=438, end_column=96, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=442, start_column=5, end_line=445, end_column=90, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
               SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=451, start_column=22, end_line=451, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=455, start_column=5, end_line=455, end_column=44, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=459, start_column=5, end_line=459, end_column=38, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=463, start_column=5, end_line=467, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=471, start_column=5, end_line=472, end_column=83, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=480, start_column=22, end_line=480, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=484, start_column=5, end_line=487, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=508, start_column=10, end_line=508, end_column=19, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=511, start_column=14, end_line=511, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=511, start_column=34, end_line=511, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=512, start_column=14, end_line=512, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=512, start_column=32, end_line=512, end_column=51, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=516, start_column=5, end_line=517, end_column=78, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=542, start_column=10, end_line=542, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=543, start_column=10, end_line=543, end_column=46, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=544, start_column=10, end_line=544, end_column=33, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=545, start_column=10, end_line=545, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=546, start_column=10, end_line=546, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=547, start_column=10, end_line=547, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=550, start_column=14, end_line=550, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=550, start_column=35, end_line=550, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=554, start_column=5, end_line=554, end_column=67, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=557, start_column=5, end_line=557, end_column=54, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=561, start_column=5, end_line=562, end_column=67, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=568, start_column=22, end_line=568, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=572, start_column=5, end_line=576, end_column=86, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=572, start_column=10, end_line=572, end_column=19, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=576, start_column=14, end_line=576, end_column=39, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=580, start_column=5, end_line=584, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=588, start_column=5, end_line=588, end_column=45, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=592, start_column=5, end_line=594, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=598, start_column=5, end_line=598, end_column=54, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=615, start_column=10, end_line=615, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=616, start_column=10, end_line=616, end_column=38, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=617, start_column=10, end_line=617, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=618, start_column=10, end_line=618, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=619, start_column=10, end_line=619, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=622, start_column=14, end_line=622, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=622, start_column=36, end_line=622, end_column=42, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=623, start_column=14, end_line=623, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=623, start_column=34, end_line=623, end_column=55, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=624, start_column=14, end_line=624, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=624, start_column=34, end_line=624, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=625, start_column=14, end_line=625, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=625, start_column=32, end_line=625, end_column=49, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=629, start_column=5, end_line=629, end_column=50, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=633, start_column=5, end_line=633, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=637, start_column=5, end_line=637, end_column=53, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=641, start_column=5, end_line=646, end_column=50, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=650, start_column=5, end_line=653, end_column=43, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=666, start_column=10, end_line=666, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=667, start_column=10, end_line=667, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=668, start_column=10, end_line=668, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=671, start_column=14, end_line=671, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=671, start_column=35, end_line=671, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=675, start_column=5, end_line=675, end_column=71, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=679, start_column=5, end_line=680, end_column=67, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=683, start_column=5, end_line=683, end_column=64, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=683, start_column=10, end_line=683, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=683, start_column=29, end_line=683, end_column=44, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=687, start_column=5, end_line=690, end_column=71, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=694, start_column=5, end_line=694, end_column=19, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=738, start_column=10, end_line=738, end_column=31, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=739, start_column=10, end_line=739, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=740, start_column=10, end_line=740, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=741, start_column=10, end_line=741, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=742, start_column=10, end_line=742, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=743, start_column=10, end_line=743, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=744, start_column=10, end_line=744, end_column=45, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=747, start_column=14, end_line=747, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=747, start_column=35, end_line=747, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=750, start_column=5, end_line=751, end_column=86, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=754, start_column=5, end_line=755, end_column=87, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=759, start_column=5, end_line=763, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=767, start_column=5, end_line=771, end_column=90, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=771, start_column=14, end_line=771, end_column=89, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=775, start_column=5, end_line=779, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=782, start_column=5, end_line=785, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=789, start_column=5, end_line=793, end_column=75, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=812, start_column=10, end_line=812, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=813, start_column=10, end_line=813, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=814, start_column=10, end_line=814, end_column=25, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=815, start_column=10, end_line=815, end_column=16, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=820, start_column=5, end_line=821, end_column=69, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=823, start_column=5, end_line=824, end_column=69, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=829, start_column=5, end_line=830, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=832, start_column=5, end_line=833, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=837, start_column=5, end_line=838, end_column=60, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=838, start_column=10, end_line=838, end_column=21, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=838, start_column=30, end_line=838, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=840, start_column=5, end_line=841, end_column=60, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=841, start_column=10, end_line=841, end_column=21, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=841, start_column=30, end_line=841, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=844, start_column=5, end_line=846, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=846, start_column=9, end_line=846, end_column=20, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=846, start_column=25, end_line=846, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=850, start_column=5, end_line=870, end_column=21, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=857, start_column=13, end_line=857, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=857, start_column=34, end_line=857, end_column=45, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=858, start_column=13, end_line=858, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=858, start_column=34, end_line=858, end_column=45, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=859, start_column=13, end_line=859, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=859, start_column=29, end_line=859, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=861, start_column=11, end_line=861, end_column=19, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=861, start_column=22, end_line=861, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=862, start_column=16, end_line=862, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=862, start_column=27, end_line=862, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=897, start_column=10, end_line=897, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=898, start_column=10, end_line=898, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=899, start_column=10, end_line=899, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=900, start_column=10, end_line=900, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=901, start_column=10, end_line=901, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=902, start_column=10, end_line=902, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=903, start_column=10, end_line=903, end_column=16, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=908, start_column=5, end_line=909, end_column=86, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=913, start_column=5, end_line=915, end_column=99, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=919, start_column=5, end_line=922, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=922, start_column=9, end_line=922, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=926, start_column=5, end_line=926, end_column=42, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=931, start_column=5, end_line=931, end_column=75, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=935, start_column=5, end_line=940, end_column=92, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=944, start_column=5, end_line=949, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=949, start_column=9, end_line=949, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=951, start_column=28, end_line=957, end_column=4, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=979, start_column=10, end_line=979, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=980, start_column=10, end_line=980, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=981, start_column=10, end_line=981, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=982, start_column=10, end_line=982, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=983, start_column=10, end_line=983, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=986, start_column=14, end_line=986, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=986, start_column=35, end_line=986, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=989, start_column=5, end_line=991, end_column=74, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=995, start_column=5, end_line=995, end_column=58, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=995, start_column=35, end_line=995, end_column=58, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=999, start_column=5, end_line=999, end_column=70, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1003, start_column=5, end_line=1005, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1003, start_column=10, end_line=1003, end_column=17, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1009, start_column=19, end_line=1009, end_column=42, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1010, start_column=22, end_line=1010, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1020, start_column=22, end_line=1020, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1024, start_column=5, end_line=1032, end_column=33, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1028, start_column=19, end_line=1028, end_column=80, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1036, start_column=5, end_line=1042, end_column=76, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1046, start_column=5, end_line=1052, end_column=16, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
-              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1046, start_column=8, end_line=1046, end_column=15, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"])]))
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=455, start_column=5, end_line=456, end_column=66, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=463, start_column=22, end_line=463, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=467, start_column=5, end_line=467, end_column=44, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=471, start_column=5, end_line=471, end_column=38, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=475, start_column=5, end_line=479, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=483, start_column=5, end_line=484, end_column=83, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=492, start_column=22, end_line=492, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=496, start_column=5, end_line=499, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=520, start_column=10, end_line=520, end_column=19, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=523, start_column=14, end_line=523, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=523, start_column=34, end_line=523, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=524, start_column=14, end_line=524, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=524, start_column=32, end_line=524, end_column=51, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=528, start_column=5, end_line=529, end_column=78, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=554, start_column=10, end_line=554, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=555, start_column=10, end_line=555, end_column=46, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=556, start_column=10, end_line=556, end_column=33, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=557, start_column=10, end_line=557, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=558, start_column=10, end_line=558, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=559, start_column=10, end_line=559, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=562, start_column=14, end_line=562, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=562, start_column=35, end_line=562, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=566, start_column=5, end_line=566, end_column=67, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=569, start_column=5, end_line=569, end_column=54, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=573, start_column=5, end_line=574, end_column=67, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=580, start_column=22, end_line=580, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=584, start_column=5, end_line=588, end_column=86, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=584, start_column=10, end_line=584, end_column=19, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=588, start_column=14, end_line=588, end_column=39, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=592, start_column=5, end_line=596, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=600, start_column=5, end_line=600, end_column=45, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=604, start_column=5, end_line=606, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=610, start_column=5, end_line=610, end_column=54, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=627, start_column=10, end_line=627, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=628, start_column=10, end_line=628, end_column=38, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=629, start_column=10, end_line=629, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=630, start_column=10, end_line=630, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=631, start_column=10, end_line=631, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=634, start_column=14, end_line=634, end_column=28, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=634, start_column=36, end_line=634, end_column=42, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=635, start_column=14, end_line=635, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=635, start_column=34, end_line=635, end_column=55, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=636, start_column=14, end_line=636, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=636, start_column=34, end_line=636, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=637, start_column=14, end_line=637, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=637, start_column=32, end_line=637, end_column=49, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=641, start_column=5, end_line=641, end_column=50, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=645, start_column=5, end_line=645, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=649, start_column=5, end_line=649, end_column=53, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=653, start_column=5, end_line=658, end_column=50, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=662, start_column=5, end_line=665, end_column=43, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=678, start_column=10, end_line=678, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=679, start_column=10, end_line=679, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=680, start_column=10, end_line=680, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=683, start_column=14, end_line=683, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=683, start_column=35, end_line=683, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=687, start_column=5, end_line=687, end_column=71, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=691, start_column=5, end_line=692, end_column=67, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=695, start_column=5, end_line=695, end_column=64, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=695, start_column=10, end_line=695, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=695, start_column=29, end_line=695, end_column=44, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=699, start_column=5, end_line=702, end_column=71, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=706, start_column=5, end_line=706, end_column=19, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=750, start_column=10, end_line=750, end_column=31, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=751, start_column=10, end_line=751, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=752, start_column=10, end_line=752, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=753, start_column=10, end_line=753, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=754, start_column=10, end_line=754, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=755, start_column=10, end_line=755, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=756, start_column=10, end_line=756, end_column=45, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=759, start_column=14, end_line=759, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=759, start_column=35, end_line=759, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=762, start_column=5, end_line=763, end_column=86, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=766, start_column=5, end_line=767, end_column=87, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=771, start_column=5, end_line=775, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=779, start_column=5, end_line=783, end_column=90, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=783, start_column=14, end_line=783, end_column=89, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=787, start_column=5, end_line=791, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=794, start_column=5, end_line=797, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=801, start_column=5, end_line=805, end_column=75, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=824, start_column=10, end_line=824, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=825, start_column=10, end_line=825, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=826, start_column=10, end_line=826, end_column=25, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=827, start_column=10, end_line=827, end_column=16, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=832, start_column=5, end_line=833, end_column=69, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=835, start_column=5, end_line=836, end_column=69, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=841, start_column=5, end_line=842, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=844, start_column=5, end_line=845, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=849, start_column=5, end_line=850, end_column=60, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=850, start_column=10, end_line=850, end_column=21, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=850, start_column=30, end_line=850, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=852, start_column=5, end_line=853, end_column=60, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=853, start_column=10, end_line=853, end_column=21, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=853, start_column=30, end_line=853, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=856, start_column=5, end_line=858, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=858, start_column=9, end_line=858, end_column=20, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=858, start_column=25, end_line=858, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=862, start_column=5, end_line=882, end_column=21, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=869, start_column=13, end_line=869, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=869, start_column=34, end_line=869, end_column=45, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=870, start_column=13, end_line=870, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=870, start_column=34, end_line=870, end_column=45, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=871, start_column=13, end_line=871, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=871, start_column=29, end_line=871, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=873, start_column=11, end_line=873, end_column=19, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=873, start_column=22, end_line=873, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=874, start_column=16, end_line=874, end_column=24, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=874, start_column=27, end_line=874, end_column=35, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=909, start_column=10, end_line=909, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=910, start_column=10, end_line=910, end_column=32, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=911, start_column=10, end_line=911, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=912, start_column=10, end_line=912, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=913, start_column=10, end_line=913, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=914, start_column=10, end_line=914, end_column=36, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=915, start_column=10, end_line=915, end_column=16, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=920, start_column=5, end_line=921, end_column=86, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=925, start_column=5, end_line=927, end_column=99, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=931, start_column=5, end_line=934, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=934, start_column=9, end_line=934, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=938, start_column=5, end_line=938, end_column=42, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=943, start_column=5, end_line=943, end_column=75, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=947, start_column=5, end_line=952, end_column=92, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=956, start_column=5, end_line=961, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=961, start_column=9, end_line=961, end_column=29, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=963, start_column=28, end_line=969, end_column=4, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=991, start_column=10, end_line=991, end_column=34, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=992, start_column=10, end_line=992, end_column=30, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=993, start_column=10, end_line=993, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=994, start_column=10, end_line=994, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=995, start_column=10, end_line=995, end_column=23, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=998, start_column=14, end_line=998, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=998, start_column=35, end_line=998, end_column=41, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1001, start_column=5, end_line=1003, end_column=74, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1007, start_column=5, end_line=1007, end_column=58, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1007, start_column=35, end_line=1007, end_column=58, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1011, start_column=5, end_line=1011, end_column=70, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1015, start_column=5, end_line=1017, end_column=40, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1015, start_column=10, end_line=1015, end_column=17, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1021, start_column=19, end_line=1021, end_column=42, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1022, start_column=22, end_line=1022, end_column=27, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1032, start_column=22, end_line=1032, end_column=26, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1036, start_column=5, end_line=1044, end_column=33, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1040, start_column=19, end_line=1040, end_column=80, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1048, start_column=5, end_line=1054, end_column=76, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1058, start_column=5, end_line=1064, end_column=16, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"]),
+              SourcePosition(filename="laws/federal/definitions/definitions.catala_en", start_line=1058, start_column=8, end_line=1058, end_column=15, law_headings=["Federal Tax Definitions (26 U.S.C. §§ 2, 152)"])]))
 
 def joint_return_test(joint_return_test_in:JointReturnTestIn) -> JointReturnTest:
     period = (joint_return_test_in.period_in)
@@ -1204,14 +1213,23 @@ def person_facts(person_facts_in:PersonFactsIn) -> PersonFacts:
         died_during_year = (died_during_year__2.value[0])
     else:
         raise NoValue(loc[26])
-    gross_income__1 = (Option(CatalaTuple(((income.wages + income.self_employment_gross_income + income.unemployment) + income.taxable_interest + income.dividends), loc[33])))
-    if gross_income__1.value is not None:
-        gross_income = (gross_income__1.value[0])
+    pension_and_gambling = (Option(CatalaTuple((income.taxable_pension + income.disability_pension_before_minimum_retirement_age + income.gambling_winnings), loc[33])))
+    if pension_and_gambling.value is not None:
+        gross_income__1 = (pension_and_gambling.value[0])
+    else:
+        raise NoValue(loc[35])
+    gross_income__2 = (Option(CatalaTuple((((income.wages + income.self_employment_gross_income) + income.unemployment + income.taxable_interest) + income.dividends + gross_income__1), loc[34])))
+    if gross_income__2.value is not None:
+        gross_income = (gross_income__2.value[0])
     else:
         raise NoValue(loc[27])
-    agi_from_income__1 = (Option(CatalaTuple(((((income.wages + income.self_employment) - self_employment_tax_deduction) + income.unemployment) + income.taxable_interest + income.dividends), loc[34])))
-    if agi_from_income__1.value is not None:
-        agi_from_income = (agi_from_income__1.value[0])
+    if pension_and_gambling.value is not None:
+        agi_from_income__1 = (pension_and_gambling.value[0])
+    else:
+        raise NoValue(loc[37])
+    agi_from_income__2 = (Option(CatalaTuple(((((income.wages + income.self_employment) - self_employment_tax_deduction) + income.unemployment + income.taxable_interest) + income.dividends + agi_from_income__1), loc[36])))
+    if agi_from_income__2.value is not None:
+        agi_from_income = (agi_from_income__2.value[0])
     else:
         raise NoValue(loc[28])
     return PersonFacts(age_at_end_of_year = age_at_end_of_year, born_during_year = born_during_year, died_during_year = died_during_year, gross_income = gross_income, agi_from_income = agi_from_income)
@@ -1255,134 +1273,134 @@ def citizen_resident_test(citizen_resident_test_in:CitizenResidentTestIn) -> Cit
     elif passes_citizen_resident_test__4.code == Relationship.Code.NoRelationship:
         passes_citizen_resident_test__3 = (Bool(False))
     if passes_citizen_resident_test__3:
-        passes_citizen_resident_test__2 = (Option(CatalaTuple(Bool(True), loc[58])))
+        passes_citizen_resident_test__2 = (Option(CatalaTuple(Bool(True), loc[61])))
     else:
         passes_citizen_resident_test__2 = (Option(None))
     if passes_citizen_resident_test__2.value is not None:
         passes_citizen_resident_test__1 = (Option(passes_citizen_resident_test__2.value))
     else:
-        passes_citizen_resident_test__1 = (Option(CatalaTuple((info.is_us_citizen_or_national or info.is_us_resident or info.is_canada_or_mexico_resident), loc[57])))
+        passes_citizen_resident_test__1 = (Option(CatalaTuple((info.is_us_citizen_or_national or info.is_us_resident or info.is_canada_or_mexico_resident), loc[60])))
     if passes_citizen_resident_test__1.value is not None:
         passes_citizen_resident_test = (passes_citizen_resident_test__1.value[0])
     else:
-        raise NoValue(loc[56])
+        raise NoValue(loc[59])
     return CitizenResidentTest(passes_citizen_resident_test = passes_citizen_resident_test)
 
 def dependent_test(dependent_test_in:DependentTestIn) -> DependentTest:
     period = (dependent_test_in.period_in)
     info = (dependent_test_in.info_in)
-    result__2 = (Option(CatalaTuple(period, loc[115])))
+    result__2 = (Option(CatalaTuple(period, loc[118])))
     if result__2.value is not None:
         result__1 = (result__2.value[0])
     else:
-        raise NoValue(loc[114])
-    result__4 = (Option(CatalaTuple(info.citizen_resident, loc[117])))
+        raise NoValue(loc[117])
+    result__4 = (Option(CatalaTuple(info.citizen_resident, loc[120])))
     if result__4.value is not None:
         result__3 = (result__4.value[0])
     else:
-        raise NoValue(loc[116])
+        raise NoValue(loc[119])
     result = (citizen_resident_test(CitizenResidentTestIn(period_in = result__1, info_in = result__3)))
     result__5 = (CitizenResidentTest(passes_citizen_resident_test = result.passes_citizen_resident_test))
     citizen = (result__5)
-    result__8 = (Option(CatalaTuple(period, loc[119])))
+    result__8 = (Option(CatalaTuple(period, loc[122])))
     if result__8.value is not None:
         result__7 = (result__8.value[0])
     else:
-        raise NoValue(loc[118])
-    result__10 = (Option(CatalaTuple(info.joint_return, loc[121])))
+        raise NoValue(loc[121])
+    result__10 = (Option(CatalaTuple(info.joint_return, loc[124])))
     if result__10.value is not None:
         result__9 = (result__10.value[0])
     else:
-        raise NoValue(loc[120])
+        raise NoValue(loc[123])
     result__6 = (joint_return_test(JointReturnTestIn(period_in = result__7, info_in = result__9)))
     result__11 = (JointReturnTest(exception_applies = result__6.exception_applies, passes_qc_joint_return_test = result__6.passes_qc_joint_return_test, disqualified_dependent_by_joint_return = result__6.disqualified_dependent_by_joint_return))
     joint = (result__11)
-    passes_dependent_taxpayer_test__1 = (Option(CatalaTuple(info.taxpayer_can_be_claimed_as_dependent.not_(), loc[122])))
+    passes_dependent_taxpayer_test__1 = (Option(CatalaTuple(info.taxpayer_can_be_claimed_as_dependent.not_(), loc[125])))
     if passes_dependent_taxpayer_test__1.value is not None:
         passes_dependent_taxpayer_test = (passes_dependent_taxpayer_test__1.value[0])
     else:
-        raise NoValue(loc[109])
-    passes_citizen_resident_test__1 = (Option(CatalaTuple(citizen.passes_citizen_resident_test, loc[123])))
+        raise NoValue(loc[112])
+    passes_citizen_resident_test__1 = (Option(CatalaTuple(citizen.passes_citizen_resident_test, loc[126])))
     if passes_citizen_resident_test__1.value is not None:
         passes_citizen_resident_test = (passes_citizen_resident_test__1.value[0])
     else:
-        raise NoValue(loc[110])
-    passes_joint_return_test__1 = (Option(CatalaTuple(joint.disqualified_dependent_by_joint_return.not_(), loc[124])))
+        raise NoValue(loc[113])
+    passes_joint_return_test__1 = (Option(CatalaTuple(joint.disqualified_dependent_by_joint_return.not_(), loc[127])))
     if passes_joint_return_test__1.value is not None:
         passes_joint_return_test = (passes_joint_return_test__1.value[0])
     else:
-        raise NoValue(loc[111])
-    can_claim_as_dependent__1 = (Option(CatalaTuple((passes_dependent_taxpayer_test and passes_citizen_resident_test and passes_joint_return_test and (((info.is_qualifying_child or info.is_qualifying_relative) and info.released_by_taxpayer_under_152e.not_()) or info.released_to_taxpayer_under_152e)), loc[125])))
+        raise NoValue(loc[114])
+    can_claim_as_dependent__1 = (Option(CatalaTuple((passes_dependent_taxpayer_test and passes_citizen_resident_test and passes_joint_return_test and (((info.is_qualifying_child or info.is_qualifying_relative) and info.released_by_taxpayer_under_152e.not_()) or info.released_to_taxpayer_under_152e)), loc[128])))
     if can_claim_as_dependent__1.value is not None:
         can_claim_as_dependent = (can_claim_as_dependent__1.value[0])
     else:
-        raise NoValue(loc[112])
-    eligible_but_for_support__1 = (Option(CatalaTuple((passes_dependent_taxpayer_test and passes_citizen_resident_test and passes_joint_return_test and info.meets_qr_tests_except_support), loc[126])))
+        raise NoValue(loc[115])
+    eligible_but_for_support__1 = (Option(CatalaTuple((passes_dependent_taxpayer_test and passes_citizen_resident_test and passes_joint_return_test and info.meets_qr_tests_except_support), loc[129])))
     if eligible_but_for_support__1.value is not None:
         eligible_but_for_support = (eligible_but_for_support__1.value[0])
     else:
-        raise NoValue(loc[113])
+        raise NoValue(loc[116])
     return DependentTest(passes_dependent_taxpayer_test = passes_dependent_taxpayer_test, passes_citizen_resident_test = passes_citizen_resident_test, passes_joint_return_test = passes_joint_return_test, can_claim_as_dependent = can_claim_as_dependent, eligible_but_for_support = eligible_but_for_support)
 
 def multiple_support_agreement(multiple_support_agreement_in:MultipleSupportAgreementIn) -> MultipleSupportAgreement:
     period = (multiple_support_agreement_in.period_in)
     contributors = (multiple_support_agreement_in.contributors_in)
     total_support = (multiple_support_agreement_in.total_support_in)
-    result__2 = (Option(CatalaTuple(period, loc[131])))
+    result__2 = (Option(CatalaTuple(period, loc[134])))
     if result__2.value is not None:
         result__1 = (result__2.value[0])
     else:
-        raise NoValue(loc[130])
+        raise NoValue(loc[133])
     result = (statutory_parameters(StatutoryParametersIn(period_in = result__1)))
     result__3 = (StatutoryParameters(multiple_support_min_share = result.multiple_support_min_share, pre_1985_support_minimum = result.pre_1985_support_minimum, qc_general_age_limit = result.qc_general_age_limit, qc_student_age_limit = result.qc_student_age_limit, qss_max_years_after_death = result.qss_max_years_after_death))
     params = (result__3)
     def _any_over_half__1(c:SupportContributor):
         return ((c.amount * Integer(2)) > total_support)
     any_over_half__1 = Function(_any_over_half__1)
-    any_over_half = (Option(CatalaTuple(Bool(contributors.find(any_over_half__1).value is not None), loc[132])))
+    any_over_half = (Option(CatalaTuple(Bool(contributors.find(any_over_half__1).value is not None), loc[135])))
     def _eligible_amount__1(acc:Money, c__1:SupportContributor):
         if c__1.eligible_but_for_support:
             return (acc + c__1.amount)
         else:
             return acc
     eligible_amount__1 = Function(_eligible_amount__1)
-    eligible_amount = (Option(CatalaTuple(contributors.fold_left(eligible_amount__1, Money('0.00')), loc[133])))
+    eligible_amount = (Option(CatalaTuple(contributors.fold_left(eligible_amount__1, Money('0.00')), loc[136])))
     if any_over_half.value is not None:
         agreement_available__1 = (any_over_half.value[0])
     else:
-        raise NoValue(loc[135])
+        raise NoValue(loc[138])
     if eligible_amount.value is not None:
         agreement_available__2 = (eligible_amount.value[0])
     else:
-        raise NoValue(loc[136])
-    agreement_available__3 = (Option(CatalaTuple((agreement_available__1.not_() and ((agreement_available__2 * Integer(2)) > total_support)), loc[134])))
+        raise NoValue(loc[139])
+    agreement_available__3 = (Option(CatalaTuple((agreement_available__1.not_() and ((agreement_available__2 * Integer(2)) > total_support)), loc[137])))
     if agreement_available__3.value is not None:
         agreement_available = (agreement_available__3.value[0])
     else:
-        raise NoValue(loc[127])
+        raise NoValue(loc[130])
     def _eligible_flags__1(c__2:SupportContributor):
         return (agreement_available and c__2.eligible_but_for_support and (c__2.amount > (total_support * params.multiple_support_min_share)))
     eligible_flags__1 = Function(_eligible_flags__1)
-    eligible_flags__2 = (Option(CatalaTuple(contributors.map(eligible_flags__1), loc[137])))
+    eligible_flags__2 = (Option(CatalaTuple(contributors.map(eligible_flags__1), loc[140])))
     if eligible_flags__2.value is not None:
         eligible_flags = (eligible_flags__2.value[0])
     else:
-        raise NoValue(loc[128])
-    declaration_required_flags__1 = (Option(CatalaTuple(eligible_flags, loc[138])))
+        raise NoValue(loc[131])
+    declaration_required_flags__1 = (Option(CatalaTuple(eligible_flags, loc[141])))
     if declaration_required_flags__1.value is not None:
         declaration_required_flags = (declaration_required_flags__1.value[0])
     else:
-        raise NoValue(loc[129])
+        raise NoValue(loc[132])
     return MultipleSupportAgreement(agreement_available = agreement_available, eligible_flags = eligible_flags, declaration_required_flags = declaration_required_flags)
 
 def filing_status_determination(filing_status_determination_in:FilingStatusDeterminationIn) -> FilingStatusDetermination:
     period = (filing_status_determination_in.period_in)
     info = (filing_status_determination_in.info_in)
-    result__2 = (Option(CatalaTuple(period, loc[207])))
+    result__2 = (Option(CatalaTuple(period, loc[210])))
     if result__2.value is not None:
         result__1 = (result__2.value[0])
     else:
-        raise NoValue(loc[206])
+        raise NoValue(loc[209])
     result = (statutory_parameters(StatutoryParametersIn(period_in = result__1)))
     result__3 = (StatutoryParameters(multiple_support_min_share = result.multiple_support_min_share, pre_1985_support_minimum = result.pre_1985_support_minimum, qc_general_age_limit = result.qc_general_age_limit, qc_student_age_limit = result.qc_student_age_limit, qss_max_years_after_death = result.qss_max_years_after_death))
     params = (result__3)
@@ -1391,30 +1409,30 @@ def filing_status_determination(filing_status_determination_in:FilingStatusDeter
         spouse_died_during_year__1 = (Bool(False))
     elif spouse_died_during_year__2.code == OptionalDate.Code.OnDate:
         spouse_died_during_year__1 = (((spouse_died_during_year__2.payload >= period.year_start) and (spouse_died_during_year__2.payload <= period.year_end)))
-    spouse_died_during_year = (Option(CatalaTuple(spouse_died_during_year__1, loc[208])))
+    spouse_died_during_year = (Option(CatalaTuple(spouse_died_during_year__1, loc[211])))
     if spouse_died_during_year.value is not None:
         married__1 = (spouse_died_during_year.value[0])
     else:
-        raise NoValue(loc[210])
-    married = (Option(CatalaTuple((info.is_married_at_yearend or married__1), loc[209])))
-    paid_over_half_home_cost__1 = (Option(CatalaTuple(((info.own_home_upkeep_by_taxpayer * Integer(2)) > info.own_home_upkeep_total), loc[211])))
+        raise NoValue(loc[213])
+    married = (Option(CatalaTuple((info.is_married_at_yearend or married__1), loc[212])))
+    paid_over_half_home_cost__1 = (Option(CatalaTuple(((info.own_home_upkeep_by_taxpayer * Integer(2)) > info.own_home_upkeep_total), loc[214])))
     if paid_over_half_home_cost__1.value is not None:
         paid_over_half_home_cost = (paid_over_half_home_cost__1.value[0])
     else:
-        raise NoValue(loc[201])
+        raise NoValue(loc[204])
     if spouse_died_during_year.value is not None:
         considered_unmarried__3 = (spouse_died_during_year.value[0])
     else:
-        raise NoValue(loc[214])
+        raise NoValue(loc[217])
     if (considered_unmarried__3 and info.spouse_is_nonresident_alien.not_()):
-        considered_unmarried__2 = (Option(CatalaTuple(Bool(False), loc[215])))
+        considered_unmarried__2 = (Option(CatalaTuple(Bool(False), loc[218])))
     else:
         considered_unmarried__2 = (Option(None))
     def _considered_unmarried__5(p:HohPersonResult):
         return p.considered_unmarried_child
     considered_unmarried__5 = Function(_considered_unmarried__5)
     if (info.is_married_at_yearend and info.lived_apart_from_spouse_last_6_months and paid_over_half_home_cost and Bool(info.persons.find(considered_unmarried__5).value is not None)):
-        considered_unmarried__4 = (Option(CatalaTuple(Bool(True), loc[216])))
+        considered_unmarried__4 = (Option(CatalaTuple(Bool(True), loc[219])))
     else:
         considered_unmarried__4 = (Option(None))
     considered_unmarried__6 = (handle_exceptions(Array([considered_unmarried__2,
@@ -1425,40 +1443,40 @@ def filing_status_determination(filing_status_determination_in:FilingStatusDeter
         if married.value is not None:
             considered_unmarried__7 = (married.value[0])
         else:
-            raise NoValue(loc[213])
-        considered_unmarried__1 = (Option(CatalaTuple((considered_unmarried__7.not_() or info.legally_separated_under_decree or info.spouse_is_nonresident_alien), loc[212])))
+            raise NoValue(loc[216])
+        considered_unmarried__1 = (Option(CatalaTuple((considered_unmarried__7.not_() or info.legally_separated_under_decree or info.spouse_is_nonresident_alien), loc[215])))
     if considered_unmarried__1.value is not None:
         considered_unmarried = (considered_unmarried__1.value[0])
     else:
-        raise NoValue(loc[202])
+        raise NoValue(loc[205])
     qualifies_qss__2 = (info.spouse_died_on)
     if qualifies_qss__2.code == OptionalDate.Code.NoDate:
         qualifies_qss__1 = (Bool(False))
     elif qualifies_qss__2.code == OptionalDate.Code.OnDate:
-        qualifies_qss__1 = (((qualifies_qss__2.payload < period.year_start) and (qualifies_qss__2.payload >= period.year_start.__sub__((Duration((1,0,0)) * params.qss_max_years_after_death), dates.DateRounding.AbortOnRound, loc[218]))))
+        qualifies_qss__1 = (((qualifies_qss__2.payload < period.year_start) and (qualifies_qss__2.payload >= period.year_start.__sub__((Duration((1,0,0)) * params.qss_max_years_after_death), dates.DateRounding.AbortOnRound, loc[221]))))
     def _qualifies_qss__3(p__1:HohPersonResult):
         return p__1.qss_dependent_child
     qualifies_qss__3 = Function(_qualifies_qss__3)
-    qualifies_qss__4 = (Option(CatalaTuple((qualifies_qss__1 and info.remarried_after_spouse_died.not_() and info.could_file_jointly_in_year_spouse_died and Bool(info.persons.find(qualifies_qss__3).value is not None) and paid_over_half_home_cost), loc[217])))
+    qualifies_qss__4 = (Option(CatalaTuple((qualifies_qss__1 and info.remarried_after_spouse_died.not_() and info.could_file_jointly_in_year_spouse_died and Bool(info.persons.find(qualifies_qss__3).value is not None) and paid_over_half_home_cost), loc[220])))
     if qualifies_qss__4.value is not None:
         qualifies_qss = (qualifies_qss__4.value[0])
     else:
-        raise NoValue(loc[203])
+        raise NoValue(loc[206])
     def _qualifies_hoh__1(p__2:HohPersonResult):
         return (p__2.via_qualifying_child or p__2.via_dependent_relative)
     qualifies_hoh__1 = Function(_qualifies_hoh__1)
     def _qualifies_hoh__2(p__3:HohPersonResult):
         return p__3.via_dependent_parent
     qualifies_hoh__2 = Function(_qualifies_hoh__2)
-    qualifies_hoh__3 = (Option(CatalaTuple((info.taxpayer_is_nonresident_alien.not_() and qualifies_qss.not_() and considered_unmarried and ((paid_over_half_home_cost and Bool(info.persons.find(qualifies_hoh__1).value is not None)) or Bool(info.persons.find(qualifies_hoh__2).value is not None))), loc[219])))
+    qualifies_hoh__3 = (Option(CatalaTuple((info.taxpayer_is_nonresident_alien.not_() and qualifies_qss.not_() and considered_unmarried and ((paid_over_half_home_cost and Bool(info.persons.find(qualifies_hoh__1).value is not None)) or Bool(info.persons.find(qualifies_hoh__2).value is not None))), loc[222])))
     if qualifies_hoh__3.value is not None:
         qualifies_hoh = (qualifies_hoh__3.value[0])
     else:
-        raise NoValue(loc[204])
+        raise NoValue(loc[207])
     if married.value is not None:
         filing_status__2 = (married.value[0])
     else:
-        raise NoValue(loc[221])
+        raise NoValue(loc[224])
     if (filing_status__2 and info.legally_separated_under_decree.not_()):
         if info.files_jointly:
             filing_status__1 = (FilingStatus(FilingStatus.Code.MarriedFilingJointly, Unit()))
@@ -1472,11 +1490,11 @@ def filing_status_determination(filing_status_determination_in:FilingStatusDeter
         filing_status__1 = (FilingStatus(FilingStatus.Code.HeadOfHousehold, Unit()))
     else:
         filing_status__1 = (FilingStatus(FilingStatus.Code.Single, Unit()))
-    filing_status__3 = (Option(CatalaTuple(filing_status__1, loc[220])))
+    filing_status__3 = (Option(CatalaTuple(filing_status__1, loc[223])))
     if filing_status__3.value is not None:
         filing_status = (filing_status__3.value[0])
     else:
-        raise NoValue(loc[205])
+        raise NoValue(loc[208])
     return FilingStatusDetermination(paid_over_half_home_cost = paid_over_half_home_cost, considered_unmarried = considered_unmarried, qualifies_qss = qualifies_qss, qualifies_hoh = qualifies_hoh, filing_status = filing_status)
 
 def qc_relationship(r:Relationship, placed_by_authorized_agency:Bool) -> Bool:
@@ -1519,88 +1537,88 @@ def qc_relationship(r:Relationship, placed_by_authorized_agency:Bool) -> Bool:
 def qualifying_child_test(qualifying_child_test_in:QualifyingChildTestIn) -> QualifyingChildTest:
     period = (qualifying_child_test_in.period_in)
     info = (qualifying_child_test_in.info_in)
-    result__2 = (Option(CatalaTuple(period, loc[68])))
+    result__2 = (Option(CatalaTuple(period, loc[71])))
     if result__2.value is not None:
         result__1 = (result__2.value[0])
     else:
-        raise NoValue(loc[67])
+        raise NoValue(loc[70])
     result = (statutory_parameters(StatutoryParametersIn(period_in = result__1)))
     result__3 = (StatutoryParameters(multiple_support_min_share = result.multiple_support_min_share, pre_1985_support_minimum = result.pre_1985_support_minimum, qc_general_age_limit = result.qc_general_age_limit, qc_student_age_limit = result.qc_student_age_limit, qss_max_years_after_death = result.qss_max_years_after_death))
     params = (result__3)
-    result__6 = (Option(CatalaTuple(period, loc[70])))
+    result__6 = (Option(CatalaTuple(period, loc[73])))
     if result__6.value is not None:
         result__5 = (result__6.value[0])
     else:
-        raise NoValue(loc[69])
-    result__8 = (Option(CatalaTuple(info.joint_return, loc[72])))
+        raise NoValue(loc[72])
+    result__8 = (Option(CatalaTuple(info.joint_return, loc[75])))
     if result__8.value is not None:
         result__7 = (result__8.value[0])
     else:
-        raise NoValue(loc[71])
+        raise NoValue(loc[74])
     result__4 = (joint_return_test(JointReturnTestIn(period_in = result__5, info_in = result__7)))
     result__9 = (JointReturnTest(exception_applies = result__4.exception_applies, passes_qc_joint_return_test = result__4.passes_qc_joint_return_test, disqualified_dependent_by_joint_return = result__4.disqualified_dependent_by_joint_return))
     joint = (result__9)
-    meets_relationship_test__1 = (Option(CatalaTuple((qc_relationship(info.relationship_to_taxpayer, info.placed_by_authorized_agency) or (info.filing_joint_return and qc_relationship(info.relationship_to_spouse, info.placed_by_authorized_agency))), loc[73])))
+    meets_relationship_test__1 = (Option(CatalaTuple((qc_relationship(info.relationship_to_taxpayer, info.placed_by_authorized_agency) or (info.filing_joint_return and qc_relationship(info.relationship_to_spouse, info.placed_by_authorized_agency))), loc[76])))
     if meets_relationship_test__1.value is not None:
         meets_relationship_test = (meets_relationship_test__1.value[0])
     else:
-        raise NoValue(loc[59])
+        raise NoValue(loc[62])
     if info.is_permanently_and_totally_disabled:
-        meets_age_test__2 = (Option(CatalaTuple(Bool(True), loc[75])))
+        meets_age_test__2 = (Option(CatalaTuple(Bool(True), loc[78])))
     else:
         meets_age_test__2 = (Option(None))
     if meets_age_test__2.value is not None:
         meets_age_test__1 = (Option(meets_age_test__2.value))
     else:
-        meets_age_test__1 = (Option(CatalaTuple((((info.child_age < info.taxpayer_age) or (info.filing_joint_return and (info.child_age < info.spouse_age))) and ((info.child_age < params.qc_general_age_limit) or (info.is_full_time_student and (info.child_age < params.qc_student_age_limit)))), loc[74])))
+        meets_age_test__1 = (Option(CatalaTuple((((info.child_age < info.taxpayer_age) or (info.filing_joint_return and (info.child_age < info.spouse_age))) and ((info.child_age < params.qc_general_age_limit) or (info.is_full_time_student and (info.child_age < params.qc_student_age_limit)))), loc[77])))
     if meets_age_test__1.value is not None:
         meets_age_test = (meets_age_test__1.value[0])
     else:
-        raise NoValue(loc[60])
+        raise NoValue(loc[63])
     if (info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive):
-        meets_residency_test__2 = (Option(CatalaTuple(Bool(True), loc[77])))
+        meets_residency_test__2 = (Option(CatalaTuple(Bool(True), loc[80])))
     else:
         meets_residency_test__2 = (Option(None))
     if meets_residency_test__2.value is not None:
         meets_residency_test__1 = (Option(meets_residency_test__2.value))
     else:
-        meets_residency_test__1 = (Option(CatalaTuple(((info.months_with_taxpayer > Integer(6)) or (info.filing_joint_return and (info.months_with_spouse > Integer(6)))), loc[76])))
+        meets_residency_test__1 = (Option(CatalaTuple(((info.months_with_taxpayer > Integer(6)) or (info.filing_joint_return and (info.months_with_spouse > Integer(6)))), loc[79])))
     if meets_residency_test__1.value is not None:
         meets_residency_test = (meets_residency_test__1.value[0])
     else:
-        raise NoValue(loc[61])
-    meets_support_test__1 = (Option(CatalaTuple(info.provided_over_half_own_support.not_(), loc[78])))
+        raise NoValue(loc[64])
+    meets_support_test__1 = (Option(CatalaTuple(info.provided_over_half_own_support.not_(), loc[81])))
     if meets_support_test__1.value is not None:
         meets_support_test = (meets_support_test__1.value[0])
     else:
-        raise NoValue(loc[62])
-    meets_joint_return_test__1 = (Option(CatalaTuple(joint.passes_qc_joint_return_test, loc[79])))
+        raise NoValue(loc[65])
+    meets_joint_return_test__1 = (Option(CatalaTuple(joint.passes_qc_joint_return_test, loc[82])))
     if meets_joint_return_test__1.value is not None:
         meets_joint_return_test = (meets_joint_return_test__1.value[0])
     else:
-        raise NoValue(loc[63])
+        raise NoValue(loc[66])
     if (info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive and (info.months_with_taxpayer_in_united_states == info.months_with_taxpayer)):
-        meets_residency_test_for_eitc__2 = (Option(CatalaTuple(Bool(True), loc[82])))
+        meets_residency_test_for_eitc__2 = (Option(CatalaTuple(Bool(True), loc[85])))
     else:
         meets_residency_test_for_eitc__2 = (Option(None))
     if meets_residency_test_for_eitc__2.value is not None:
         meets_residency_test_for_eitc__1 = (Option(meets_residency_test_for_eitc__2.value))
     else:
-        meets_residency_test_for_eitc__1 = (Option(CatalaTuple(((info.months_with_taxpayer_in_united_states > Integer(6)) or (info.filing_joint_return and (info.months_with_spouse_in_united_states > Integer(6)))), loc[81])))
+        meets_residency_test_for_eitc__1 = (Option(CatalaTuple(((info.months_with_taxpayer_in_united_states > Integer(6)) or (info.filing_joint_return and (info.months_with_spouse_in_united_states > Integer(6)))), loc[84])))
     if meets_residency_test_for_eitc__1.value is not None:
         meets_residency_test_for_eitc = (meets_residency_test_for_eitc__1.value[0])
     else:
-        raise NoValue(loc[64])
-    is_qualifying_child__1 = (Option(CatalaTuple((meets_relationship_test and meets_age_test and meets_residency_test and meets_support_test and meets_joint_return_test), loc[80])))
+        raise NoValue(loc[67])
+    is_qualifying_child__1 = (Option(CatalaTuple((meets_relationship_test and meets_age_test and meets_residency_test and meets_support_test and meets_joint_return_test), loc[83])))
     if is_qualifying_child__1.value is not None:
         is_qualifying_child = (is_qualifying_child__1.value[0])
     else:
-        raise NoValue(loc[65])
-    is_qualifying_child_for_eitc__1 = (Option(CatalaTuple((meets_relationship_test and meets_age_test and meets_residency_test_for_eitc and meets_joint_return_test), loc[83])))
+        raise NoValue(loc[68])
+    is_qualifying_child_for_eitc__1 = (Option(CatalaTuple((meets_relationship_test and meets_age_test and meets_residency_test_for_eitc and meets_joint_return_test), loc[86])))
     if is_qualifying_child_for_eitc__1.value is not None:
         is_qualifying_child_for_eitc = (is_qualifying_child_for_eitc__1.value[0])
     else:
-        raise NoValue(loc[66])
+        raise NoValue(loc[69])
     return QualifyingChildTest(meets_relationship_test = meets_relationship_test, meets_age_test = meets_age_test, meets_residency_test = meets_residency_test, meets_support_test = meets_support_test, meets_joint_return_test = meets_joint_return_test, meets_residency_test_for_eitc = meets_residency_test_for_eitc, is_qualifying_child = is_qualifying_child, is_qualifying_child_for_eitc = is_qualifying_child_for_eitc)
 
 def qr_relative(r:Relationship, placed_by_authorized_agency:Bool) -> Bool:
@@ -1643,11 +1661,11 @@ def qr_relative(r:Relationship, placed_by_authorized_agency:Bool) -> Bool:
 def qualifying_relative_test(qualifying_relative_test_in:QualifyingRelativeTestIn) -> QualifyingRelativeTest:
     period = (qualifying_relative_test_in.period_in)
     info = (qualifying_relative_test_in.info_in)
-    result__2 = (Option(CatalaTuple(period, loc[97])))
+    result__2 = (Option(CatalaTuple(period, loc[100])))
     if result__2.value is not None:
         result__1 = (result__2.value[0])
     else:
-        raise NoValue(loc[96])
+        raise NoValue(loc[99])
     result = (parameters(ParametersIn(period_in = result__1)))
     result__3 = (Parameters(qr_gross_income_limit = result.qr_gross_income_limit))
     params = (result__3)
@@ -1686,77 +1704,77 @@ def qualifying_relative_test(qualifying_relative_test_in:QualifyingRelativeTestI
         is_spouse__1 = (Bool(True))
     elif is_spouse__2.code == Relationship.Code.NoRelationship:
         is_spouse__1 = (Bool(False))
-    is_spouse = (Option(CatalaTuple(is_spouse__1, loc[99])))
+    is_spouse = (Option(CatalaTuple(is_spouse__1, loc[102])))
     if (info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive):
-        household_member_all_year__1 = (Option(CatalaTuple(Bool(True), loc[101])))
+        household_member_all_year__1 = (Option(CatalaTuple(Bool(True), loc[104])))
     else:
         household_member_all_year__1 = (Option(None))
     if household_member_all_year__1.value is not None:
         household_member_all_year = (Option(household_member_all_year__1.value))
     else:
-        household_member_all_year = (Option(CatalaTuple(((info.months_with_taxpayer == Integer(12)) or (info.filing_joint_return and (info.months_with_spouse == Integer(12)))), loc[100])))
-    passes_not_qc_test__1 = (Option(CatalaTuple((info.is_qc_of_taxpayer or info.is_qc_of_another_taxpayer).not_(), loc[98])))
+        household_member_all_year = (Option(CatalaTuple(((info.months_with_taxpayer == Integer(12)) or (info.filing_joint_return and (info.months_with_spouse == Integer(12)))), loc[103])))
+    passes_not_qc_test__1 = (Option(CatalaTuple((info.is_qc_of_taxpayer or info.is_qc_of_another_taxpayer).not_(), loc[101])))
     if passes_not_qc_test__1.value is not None:
         passes_not_qc_test = (passes_not_qc_test__1.value[0])
     else:
-        raise NoValue(loc[90])
+        raise NoValue(loc[93])
     if is_spouse.value is not None:
         meets_relationship_or_household_test__1 = (is_spouse.value[0])
     else:
-        raise NoValue(loc[103])
+        raise NoValue(loc[106])
     if household_member_all_year.value is not None:
         meets_relationship_or_household_test__2 = (household_member_all_year.value[0])
     else:
-        raise NoValue(loc[104])
-    meets_relationship_or_household_test__3 = (Option(CatalaTuple((meets_relationship_or_household_test__1.not_() and (qr_relative(info.relationship_to_taxpayer, info.placed_by_authorized_agency) or (info.filing_joint_return and qr_relative(info.relationship_to_spouse, info.placed_by_authorized_agency)) or (meets_relationship_or_household_test__2 and info.relationship_violates_local_law.not_()))), loc[102])))
+        raise NoValue(loc[107])
+    meets_relationship_or_household_test__3 = (Option(CatalaTuple((meets_relationship_or_household_test__1.not_() and (qr_relative(info.relationship_to_taxpayer, info.placed_by_authorized_agency) or (info.filing_joint_return and qr_relative(info.relationship_to_spouse, info.placed_by_authorized_agency)) or (meets_relationship_or_household_test__2 and info.relationship_violates_local_law.not_()))), loc[105])))
     if meets_relationship_or_household_test__3.value is not None:
         meets_relationship_or_household_test = (meets_relationship_or_household_test__3.value[0])
     else:
-        raise NoValue(loc[91])
+        raise NoValue(loc[94])
     if info.is_permanently_and_totally_disabled:
         meets_gross_income_test__1 = ((info.gross_income - info.sheltered_workshop_income))
     else:
         meets_gross_income_test__1 = (info.gross_income)
-    meets_gross_income_test__2 = (Option(CatalaTuple((meets_gross_income_test__1 < params.qr_gross_income_limit), loc[105])))
+    meets_gross_income_test__2 = (Option(CatalaTuple((meets_gross_income_test__1 < params.qr_gross_income_limit), loc[108])))
     if meets_gross_income_test__2.value is not None:
         meets_gross_income_test = (meets_gross_income_test__2.value[0])
     else:
-        raise NoValue(loc[92])
-    meets_support_test__1 = (Option(CatalaTuple(info.taxpayer_provided_over_half_support, loc[106])))
+        raise NoValue(loc[95])
+    meets_support_test__1 = (Option(CatalaTuple(info.taxpayer_provided_over_half_support, loc[109])))
     if meets_support_test__1.value is not None:
         meets_support_test = (meets_support_test__1.value[0])
     else:
-        raise NoValue(loc[93])
-    meets_all_but_support_test__1 = (Option(CatalaTuple((passes_not_qc_test and meets_relationship_or_household_test and meets_gross_income_test), loc[107])))
+        raise NoValue(loc[96])
+    meets_all_but_support_test__1 = (Option(CatalaTuple((passes_not_qc_test and meets_relationship_or_household_test and meets_gross_income_test), loc[110])))
     if meets_all_but_support_test__1.value is not None:
         meets_all_but_support_test = (meets_all_but_support_test__1.value[0])
     else:
-        raise NoValue(loc[94])
-    is_qualifying_relative__1 = (Option(CatalaTuple((meets_all_but_support_test and meets_support_test), loc[108])))
+        raise NoValue(loc[97])
+    is_qualifying_relative__1 = (Option(CatalaTuple((meets_all_but_support_test and meets_support_test), loc[111])))
     if is_qualifying_relative__1.value is not None:
         is_qualifying_relative = (is_qualifying_relative__1.value[0])
     else:
-        raise NoValue(loc[95])
+        raise NoValue(loc[98])
     return QualifyingRelativeTest(passes_not_qc_test = passes_not_qc_test, meets_relationship_or_household_test = meets_relationship_or_household_test, meets_gross_income_test = meets_gross_income_test, meets_support_test = meets_support_test, meets_all_but_support_test = meets_all_but_support_test, is_qualifying_relative = is_qualifying_relative)
 
 def hoh_qualifying_person(hoh_qualifying_person_in:HohQualifyingPersonIn) -> HohQualifyingPerson:
     period = (hoh_qualifying_person_in.period_in)
     info = (hoh_qualifying_person_in.info_in)
-    lived_over_half_year = (Option(CatalaTuple(((info.months_with_taxpayer > Integer(6)) or (info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive)), loc[191])))
-    via_qualifying_child__1 = (Option(CatalaTuple((info.treated_as_qualifying_child and (info.person_married_at_year_end and (info.passes_joint_return_test.not_() or info.passes_citizen_resident_test.not_())).not_()), loc[192])))
+    lived_over_half_year = (Option(CatalaTuple(((info.months_with_taxpayer > Integer(6)) or (info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive)), loc[194])))
+    via_qualifying_child__1 = (Option(CatalaTuple((info.treated_as_qualifying_child and (info.person_married_at_year_end and (info.passes_joint_return_test.not_() or info.passes_citizen_resident_test.not_())).not_()), loc[195])))
     if via_qualifying_child__1.value is not None:
         via_qualifying_child = (via_qualifying_child__1.value[0])
     else:
-        raise NoValue(loc[184])
+        raise NoValue(loc[187])
     if lived_over_half_year.value is not None:
         via_dependent_relative__1 = (lived_over_half_year.value[0])
     else:
-        raise NoValue(loc[194])
-    via_dependent_relative__2 = (Option(CatalaTuple((info.can_claim_as_dependent and info.is_qualifying_relative and qr_relative(info.relationship, Bool(True)) and via_dependent_relative__1), loc[193])))
+        raise NoValue(loc[197])
+    via_dependent_relative__2 = (Option(CatalaTuple((info.can_claim_as_dependent and info.is_qualifying_relative and qr_relative(info.relationship, Bool(True)) and via_dependent_relative__1), loc[196])))
     if via_dependent_relative__2.value is not None:
         via_dependent_relative = (via_dependent_relative__2.value[0])
     else:
-        raise NoValue(loc[185])
+        raise NoValue(loc[188])
     via_dependent_parent__2 = (info.relationship)
     if via_dependent_parent__2.code == Relationship.Code.Child:
         via_dependent_parent__1 = (Bool(False))
@@ -1792,16 +1810,16 @@ def hoh_qualifying_person(hoh_qualifying_person_in:HohQualifyingPersonIn) -> Hoh
         via_dependent_parent__1 = (Bool(False))
     elif via_dependent_parent__2.code == Relationship.Code.NoRelationship:
         via_dependent_parent__1 = (Bool(False))
-    via_dependent_parent__3 = (Option(CatalaTuple(via_dependent_parent__1, loc[195])))
+    via_dependent_parent__3 = (Option(CatalaTuple(via_dependent_parent__1, loc[198])))
     if via_dependent_parent__3.value is not None:
         via_dependent_parent = (via_dependent_parent__3.value[0])
     else:
-        raise NoValue(loc[186])
-    is_hoh_qualifying_person__1 = (Option(CatalaTuple((via_qualifying_child or via_dependent_relative or via_dependent_parent), loc[196])))
+        raise NoValue(loc[189])
+    is_hoh_qualifying_person__1 = (Option(CatalaTuple((via_qualifying_child or via_dependent_relative or via_dependent_parent), loc[199])))
     if is_hoh_qualifying_person__1.value is not None:
         is_hoh_qualifying_person = (is_hoh_qualifying_person__1.value[0])
     else:
-        raise NoValue(loc[187])
+        raise NoValue(loc[190])
     qss_dependent_child__2 = (info.relationship)
     if qss_dependent_child__2.code == Relationship.Code.Child:
         qss_dependent_child__1 = (Bool(True))
@@ -1907,11 +1925,11 @@ def hoh_qualifying_person(hoh_qualifying_person_in:HohQualifyingPersonIn) -> Hoh
         qss_dependent_child__5 = (Bool(False))
     elif qss_dependent_child__6.code == Relationship.Code.NoRelationship:
         qss_dependent_child__5 = (Bool(False))
-    qss_dependent_child__7 = (Option(CatalaTuple(((qss_dependent_child__1 or qss_dependent_child__3 or qss_dependent_child__5) and info.can_claim_as_dependent and ((info.months_with_taxpayer == Integer(12)) or (info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive))), loc[197])))
+    qss_dependent_child__7 = (Option(CatalaTuple(((qss_dependent_child__1 or qss_dependent_child__3 or qss_dependent_child__5) and info.can_claim_as_dependent and ((info.months_with_taxpayer == Integer(12)) or (info.born_or_died_during_year and info.lived_with_taxpayer_all_of_time_alive))), loc[200])))
     if qss_dependent_child__7.value is not None:
         qss_dependent_child = (qss_dependent_child__7.value[0])
     else:
-        raise NoValue(loc[188])
+        raise NoValue(loc[191])
     considered_unmarried_child__2 = (info.relationship)
     if considered_unmarried_child__2.code == Relationship.Code.Child:
         considered_unmarried_child__1 = (Bool(True))
@@ -2055,17 +2073,17 @@ def hoh_qualifying_person(hoh_qualifying_person_in:HohQualifyingPersonIn) -> Hoh
     if lived_over_half_year.value is not None:
         considered_unmarried_child__9 = (lived_over_half_year.value[0])
     else:
-        raise NoValue(loc[199])
-    considered_unmarried_child__10 = (Option(CatalaTuple(((considered_unmarried_child__1 or considered_unmarried_child__3 or considered_unmarried_child__5 or considered_unmarried_child__7) and info.can_claim_as_dependent and considered_unmarried_child__9), loc[198])))
+        raise NoValue(loc[202])
+    considered_unmarried_child__10 = (Option(CatalaTuple(((considered_unmarried_child__1 or considered_unmarried_child__3 or considered_unmarried_child__5 or considered_unmarried_child__7) and info.can_claim_as_dependent and considered_unmarried_child__9), loc[201])))
     if considered_unmarried_child__10.value is not None:
         considered_unmarried_child = (considered_unmarried_child__10.value[0])
     else:
-        raise NoValue(loc[189])
-    result__1 = (Option(CatalaTuple(HohPersonResult(via_qualifying_child = via_qualifying_child, via_dependent_relative = via_dependent_relative, via_dependent_parent = via_dependent_parent, qss_dependent_child = qss_dependent_child, considered_unmarried_child = considered_unmarried_child), loc[200])))
+        raise NoValue(loc[192])
+    result__1 = (Option(CatalaTuple(HohPersonResult(via_qualifying_child = via_qualifying_child, via_dependent_relative = via_dependent_relative, via_dependent_parent = via_dependent_parent, qss_dependent_child = qss_dependent_child, considered_unmarried_child = considered_unmarried_child), loc[203])))
     if result__1.value is not None:
         result = (result__1.value[0])
     else:
-        raise NoValue(loc[190])
+        raise NoValue(loc[193])
     return HohQualifyingPerson(via_qualifying_child = via_qualifying_child, via_dependent_relative = via_dependent_relative, via_dependent_parent = via_dependent_parent, is_hoh_qualifying_person = is_hoh_qualifying_person, qss_dependent_child = qss_dependent_child, considered_unmarried_child = considered_unmarried_child, result = result)
 
 def is_parent_relationship(r:Relationship) -> Bool:
@@ -2109,57 +2127,57 @@ def tie_breaker(tie_breaker_in:TieBreakerIn) -> TieBreaker:
     period = (tie_breaker_in.period_in)
     a = (tie_breaker_in.a_in)
     b = (tie_breaker_in.b_in)
-    a_is_parent = (Option(CatalaTuple((is_parent_relationship(a.relationship_of_child) or is_parent_relationship(a.relationship_of_child_to_spouse)), loc[160])))
-    b_is_parent = (Option(CatalaTuple((is_parent_relationship(b.relationship_of_child) or is_parent_relationship(b.relationship_of_child_to_spouse)), loc[161])))
+    a_is_parent = (Option(CatalaTuple((is_parent_relationship(a.relationship_of_child) or is_parent_relationship(a.relationship_of_child_to_spouse)), loc[163])))
+    b_is_parent = (Option(CatalaTuple((is_parent_relationship(b.relationship_of_child) or is_parent_relationship(b.relationship_of_child_to_spouse)), loc[164])))
     if (a.nights_with_child_spouse > a.nights_with_child):
         a_nights__1 = (a.nights_with_child_spouse)
     else:
         a_nights__1 = (a.nights_with_child)
-    a_nights = (Option(CatalaTuple(a_nights__1, loc[162])))
+    a_nights = (Option(CatalaTuple(a_nights__1, loc[165])))
     if (b.nights_with_child_spouse > b.nights_with_child):
         b_nights__1 = (b.nights_with_child_spouse)
     else:
         b_nights__1 = (b.nights_with_child)
-    b_nights = (Option(CatalaTuple(b_nights__1, loc[163])))
+    b_nights = (Option(CatalaTuple(b_nights__1, loc[166])))
     if a_is_parent.value is not None:
         a_may_claim_if_b_does_not__1 = (a_is_parent.value[0])
     else:
-        raise NoValue(loc[165])
+        raise NoValue(loc[168])
     if b_is_parent.value is not None:
         a_may_claim_if_b_does_not__2 = (b_is_parent.value[0])
     else:
-        raise NoValue(loc[166])
-    a_may_claim_if_b_does_not__3 = (Option(CatalaTuple((a.can_be_claimed_as_dependent.not_() and (a_may_claim_if_b_does_not__1 or a_may_claim_if_b_does_not__2.not_() or (a.agi > b.agi))), loc[164])))
+        raise NoValue(loc[169])
+    a_may_claim_if_b_does_not__3 = (Option(CatalaTuple((a.can_be_claimed_as_dependent.not_() and (a_may_claim_if_b_does_not__1 or a_may_claim_if_b_does_not__2.not_() or (a.agi > b.agi))), loc[167])))
     if a_may_claim_if_b_does_not__3.value is not None:
         a_may_claim_if_b_does_not = (a_may_claim_if_b_does_not__3.value[0])
     else:
-        raise NoValue(loc[156])
+        raise NoValue(loc[159])
     if b_is_parent.value is not None:
         b_may_claim_if_a_does_not__1 = (b_is_parent.value[0])
     else:
-        raise NoValue(loc[168])
+        raise NoValue(loc[171])
     if a_is_parent.value is not None:
         b_may_claim_if_a_does_not__2 = (a_is_parent.value[0])
     else:
-        raise NoValue(loc[169])
-    b_may_claim_if_a_does_not__3 = (Option(CatalaTuple((b.can_be_claimed_as_dependent.not_() and (b_may_claim_if_a_does_not__1 or b_may_claim_if_a_does_not__2.not_() or (b.agi > a.agi))), loc[167])))
+        raise NoValue(loc[172])
+    b_may_claim_if_a_does_not__3 = (Option(CatalaTuple((b.can_be_claimed_as_dependent.not_() and (b_may_claim_if_a_does_not__1 or b_may_claim_if_a_does_not__2.not_() or (b.agi > a.agi))), loc[170])))
     if b_may_claim_if_a_does_not__3.value is not None:
         b_may_claim_if_a_does_not = (b_may_claim_if_a_does_not__3.value[0])
     else:
-        raise NoValue(loc[157])
+        raise NoValue(loc[160])
     if a_is_parent.value is not None:
         compares_nights__1 = (a_is_parent.value[0])
     else:
-        raise NoValue(loc[171])
+        raise NoValue(loc[174])
     if b_is_parent.value is not None:
         compares_nights__2 = (b_is_parent.value[0])
     else:
-        raise NoValue(loc[172])
-    compares_nights__3 = (Option(CatalaTuple((a.claims_child and b.claims_child and a.can_be_claimed_as_dependent.not_() and b.can_be_claimed_as_dependent.not_() and compares_nights__1 and compares_nights__2), loc[170])))
+        raise NoValue(loc[175])
+    compares_nights__3 = (Option(CatalaTuple((a.claims_child and b.claims_child and a.can_be_claimed_as_dependent.not_() and b.can_be_claimed_as_dependent.not_() and compares_nights__1 and compares_nights__2), loc[173])))
     if compares_nights__3.value is not None:
         compares_nights = (compares_nights__3.value[0])
     else:
-        raise NoValue(loc[158])
+        raise NoValue(loc[161])
     if (a.claims_child and b.claims_child.not_()):
         if a_may_claim_if_b_does_not:
             winner__1 = (TieBreakerWinner(TieBreakerWinner.Code.ClaimantA, Unit()))
@@ -2180,53 +2198,53 @@ def tie_breaker(tie_breaker_in:TieBreakerIn) -> TieBreaker:
         if a_is_parent.value is not None:
             winner__2 = (a_is_parent.value[0])
         else:
-            raise NoValue(loc[174])
+            raise NoValue(loc[177])
         if b_is_parent.value is not None:
             winner__3 = (b_is_parent.value[0])
         else:
-            raise NoValue(loc[175])
+            raise NoValue(loc[178])
         if (winner__2 and winner__3.not_()):
             winner__1 = (TieBreakerWinner(TieBreakerWinner.Code.ClaimantA, Unit()))
         else:
             if b_is_parent.value is not None:
                 winner__4 = (b_is_parent.value[0])
             else:
-                raise NoValue(loc[176])
+                raise NoValue(loc[179])
             if a_is_parent.value is not None:
                 winner__5 = (a_is_parent.value[0])
             else:
-                raise NoValue(loc[177])
+                raise NoValue(loc[180])
             if (winner__4 and winner__5.not_()):
                 winner__1 = (TieBreakerWinner(TieBreakerWinner.Code.ClaimantB, Unit()))
             else:
                 if a_is_parent.value is not None:
                     winner__6 = (a_is_parent.value[0])
                 else:
-                    raise NoValue(loc[178])
+                    raise NoValue(loc[181])
                 if b_is_parent.value is not None:
                     winner__7 = (b_is_parent.value[0])
                 else:
-                    raise NoValue(loc[179])
+                    raise NoValue(loc[182])
                 if (winner__6 and winner__7):
                     if a_nights.value is not None:
                         winner__8 = (a_nights.value[0])
                     else:
-                        raise NoValue(loc[180])
+                        raise NoValue(loc[183])
                     if b_nights.value is not None:
                         winner__9 = (b_nights.value[0])
                     else:
-                        raise NoValue(loc[181])
+                        raise NoValue(loc[184])
                     if (winner__8 > winner__9):
                         winner__1 = (TieBreakerWinner(TieBreakerWinner.Code.ClaimantA, Unit()))
                     else:
                         if b_nights.value is not None:
                             winner__10 = (b_nights.value[0])
                         else:
-                            raise NoValue(loc[182])
+                            raise NoValue(loc[185])
                         if a_nights.value is not None:
                             winner__11 = (a_nights.value[0])
                         else:
-                            raise NoValue(loc[183])
+                            raise NoValue(loc[186])
                         if (winner__10 > winner__11):
                             winner__1 = (TieBreakerWinner(TieBreakerWinner.Code.ClaimantB, Unit()))
                         elif (a.agi > b.agi):
@@ -2241,11 +2259,11 @@ def tie_breaker(tie_breaker_in:TieBreakerIn) -> TieBreaker:
                     winner__1 = (TieBreakerWinner(TieBreakerWinner.Code.ClaimantB, Unit()))
                 else:
                     winner__1 = (TieBreakerWinner(TieBreakerWinner.Code.Neither, Unit()))
-    winner__2 = (Option(CatalaTuple(winner__1, loc[173])))
+    winner__2 = (Option(CatalaTuple(winner__1, loc[176])))
     if winner__2.value is not None:
         winner = (winner__2.value[0])
     else:
-        raise NoValue(loc[159])
+        raise NoValue(loc[162])
     return TieBreaker(a_may_claim_if_b_does_not = a_may_claim_if_b_does_not, b_may_claim_if_a_does_not = b_may_claim_if_a_does_not, compares_nights = compares_nights, winner = winner)
 
 def counted_support(item:SupportItem) -> Money:
@@ -2274,7 +2292,7 @@ def counted_support(item:SupportItem) -> Money:
             counted_support__1 = (item.amount)
         elif counted_support__4.code == SupportKind.Code.SharedHouseholdExpense:
             if (item.household_size > Integer(0)):
-                counted_support__1 = ((item.household_total).__truediv__(item.household_size, pos=loc[35]))
+                counted_support__1 = ((item.household_total).__truediv__(item.household_size, pos=loc[38]))
             else:
                 counted_support__1 = (Money('0.00'))
         elif counted_support__4.code == SupportKind.Code.CapitalItem:
@@ -2329,44 +2347,44 @@ def support_test(support_test_in:SupportTestIn) -> SupportTest:
     def _total__1(acc:Money, i:SupportItem):
         return (acc + counted_support(i))
     total__1 = Function(_total__1)
-    total__2 = (Option(CatalaTuple(items.fold_left(total__1, Money('0.00')), loc[46])))
+    total__2 = (Option(CatalaTuple(items.fold_left(total__1, Money('0.00')), loc[49])))
     if total__2.value is not None:
         total = (total__2.value[0])
     else:
-        raise NoValue(loc[36])
+        raise NoValue(loc[39])
     def _by_taxpayer__1(acc__1:Money, i__1:SupportItem):
         if provided_by_taxpayer(i__1):
             return (acc__1 + counted_support(i__1))
         else:
             return acc__1
     by_taxpayer__1 = Function(_by_taxpayer__1)
-    by_taxpayer__2 = (Option(CatalaTuple(items.fold_left(by_taxpayer__1, Money('0.00')), loc[47])))
+    by_taxpayer__2 = (Option(CatalaTuple(items.fold_left(by_taxpayer__1, Money('0.00')), loc[50])))
     if by_taxpayer__2.value is not None:
         by_taxpayer = (by_taxpayer__2.value[0])
     else:
-        raise NoValue(loc[37])
+        raise NoValue(loc[40])
     def _by_person_self__1(acc__2:Money, i__2:SupportItem):
         if i__2.from_person_self:
             return (acc__2 + counted_support(i__2))
         else:
             return acc__2
     by_person_self__1 = Function(_by_person_self__1)
-    by_person_self__2 = (Option(CatalaTuple(items.fold_left(by_person_self__1, Money('0.00')), loc[48])))
+    by_person_self__2 = (Option(CatalaTuple(items.fold_left(by_person_self__1, Money('0.00')), loc[51])))
     if by_person_self__2.value is not None:
         by_person_self = (by_person_self__2.value[0])
     else:
-        raise NoValue(loc[38])
+        raise NoValue(loc[41])
     def _by_parents__1(acc__3:Money, i__3:SupportItem):
         if is_parent_relationship(i__3.provider_relationship):
             return (acc__3 + counted_support(i__3))
         else:
             return acc__3
     by_parents__1 = Function(_by_parents__1)
-    by_parents__2 = (Option(CatalaTuple(items.fold_left(by_parents__1, Money('0.00')), loc[49])))
+    by_parents__2 = (Option(CatalaTuple(items.fold_left(by_parents__1, Money('0.00')), loc[52])))
     if by_parents__2.value is not None:
         by_parents = (by_parents__2.value[0])
     else:
-        raise NoValue(loc[39])
+        raise NoValue(loc[42])
     def _lodging_total__1(acc__4:Money, i__4:SupportItem):
         lodging_total__3 = (i__4.kind)
         if lodging_total__3.code == SupportKind.Code.General:
@@ -2388,11 +2406,11 @@ def support_test(support_test_in:SupportTestIn) -> SupportTest:
         else:
             return acc__4
     lodging_total__1 = Function(_lodging_total__1)
-    lodging_total__4 = (Option(CatalaTuple(items.fold_left(lodging_total__1, Money('0.00')), loc[50])))
+    lodging_total__4 = (Option(CatalaTuple(items.fold_left(lodging_total__1, Money('0.00')), loc[53])))
     if lodging_total__4.value is not None:
         lodging_total = (lodging_total__4.value[0])
     else:
-        raise NoValue(loc[40])
+        raise NoValue(loc[43])
     def _lodging_by_taxpayer__1(acc__5:Money, i__5:SupportItem):
         lodging_by_taxpayer__3 = (i__5.kind)
         if lodging_by_taxpayer__3.code == SupportKind.Code.General:
@@ -2414,11 +2432,11 @@ def support_test(support_test_in:SupportTestIn) -> SupportTest:
         else:
             return acc__5
     lodging_by_taxpayer__1 = Function(_lodging_by_taxpayer__1)
-    lodging_by_taxpayer__4 = (Option(CatalaTuple(items.fold_left(lodging_by_taxpayer__1, Money('0.00')), loc[51])))
+    lodging_by_taxpayer__4 = (Option(CatalaTuple(items.fold_left(lodging_by_taxpayer__1, Money('0.00')), loc[54])))
     if lodging_by_taxpayer__4.value is not None:
         lodging_by_taxpayer = (lodging_by_taxpayer__4.value[0])
     else:
-        raise NoValue(loc[41])
+        raise NoValue(loc[44])
     def _shared_household_expense__1(acc__6:Money, i__6:SupportItem):
         shared_household_expense__3 = (i__6.kind)
         if shared_household_expense__3.code == SupportKind.Code.General:
@@ -2440,26 +2458,26 @@ def support_test(support_test_in:SupportTestIn) -> SupportTest:
         else:
             return acc__6
     shared_household_expense__1 = Function(_shared_household_expense__1)
-    shared_household_expense__4 = (Option(CatalaTuple(items.fold_left(shared_household_expense__1, Money('0.00')), loc[52])))
+    shared_household_expense__4 = (Option(CatalaTuple(items.fold_left(shared_household_expense__1, Money('0.00')), loc[55])))
     if shared_household_expense__4.value is not None:
         shared_household_expense = (shared_household_expense__4.value[0])
     else:
-        raise NoValue(loc[42])
-    taxpayer_provided_over_half__1 = (Option(CatalaTuple(((by_taxpayer * Integer(2)) > total), loc[53])))
+        raise NoValue(loc[45])
+    taxpayer_provided_over_half__1 = (Option(CatalaTuple(((by_taxpayer * Integer(2)) > total), loc[56])))
     if taxpayer_provided_over_half__1.value is not None:
         taxpayer_provided_over_half = (taxpayer_provided_over_half__1.value[0])
     else:
-        raise NoValue(loc[43])
-    person_provided_over_half_own__1 = (Option(CatalaTuple(((by_person_self * Integer(2)) > total), loc[54])))
+        raise NoValue(loc[46])
+    person_provided_over_half_own__1 = (Option(CatalaTuple(((by_person_self * Integer(2)) > total), loc[57])))
     if person_provided_over_half_own__1.value is not None:
         person_provided_over_half_own = (person_provided_over_half_own__1.value[0])
     else:
-        raise NoValue(loc[44])
-    parents_provided_over_half__1 = (Option(CatalaTuple(((by_parents * Integer(2)) > total), loc[55])))
+        raise NoValue(loc[47])
+    parents_provided_over_half__1 = (Option(CatalaTuple(((by_parents * Integer(2)) > total), loc[58])))
     if parents_provided_over_half__1.value is not None:
         parents_provided_over_half = (parents_provided_over_half__1.value[0])
     else:
-        raise NoValue(loc[45])
+        raise NoValue(loc[48])
     return SupportTest(total = total, by_taxpayer = by_taxpayer, by_person_self = by_person_self, by_parents = by_parents, lodging_total = lodging_total, lodging_by_taxpayer = lodging_by_taxpayer, shared_household_expense = shared_household_expense, taxpayer_provided_over_half = taxpayer_provided_over_half, person_provided_over_half_own = person_provided_over_half_own, parents_provided_over_half = parents_provided_over_half)
 
 def counts_as_claimant(o:OtherTaxpayer) -> Bool:
@@ -2469,27 +2487,27 @@ def claimable_by_other_taxpayer(claimable_by_other_taxpayer_in:ClaimableByOtherT
     period = (claimable_by_other_taxpayer_in.period_in)
     person_joint_return = (claimable_by_other_taxpayer_in.person_joint_return_in)
     others = (claimable_by_other_taxpayer_in.others_in)
-    result__2 = (Option(CatalaTuple(period, loc[86])))
+    result__2 = (Option(CatalaTuple(period, loc[89])))
     if result__2.value is not None:
         result__1 = (result__2.value[0])
     else:
-        raise NoValue(loc[85])
-    result__4 = (Option(CatalaTuple(person_joint_return, loc[88])))
+        raise NoValue(loc[88])
+    result__4 = (Option(CatalaTuple(person_joint_return, loc[91])))
     if result__4.value is not None:
         result__3 = (result__4.value[0])
     else:
-        raise NoValue(loc[87])
+        raise NoValue(loc[90])
     result = (joint_return_test(JointReturnTestIn(period_in = result__1, info_in = result__3)))
     result__5 = (JointReturnTest(exception_applies = result.exception_applies, passes_qc_joint_return_test = result.passes_qc_joint_return_test, disqualified_dependent_by_joint_return = result.disqualified_dependent_by_joint_return))
     joint = (result__5)
     def _claimable__1(o:OtherTaxpayer):
         return (o.basis and counts_as_claimant(o))
     claimable__1 = Function(_claimable__1)
-    claimable__2 = (Option(CatalaTuple((joint.disqualified_dependent_by_joint_return.not_() and Bool(others.find(claimable__1).value is not None)), loc[89])))
+    claimable__2 = (Option(CatalaTuple((joint.disqualified_dependent_by_joint_return.not_() and Bool(others.find(claimable__1).value is not None)), loc[92])))
     if claimable__2.value is not None:
         claimable = (claimable__2.value[0])
     else:
-        raise NoValue(loc[84])
+        raise NoValue(loc[87])
     return ClaimableByOtherTaxpayer(claimable = claimable)
 
 def credited_side(b:NightBlock) -> ParentSide:
@@ -2522,11 +2540,11 @@ def credited_side(b:NightBlock) -> ParentSide:
 def custodial_parent_determination(custodial_parent_determination_in:CustodialParentDeterminationIn) -> CustodialParentDetermination:
     period = (custodial_parent_determination_in.period_in)
     info = (custodial_parent_determination_in.info_in)
-    result__2 = (Option(CatalaTuple(period, loc[147])))
+    result__2 = (Option(CatalaTuple(period, loc[150])))
     if result__2.value is not None:
         result__1 = (result__2.value[0])
     else:
-        raise NoValue(loc[146])
+        raise NoValue(loc[149])
     result = (statutory_parameters(StatutoryParametersIn(period_in = result__1)))
     result__3 = (StatutoryParameters(multiple_support_min_share = result.multiple_support_min_share, pre_1985_support_minimum = result.pre_1985_support_minimum, qc_general_age_limit = result.qc_general_age_limit, qc_student_age_limit = result.qc_student_age_limit, qss_max_years_after_death = result.qss_max_years_after_death))
     params = (result__3)
@@ -2543,11 +2561,11 @@ def custodial_parent_determination(custodial_parent_determination_in:CustodialPa
         else:
             return acc
     credited_nights_first__1 = Function(_credited_nights_first__1)
-    credited_nights_first__4 = (Option(CatalaTuple(info.nights.fold_left(credited_nights_first__1, Integer(0)), loc[148])))
+    credited_nights_first__4 = (Option(CatalaTuple(info.nights.fold_left(credited_nights_first__1, Integer(0)), loc[151])))
     if credited_nights_first__4.value is not None:
         credited_nights_first = (credited_nights_first__4.value[0])
     else:
-        raise NoValue(loc[139])
+        raise NoValue(loc[142])
     def _credited_nights_second__1(acc__1:Integer, b__1:NightBlock):
         credited_nights_second__3 = (credited_side(b__1))
         if credited_nights_second__3.code == ParentSide.Code.FirstParent:
@@ -2561,11 +2579,11 @@ def custodial_parent_determination(custodial_parent_determination_in:CustodialPa
         else:
             return acc__1
     credited_nights_second__1 = Function(_credited_nights_second__1)
-    credited_nights_second__4 = (Option(CatalaTuple(info.nights.fold_left(credited_nights_second__1, Integer(0)), loc[149])))
+    credited_nights_second__4 = (Option(CatalaTuple(info.nights.fold_left(credited_nights_second__1, Integer(0)), loc[152])))
     if credited_nights_second__4.value is not None:
         credited_nights_second = (credited_nights_second__4.value[0])
     else:
-        raise NoValue(loc[140])
+        raise NoValue(loc[143])
     if (credited_nights_first > credited_nights_second):
         custodial_parent__1 = (ParentSide(ParentSide.Code.FirstParent, Unit()))
     elif (credited_nights_second > credited_nights_first):
@@ -2576,46 +2594,46 @@ def custodial_parent_determination(custodial_parent_determination_in:CustodialPa
         custodial_parent__1 = (ParentSide(ParentSide.Code.SecondParent, Unit()))
     else:
         custodial_parent__1 = (ParentSide(ParentSide.Code.NeitherParent, Unit()))
-    custodial_parent__2 = (Option(CatalaTuple(custodial_parent__1, loc[150])))
+    custodial_parent__2 = (Option(CatalaTuple(custodial_parent__1, loc[153])))
     if custodial_parent__2.value is not None:
         custodial_parent = (custodial_parent__2.value[0])
     else:
-        raise NoValue(loc[141])
+        raise NoValue(loc[144])
     in_custody_over_half_year__2 = (info.emancipated_on)
     if in_custody_over_half_year__2.code == OptionalDate.Code.NoDate:
         in_custody_over_half_year__1 = (Bool(True))
     elif in_custody_over_half_year__2.code == OptionalDate.Code.OnDate:
-        in_custody_over_half_year__1 = (((in_custody_over_half_year__2.payload - period.year_start) * Integer(2)).__gt__(((period.year_end - period.year_start) + Duration((0,0,1))), loc[152]))
-    in_custody_over_half_year__3 = (Option(CatalaTuple(((info.months_in_custody_of_parents > Integer(6)) and in_custody_over_half_year__1), loc[151])))
+        in_custody_over_half_year__1 = (((in_custody_over_half_year__2.payload - period.year_start) * Integer(2)).__gt__(((period.year_end - period.year_start) + Duration((0,0,1))), loc[155]))
+    in_custody_over_half_year__3 = (Option(CatalaTuple(((info.months_in_custody_of_parents > Integer(6)) and in_custody_over_half_year__1), loc[154])))
     if in_custody_over_half_year__3.value is not None:
         in_custody_over_half_year = (in_custody_over_half_year__3.value[0])
     else:
-        raise NoValue(loc[142])
-    special_rule_applies__1 = (Option(CatalaTuple(((info.parents_divorced_or_legally_separated or info.written_separation_agreement or info.parents_lived_apart_last_6_months) and info.parents_provided_over_half_support and in_custody_over_half_year), loc[153])))
+        raise NoValue(loc[145])
+    special_rule_applies__1 = (Option(CatalaTuple(((info.parents_divorced_or_legally_separated or info.written_separation_agreement or info.parents_lived_apart_last_6_months) and info.parents_provided_over_half_support and in_custody_over_half_year), loc[156])))
     if special_rule_applies__1.value is not None:
         special_rule_applies = (special_rule_applies__1.value[0])
     else:
-        raise NoValue(loc[143])
+        raise NoValue(loc[146])
     if custodial_parent.code == ParentSide.Code.FirstParent:
         noncustodial_support__1 = (info.second_parent_support)
     elif custodial_parent.code == ParentSide.Code.SecondParent:
         noncustodial_support__1 = (info.first_parent_support)
     elif custodial_parent.code == ParentSide.Code.NeitherParent:
         noncustodial_support__1 = (Money('0.00'))
-    noncustodial_support__2 = (Option(CatalaTuple(noncustodial_support__1, loc[154])))
+    noncustodial_support__2 = (Option(CatalaTuple(noncustodial_support__1, loc[157])))
     if noncustodial_support__2.value is not None:
         noncustodial_support = (noncustodial_support__2.value[0])
     else:
-        raise NoValue(loc[144])
+        raise NoValue(loc[147])
     if custodial_parent.code == ParentSide.Code.FirstParent:
         noncustodial_may_claim_as_dependent__1 = (Bool(False))
     elif custodial_parent.code == ParentSide.Code.SecondParent:
         noncustodial_may_claim_as_dependent__1 = (Bool(False))
     elif custodial_parent.code == ParentSide.Code.NeitherParent:
         noncustodial_may_claim_as_dependent__1 = (Bool(True))
-    noncustodial_may_claim_as_dependent__2 = (Option(CatalaTuple((special_rule_applies and noncustodial_may_claim_as_dependent__1.not_() and (info.custodial_parent_released_claim or (info.pre_1985_agreement_allows_noncustodial and (noncustodial_support >= params.pre_1985_support_minimum)))), loc[155])))
+    noncustodial_may_claim_as_dependent__2 = (Option(CatalaTuple((special_rule_applies and noncustodial_may_claim_as_dependent__1.not_() and (info.custodial_parent_released_claim or (info.pre_1985_agreement_allows_noncustodial and (noncustodial_support >= params.pre_1985_support_minimum)))), loc[158])))
     if noncustodial_may_claim_as_dependent__2.value is not None:
         noncustodial_may_claim_as_dependent = (noncustodial_may_claim_as_dependent__2.value[0])
     else:
-        raise NoValue(loc[145])
+        raise NoValue(loc[148])
     return CustodialParentDetermination(credited_nights_first = credited_nights_first, credited_nights_second = credited_nights_second, custodial_parent = custodial_parent, in_custody_over_half_year = in_custody_over_half_year, special_rule_applies = special_rule_applies, noncustodial_support = noncustodial_support, noncustodial_may_claim_as_dependent = noncustodial_may_claim_as_dependent)

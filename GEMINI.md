@@ -47,8 +47,8 @@ Open-source US laws written in Catala, checked against official sources, compare
 - docs/ : published reports
 
 ## Scope and order
-- Release 1, published: federal EITC, qualifying child with tie-breakers, filing status including head of household, tax years 2025 and 2026. Income limited to wages, self-employment, unemployment, interest and dividends; anything else is refused with a reason.
-- Next: test the install from the public address, then pension and gambling income, then a new held-out set, then Release 2.
+- Release 1, published: federal EITC, qualifying child with tie-breakers, filing status including head of household, tax years 2025 and 2026. Income limited to wages, self-employment, unemployment, interest, dividends, taxable pensions and gambling winnings; anything else is refused with a reason.
+- Next: a new held-out set, then Release 2.
 - Release 2: tax core, CTC, payroll taxes; tax years 2023 and 2024 join. Release 3: one complete state without income tax.
 - Every amount and rule carries its effective dates. Every answer names its period and rules version.
 

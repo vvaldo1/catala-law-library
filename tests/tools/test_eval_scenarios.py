@@ -135,31 +135,34 @@ class EvalScenariosTest(unittest.TestCase):
                 self.assertEqual(says, any(r["is"] == "half_sibling" for r in s["household"].get("relationships", [])))
 
     def test_a_refusal_that_says_pension_income_matches(self):
-        """User decision 2026-12-22: "pension" is enough, "taxable" is not required."""
-        asked = [s for s in _load()["scenarios"] if s["category"] == "refusal" and "pension" in s["prompt"].lower()]
-        self.assertTrue(asked)
-        for s in asked:
-            with self.subTest(id=s["id"]):
-                said = {"people": {}, "determined": False, "refusals": [{"reason": "Pension income is not supported."}]}
-                self.assertEqual(score_scenario({**s, "expected": {k: v for k, v in s["expected"].items() if k != "unscorable"}}, said)["failures"], [])
+        """User decision 2026-12-22: "pension" is enough, "taxable" is not required. The held-out question still expects a refusal."""
+        s = {"id": "r", "category": "refusal", "tax_year": 2025, "expected": {"refusal_contains": "pension"}}
+        for reason in ("Pension income is not supported.", "A taxable pension is not supported."):
+            with self.subTest(reason=reason):
+                said = {"people": {}, "determined": False, "refusals": [{"reason": reason}]}
+                self.assertEqual(score_scenario(s, said)["failures"], [])
 
     def test_accepted_conditions_are_the_unmentioned_facts_that_matter(self):
         """User decision 2026-12-22. Each other outcome is $0: 26 U.S.C. § 32(c)(1)(E), § 32(c)(1)(A)(ii)(I), and in the
         grandparent questions § 32(c)(3)(D) with an income above the no-child limit."""
         def mentions(field, prompt):
-            return re.search(r"SSN" if field == "valid_ssn" else r"\b(US|U\.S\.|United States|abroad)\b", prompt)
+            return re.search(r"SSN" if field == "valid_ssn" else r"\b(US|U\.S\.|United States|abroad)(?!\w)", prompt)
         for s in _load()["scenarios"]:
             exp = s["expected"]
             units = {u: v["credit"] for u, v in exp.get("eitc", {}).items() if v.get("credit")}
             if s["category"] == "refusal" or "conditional" in exp or "missing_facts" in exp or not units:
                 self.assertNotIn("accepted_conditions", exp, s["id"])
                 continue
+            if all(p.get("valid_ssn") and p.get("months_main_home_in_united_states") == 12 for p in s["household"]["people"]):
+                self.assertNotIn("accepted_conditions", exp, s["id"])  # every SSN and home is stated: nothing is left out
+                self.assertTrue(mentions("valid_ssn", s["prompt"]) and mentions("months", s["prompt"]), s["id"])
+                continue
             with self.subTest(id=s["id"]):
                 (unit,), got = units, exp["accepted_conditions"]
                 facts = {c["fact_contains"] for c in got}
                 self.assertEqual({(c["unit"], c["if_not_credit"]) for c in got}, {(unit, 0)})
                 self.assertEqual(f"{unit}.months_main_home_in_united_states" in facts, not mentions("months", s["prompt"]))
-                self.assertIn(f"{unit}.valid_ssn", facts)  # no older question states the filer's own SSN
+                self.assertIn(f"{unit}.valid_ssn", facts)  # no other older question states the filer's own SSN
                 for fact in facts:
                     h = json.loads(json.dumps(s["household"]))
                     pid, field = fact.split(".")

@@ -13,7 +13,7 @@ import re
 from laws import COVERAGE, RULES_VERSION
 from laws.federal.definitions import evaluate_definitions
 from laws.federal.eitc import evaluate_eitc
-from laws.household import INCOME_TYPES, HouseholdError
+from laws.household import DISABILITY_PENSION, INCOME_TYPES, HouseholdError
 
 from . import unstated
 from .input_check import FIX_INPUT, NO_RESULT, household_errors, missing_argument, unknown_fact_example
@@ -46,6 +46,8 @@ _BOOL_MARITAL_FIELDS = {
     "same_household_as_spouse_at_year_end": "26 U.S.C. § 32(d)(2)(B)(iii)(II)",
 }
 
+_PENSION_FIELDS = ("taxable_pension", DISABILITY_PENSION)
+
 _BOOL_RETURN_FIELDS = {
     "form_8862_attached": "26 U.S.C. § 32(k)(2)",
 }
@@ -71,7 +73,10 @@ _DEFINITIONS_FACTS = [
      "description": "Citizenship and residency status of potential dependents."},
     {"fact": "people[].income", "required": False, "default": {},
      "legal_test": "26 U.S.C. § 152(d)(1)(B), § 61, § 62",
-     "description": "Income by type (Release 1: wages, self_employment, unemployment, taxable_interest, tax_exempt_interest, dividends)."},
+     "description": f"Income by type (Release 1: {', '.join(INCOME_TYPES)})."},
+    {"fact": "people[].total_pension", "required": False, "default": None,
+     "legal_test": "26 U.S.C. § 72(b), § 402(a)",
+     "description": "All pension and annuity payments, when the taxable part (income.taxable_pension) is not known; it is then a missing fact."},
     {"fact": "people[].self_employment_gross_income", "required": False, "default": "income.self_employment",
      "legal_test": "26 U.S.C. § 152(d)(1)(B)",
      "description": "Gross business income for gross income rules."},
@@ -178,6 +183,11 @@ def coverage() -> dict:
                     "26 U.S.C. § 1401",
                     "26 U.S.C. § 1402",
                     "26 U.S.C. § 164(f)",
+                    "26 U.S.C. § 61",
+                    "26 U.S.C. § 62",
+                    "26 U.S.C. § 72",
+                    "26 U.S.C. § 165(d)",
+                    "26 U.S.C. § 402(a)",
                 ],
                 "income_types": list(INCOME_TYPES),
                 "last_verified": LAST_VERIFIED_DATE,
@@ -403,6 +413,7 @@ def _unsupported_unknown(raw_fact: str) -> str:
     return (
         f"unsupported unknown_facts entry {raw_fact!r}; expected \"<person_id>.<field>\" with field one of {fields}; "
         f"\"<person_id>.marital.<field>\" ({', '.join(_BOOL_MARITAL_FIELDS)}); "
+        f"\"<person_id>.income.<field>\" ({', '.join(_PENSION_FIELDS)}); "
         f"\"<person_id>.tax_return.<field>\" ({', '.join([*_BOOL_RETURN_FIELDS, 'claims_as_qualifying_child'])}); "
         "or \"<id>.living_together.<id>.months\" / \".nights\""
     )
@@ -449,6 +460,11 @@ def _extract_unknowns(hh: dict, unknown_facts: list[str] | None) -> tuple[list[d
             "values": [7, 6],
         })
 
+    def unknown_pension(person: dict, field: str) -> None:
+        person.setdefault("income", {}).pop(field, None)
+        if field == "taxable_pension":  # with no total either, any amount is possible
+            person.setdefault("total_pension", unstated._PROBE_WAGES[1])
+
     # 1. Inline nulls
     for p in hh.get("people", []) if isinstance(hh.get("people"), list) else []:
         if not isinstance(p, dict) or not isinstance(p.get("id"), str):
@@ -472,6 +488,9 @@ def _extract_unknowns(hh: dict, unknown_facts: list[str] | None) -> tuple[list[d
                 "placeholder": 12,
                 "values": [7, 6],
             })
+        for field in _PENSION_FIELDS:
+            if field in p.get("income", {}) and p["income"][field] is None:
+                unknown_pension(p, field)
         marital = p.get("marital")
         if isinstance(marital, dict):
             if "lived_apart_from_spouse_last_6_months" in marital and marital["lived_apart_from_spouse_last_6_months"] is None:
@@ -528,6 +547,12 @@ def _extract_unknowns(hh: dict, unknown_facts: list[str] | None) -> tuple[list[d
                     })
             else:
                 refusals.append({"reason": _unsupported_unknown(raw_fact)})
+        elif len(parts) == 3 and parts[1] == "income" and parts[2] in _PENSION_FIELDS:
+            person = _find_person(hh, parts[0])
+            if person is None:
+                refusals.append({"reason": f"unknown person {parts[0]!r} in unknown_facts entry {raw_fact!r}"})
+                continue
+            unknown_pension(person, parts[2])
         elif len(parts) == 3 and parts[1] in ("marital", "tax_return"):
             pid, section, field = parts
             person = _find_person(hh, pid)
@@ -578,6 +603,15 @@ def _has_investment_income(hh: dict) -> bool:
     )
 
 
+def _income_cites(hh: dict) -> list[str]:
+    """The sections that decide how pension and gambling income counts, if there is any."""
+    def has(*kinds):
+        return any(p.get("income", {}).get(k) for p in hh.get("people", []) for k in kinds)
+    pension, gambling = has(*_PENSION_FIELDS), has("gambling_winnings")
+    return [cite for cite, used in (("26 U.S.C. § 61", pension or gambling), ("26 U.S.C. § 72", pension),
+                                    ("26 U.S.C. § 165(d)", gambling)) if used]
+
+
 def _has_separated_spouse(hh: dict) -> bool:
     return any(
         p.get("marital", {}).get("married_at_year_end")
@@ -613,6 +647,7 @@ def _format_programs(raw: dict, req_programs: list[str], hh: dict, period: int) 
             def_cites.append("Treas. Reg. § 1.152-4")
         if _has_self_employment(hh):
             def_cites.extend(["26 U.S.C. § 1401", "26 U.S.C. § 1402", "26 U.S.C. § 164(f)"])
+        def_cites += _income_cites(hh)
         citations.update(def_cites)
         taxpayers = {}
         for uid, t in defs.get("taxpayers", {}).items():
@@ -641,6 +676,7 @@ def _format_programs(raw: dict, req_programs: list[str], hh: dict, period: int) 
             eitc_cites.append(_REV_PROC_EITC[period])
         if _has_self_employment(hh):
             eitc_cites.extend(["26 U.S.C. § 1401", "26 U.S.C. § 1402", "26 U.S.C. § 164(f)"])
+        eitc_cites += _income_cites(hh)
         if _has_investment_income(hh):
             eitc_cites.append("26 U.S.C. § 32(i)")
         if _has_separated_spouse(hh):
@@ -929,6 +965,16 @@ def _mask_changed_fields(programs: dict, branch_entry: dict) -> None:
                     claim_out[key] = None
 
 
+def _blank_unknown_income(programs: dict, hh: dict, open_parts: list[str], open_kinds: set[str]) -> None:
+    """State no AGI for a return with an unknown taxable pension, and no earned income while the kind of pension is open."""
+    for uid, unit in programs.get("eitc", {}).get("units", {}).items():
+        filers = {uid, _find_person(hh, uid)["tax_return"].get("joint_with")}
+        if filers & set(open_parts):
+            unit.update(agi=None, table_amount_at_agi=None)
+        if filers & open_kinds:
+            unit.update(earned_income=None, table_amount_at_earned_income=None)
+
+
 def _mask_all(programs: dict) -> None:
     """Too many combinations to try: no answer that depends on the household is given."""
     for unit in programs.get("eitc", {}).get("units", {}).values():
@@ -1008,6 +1054,15 @@ def calculate(
     except HouseholdError as e:  # a rule input_check does not know: one error at a time
         out["refusals"].append({"path": "household", "reason": str(e), "example": None})
         return _no_result(out, "input_error")
+
+    open_parts = [m["fact"].split(".")[0] for m in raw["missing_facts"] if m["fact"].endswith(".income.taxable_pension")]
+    if open_parts:  # 0 stands in until taxable_parts() has tried every kind of answer
+        for pid in open_parts:
+            _find_person(hh, pid).setdefault("income", {})["taxable_pension"] = 0
+            for p in hh["people"]:  # a stated AGI can only be checked once the taxable part is known
+                if pid in (p["id"], (p.get("tax_return") or {}).get("joint_with")):
+                    p.pop("agi", None)
+        raw = _eval_programs(hh, req_programs, period)
 
     custody_notes: list[dict] = []
     if not raw["refusals"] and hh.get("custody"):
@@ -1173,14 +1228,42 @@ def calculate(
                 entry["note"] = "Alone it changes nothing, but together with the other unknown facts it does: see the first entry."
         missing_entries.insert(0, joint)
 
+    if open_parts:
+        def probe(h):
+            result = _eval_programs(h, req_programs, period)
+            evaluate = lambda x: _eval_programs(x, req_programs, period)  # noqa: E731
+            return outcome(h)[0], [unstated.conditions(h, result, evaluate), unstated.claims_to_confirm(h, result, evaluate, True)]
+        others = [m for m in missing_entries if not m["fact"].endswith(".support_received")]
+        part_entries, part_results = unstated.taxable_parts(hh, open_parts, bool(others), probe)
+        if part_entries:
+            determined = False
+            if part_results is None:
+                _mask_all(formatted)
+            else:
+                _mask_changed_fields(formatted, {"changes_answer": True, "branches": [{"result": r} for r in part_results]})
+            for entry in others:
+                entry.update(changes_answer=None, branches=[], note="Its outcomes depend on the taxable part of the pension: add that first.")
+            missing_entries[:0] = part_entries
+        else:
+            settled += [{"fact": f"{pid}.income.taxable_pension", "read_as": "not given; no taxable part changes this result",
+                         "legal_test": unstated.TAXABLE_PART, "can_change": []} for pid in open_parts]
     settled += [{"fact": g.fact, "read_as": "none", "legal_test": g.legal_test, "can_change": []} for g in settled_gaps]
     reported = {m["fact"] for m in missing_entries} | combined
+    open_kinds = {p["id"] for p in hh["people"] if DISABILITY_PENSION not in p.get("income", {})
+                  and (p["id"] in open_parts or f"{p['id']}.income.{DISABILITY_PENSION}" in combined)}
+    masked |= {(pid, DISABILITY_PENSION, None) for pid in open_kinds}
+    _blank_unknown_income(formatted, hh, open_parts, open_kinds)
     readings = [a for a in unstated.readings(hh, raw, lambda h: _eval_programs(h, req_programs, period))
                 if a["fact"] not in reported and a["fact"] not in {u["fact"] for u in explicit_unknowns}]
     unknown = {u["fact"] for u in explicit_unknowns}
     open_values = [m for g in [*open_gaps, *marked, *native, *spouse_gaps] for _, m in g.values]
     entered = unstated.entered_as_given(hh, unknown, open_values, lambda h: _eval_programs(h, req_programs, period))
     out["facts_used"] = unstated.facts_used(hh, unknown, age_of, entered)
+    totals = [f"{pid}: total_pension {_find_person(household, pid)['total_pension']}, taxable part not given" for pid in open_parts
+              if "total_pension" in _find_person(household, pid)]
+    if totals:
+        counted = out["facts_used"]["income_counted"]
+        out["facts_used"]["income_counted"] = ([] if counted == "none" else counted) + totals
     out["programs"] = formatted
     out["citations"] = citations
     out["status"] = "calculated"

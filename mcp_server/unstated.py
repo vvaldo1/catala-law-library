@@ -8,6 +8,8 @@ import math
 import json
 from typing import NamedTuple
 
+from laws.household import DISABILITY_PENSION, TAXABLE_PART
+
 MAX_COMBINATIONS = 200
 MAX_BRANCHES = 10
 _COUNT = {2: "two", 3: "three", 4: "four"}
@@ -119,6 +121,52 @@ def _other_adult_gap(hh, p, claimed):
                                                      "claims_as_qualifying_child": "<list of ids; [] if none>"}}]})
 
 
+_PENSION_KIND = "26 U.S.C. § 32(c)(2)(A)(i), (B)(ii); Pub. 596, Disability Benefits"
+
+
+def _pension_kind_gap(p):
+    """Whether a taxable pension is disability pay before minimum retirement age, which is earned income."""
+    pid, amount = p["id"], p["income"]["taxable_pension"]
+    fact = f"{pid}.income.{DISABILITY_PENSION}"
+    return Gap(fact, _PENSION_KIND,
+               [({fact: 0}, _set(pid, "income", {DISABILITY_PENSION: 0})),
+                ({fact: amount, f"{pid}.income.taxable_pension": 0}, _set(pid, "income", {DISABILITY_PENSION: amount, "taxable_pension": 0}))],
+               {"people": [{"id": pid, "income": {"taxable_pension": "<amount>", DISABILITY_PENSION: "<amount; 0 if none>"}}]})
+
+
+def taxable_parts(hh, open_ids, others_open, probe):
+    """(entries for missing_facts, results to mask by or None for all) for pensions of which only the total was given.
+
+    probe(household) -> (result, what else the answer says). No entry: no taxable part, of either kind, changes the answer.
+    """
+    choices = []
+    for pid in open_ids:
+        p = _person(hh, pid)
+        kinds = ["taxable_pension"] + ([DISABILITY_PENSION] if DISABILITY_PENSION not in p["income"] else [])
+        amounts = sorted({0, min(_PROBE_WAGES[0], p["total_pension"]), p["total_pension"] / 2, p["total_pension"]})
+        choices.append([_set(pid, "income", {k: a}) for k in kinds for a in amounts])
+    results = None
+    if not others_open and math.prod(map(len, choices)) <= MAX_COMBINATIONS:
+        found = [probe(_apply(hh, combo)) for combo in itertools.product(*choices)]
+        if all(f == found[0] for f in found):
+            return [], []
+        results = [result for result, _ in found]
+    entries = []
+    for pid in open_ids:
+        kind = DISABILITY_PENSION not in _person(hh, pid)["income"]
+        facts = [f"{pid}.income.taxable_pension", *([f"{pid}.income.{DISABILITY_PENSION}"] if kind else [])]
+        entries.append({
+            "fact": " and ".join(facts), "legal_test": TAXABLE_PART + (f"; {_PENSION_KIND}" if kind else ""),
+            "changes_answer": True, "branches": [],
+            "note": f"The taxable part of {pid}'s pension was not given. What the retiree paid in comes back untaxed, so never assume "
+                    "that all or none of it is taxable. Ask for the taxable amount on Form 1099-R"
+                    + (", and whether it is disability pay before the employer's minimum retirement age." if kind else "."),
+            "how_to_supply": {"example": [{"people": [{"id": pid, "income": {
+                "taxable_pension": "<amount>", **({DISABILITY_PENSION: "<amount; 0 if none>"} if kind else {})}}]}]},
+        })
+    return entries, results
+
+
 def gaps(hh, period, age_of):
     """Facts the caller's own entries call for but leave out."""
     out = []
@@ -160,6 +208,9 @@ def gaps(hh, period, age_of):
             if possible_child and wanted and field not in p:
                 out.append(Gap(f"{pid}.{field}", cite, [({f"{pid}.{field}": v}, _set(pid, None, {field: v})) for v in (True, False)],
                                {"people": [{"id": pid, field: "<true or false>"}]}))
+        income = p.get("income", {})
+        if income.get("taxable_pension") and DISABILITY_PENSION not in income:
+            out.append(_pension_kind_gap(p))
         if age >= 18 and pid not in claimed and not any(pid in m for m in units.values()):
             out += filter(None, [_other_adult_gap(hh, p, claimed)])
         marital = p.get("marital") or {}

@@ -5,7 +5,7 @@ Field lists and allowed values come from laws.household. No numbers or ids from 
 
 from __future__ import annotations
 
-from laws.household import INCOME_TYPES, PARTIES, RELATIONSHIPS, SUPPORT_KINDS
+from laws.household import DISABILITY_PENSION, INCOME_TYPES, PARTIES, RELATIONSHIPS, SUPPORT_KINDS
 
 
 class PersonId(dict):
@@ -59,8 +59,17 @@ def _enum(values):
 
 _UNKNOWN = "null if the user says it is unknown or leaves it open"
 
+_INCOME_NOTES = {
+    "self_employment": "Net profit.",
+    "taxable_pension": "Taxable part of pensions and annuities, not of an IRA. If that part is unknown, leave it out and give "
+                       f"total_pension on the person. Always say with {DISABILITY_PENSION} if it is disability pay.",
+    DISABILITY_PENSION: "Taxable disability retirement pay from an employer's plan, before the employer's minimum retirement age: "
+                        "earned income, kept out of taxable_pension. 0 if the user says the pension is not that; null if unknown.",
+    "gambling_winnings": "Winnings in full, lotteries too; losses are never subtracted. A gambling business is self_employment.",
+}
 INCOME = _obj(
-    {k: _amount("Net profit." if k == "self_employment" else "Dollars for the tax year.") for k in INCOME_TYPES},
+    {k: _null(_amount(_INCOME_NOTES[k])) if "pension" in k else _amount(_INCOME_NOTES.get(k, "Dollars for the tax year."))
+     for k in INCOME_TYPES},
     description=(
         "Amount per income type. Also give any income type not listed here, under its own name: "
         "it is refused with a reason, never ignored. On a joint return both spouses need an entry. If only a couple's "
@@ -153,6 +162,8 @@ PERSON = _obj(
         "agi": {"type": "number", "description": "Adjusted gross income, only if the user states it."},
         "social_security_wages": _amount("W-2 box 3. Default income.wages."),
         "self_employment_gross_income": _amount("Default income.self_employment."),
+        "total_pension": _amount("All pension and annuity payments. Their taxable part goes in income.taxable_pension: asked for if it "
+                                 "can change the answer, never assumed."),
         "sheltered_workshop_income": _amount(),
         "support_received": _arr(SUPPORT, "Support this person received, by provider."),
         "agency_determinations": AGENCY,

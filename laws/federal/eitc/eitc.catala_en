@@ -37,6 +37,9 @@ declaration structure EitcPerson:
   data taxable_interest content money
   data tax_exempt_interest content money
   data dividends content money
+  data taxable_pension content money
+  data disability_pension_before_minimum_retirement_age content money
+  data gambling_winnings content money
 
 declaration structure EitcChild:
   data valid_ssn content boolean
@@ -323,23 +326,33 @@ scope Eitc:
   definition params.joint_return equals info.joint_return
 
   # 26 U.S.C. § 32(c)(2)(A)(i)-(ii), § 164(f); 2025 Form 1040 instructions, EIC
-  # Worksheet B, line 1e; on a joint return the spouses' amounts are combined
+  # Worksheet B, line 1e; on a joint return the spouses' amounts are combined.
+  # § 32(c)(2)(B)(ii), 26 CFR § 1.32-2(c)(2): a pension or annuity is not earned income. Taxable disability retirement
+  # pay before the employer's minimum retirement age is, as employee compensation (Pub. 596 (2025) and (2026), p. 9;
+  # 2025 Form 1040 instructions, p. 25, line 1h). Gambling winnings are not in § 32(c)(2)(A)
   definition earned_income equals
     info.taxpayer.wages + info.taxpayer.self_employment - info.taxpayer.self_employment_tax_deduction
+    + info.taxpayer.disability_pension_before_minimum_retirement_age
     + (if info.joint_return then
          info.spouse.wages + info.spouse.self_employment - info.spouse.self_employment_tax_deduction
+         + info.spouse.disability_pension_before_minimum_retirement_age
        else $0)
 
-  # 26 U.S.C. § 62(a)(1), § 164(f)(2)
+  # 26 U.S.C. § 62(a)(1), § 164(f)(2); § 61(a)(8), (10), § 72(a)-(b), § 402(a): the taxable part of a pension or annuity;
+  # § 61(a), § 62(a), § 165(d): gambling winnings in full, no losses (2025 Form 1040 instructions, pp. 28, 91)
   definition agi equals
     info.taxpayer.wages + info.taxpayer.self_employment - info.taxpayer.self_employment_tax_deduction
     + info.taxpayer.unemployment + info.taxpayer.taxable_interest + info.taxpayer.dividends
+    + info.taxpayer.taxable_pension + info.taxpayer.disability_pension_before_minimum_retirement_age
+    + info.taxpayer.gambling_winnings
     + (if info.joint_return then
          info.spouse.wages + info.spouse.self_employment - info.spouse.self_employment_tax_deduction
          + info.spouse.unemployment + info.spouse.taxable_interest + info.spouse.dividends
+         + info.spouse.taxable_pension + info.spouse.disability_pension_before_minimum_retirement_age
+         + info.spouse.gambling_winnings
        else $0)
 
-  # 26 U.S.C. § 32(i)(2)(A)-(B)
+  # 26 U.S.C. § 32(i)(2)(A)-(B); § 32(i)(2) lists neither pensions nor gambling winnings
   definition disqualified_income equals
     info.taxpayer.taxable_interest + info.taxpayer.tax_exempt_interest + info.taxpayer.dividends
     + (if info.joint_return then

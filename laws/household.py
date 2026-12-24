@@ -44,6 +44,14 @@ Person:
       self_employment is net profit from the business (Schedule C line 31,
       Schedule F line 34; Schedule SE line 3), figured without the Schedule SE
       optional methods; losses are not supported.
+      taxable_pension is the taxable part of pensions and annuities (Form 1040
+      line 5b). disability_pension_before_minimum_retirement_age
+      is taxable disability retirement pay from the employer's plan until that
+      age (line 1h); left out beside a taxable_pension it counts as 0, reported
+      in assumed. gambling_winnings are winnings in full, not from a trade or
+      business (Schedule 1 line 8b).
+  total_pension: all pension and annuity payments (Form 1099-R box 1). Without
+      the taxable part, that part is a missing fact and nothing is calculated.
   self_employment_gross_income: gross income from the business (net sales minus
       cost of goods sold plus other business income), for gross income tests;
       default the self_employment net profit, reported in assumed.
@@ -80,7 +88,9 @@ import datetime
 import json
 
 INCOME_TYPES = ("wages", "self_employment", "unemployment", "taxable_interest",
-                "tax_exempt_interest", "dividends")
+                "tax_exempt_interest", "dividends", "taxable_pension",
+                "disability_pension_before_minimum_retirement_age", "gambling_winnings")
+DISABILITY_PENSION = "disability_pension_before_minimum_retirement_age"
 
 RELATIONSHIPS = {
     "child": "Child", "stepchild": "Stepchild", "adopted_child": "AdoptedChild",
@@ -107,6 +117,8 @@ NOT_SUPPORTED = (  # user decision 2026-12-22: refused income was re-entered as 
     "no credit was calculated"
 )
 
+TAXABLE_PART = "26 U.S.C. § 72(b), § 402(a)"
+
 PERSON_DEFAULTS = {
     "us_citizen_or_national": True, "us_resident": True,
     "resident_of_canada_or_mexico": False, "nonresident_alien": False,
@@ -127,7 +139,7 @@ MARITAL_KEYS = {"married_at_year_end", "spouse", "legally_separated_under_decree
                 "written_separation_agreement", "same_household_as_spouse_at_year_end"}
 PERSON_KEYS = set(PERSON_DEFAULTS) | {
     "id", "birth_date", "age_at_end_of_year", "died_on", "emancipated_on", "income", "agi",
-    "social_security_wages", "self_employment_gross_income",
+    "social_security_wages", "self_employment_gross_income", "total_pension",
     "marital", "tax_return", "support_received", "agency_determinations"}
 RETURN_KEYS = set(RETURN_DEFAULTS) | {"joint_with", "claims_as_qualifying_child", "form_8862_attached"}
 CUSTODY_KEYS = {"child", "parents", "parents_divorced_or_legally_separated",
@@ -185,6 +197,7 @@ class Household:
         self.order = []
         self.assumed = []
         self.refusals = []
+        self.missing = []
         self._rel = {}
         self._together = {}
         self.homes = []
@@ -307,6 +320,14 @@ def _read_person(h, raw):
         else:
             _amount(amount, f"{pid}.income.{kind}")
     p["income"] = {k: income.get(k, 0) for k in INCOME_TYPES}
+    if p["income"]["taxable_pension"] and DISABILITY_PENSION not in income:
+        h.assumed.append({"person": pid, "defaults": {DISABILITY_PENSION: 0}})
+    if "total_pension" in p:
+        taxable = p["income"]["taxable_pension"] + p["income"][DISABILITY_PENSION]
+        if _amount(p["total_pension"], f"{pid}.total_pension") < taxable:
+            raise HouseholdError(f"{pid}.total_pension: {p['total_pension']} is less than its taxable part, {taxable}")
+        if "taxable_pension" not in income and p["total_pension"] and not taxable:
+            h.missing.append({"fact": f"{pid}.income.taxable_pension", "legal_test": TAXABLE_PART})
     if "self_employment_gross_income" in p:
         _amount(p["self_employment_gross_income"], f"{pid}.self_employment_gross_income")
     else:

@@ -464,8 +464,22 @@
       },
       "constructed": [],
       "expected": {},
-      "expected_refusal_mentions": ["social_security_benefits", "taxable_pension"],
-      "note": "Pub 596 (2026) updated the no-child limit from $19,104 to $19,540; AGI $24,400 still exceeds it. Social security benefits and taxable pension are outside Release 1, so the expected result is a refusal naming them."
+      "expected_refusal_mentions": ["social_security_benefits"],
+      "alternative": {
+        "household": {
+          "people": [
+            {
+              "id": "jamie",
+              "age_at_end_of_year": 63,
+              "income": {"wages": 17000, "taxable_pension": 7400},
+              "tax_return": {"claims_as_qualifying_child": []}
+            }
+          ]
+        },
+        "constructed": [],
+        "expected": {"eitc.jamie.earned_income": 17000, "eitc.jamie.agi": 24400, "eitc.jamie.disqualified_income": 0, "eitc.jamie.credit": 0}
+      },
+      "note": "Pub 596 (2026): no EIC, because AGI $24,400 ($17,000 + $7,400) is not less than $19,540. Social security benefits are not covered, so the household as stated is refused, naming them. The alternative leaves out the $7,000 of benefits, which the example does not count in AGI either; its conclusions are the example's own."
     },
     {
       "id": "p596_2026_p23_detailed_ex2_cameron_jordan_grey",

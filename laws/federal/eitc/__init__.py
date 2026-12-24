@@ -64,7 +64,10 @@ def _person(p, tax_year):
         self_employment_tax_deduction=se_deduction,
         unemployment=_money(inc["unemployment"]),
         taxable_interest=_money(inc["taxable_interest"]),
-        tax_exempt_interest=_money(inc["tax_exempt_interest"]), dividends=_money(inc["dividends"]))
+        tax_exempt_interest=_money(inc["tax_exempt_interest"]), dividends=_money(inc["dividends"]),
+        taxable_pension=_money(inc["taxable_pension"]),
+        disability_pension_before_minimum_retirement_age=_money(inc["disability_pension_before_minimum_retirement_age"]),
+        gambling_winnings=_money(inc["gambling_winnings"]))
 
 
 def evaluate_eitc(household: dict, tax_year: int) -> dict:
@@ -84,7 +87,7 @@ def evaluate_eitc(household: dict, tax_year: int) -> dict:
     if not bool(C.eitc_coverage(C.EitcCoverageIn(period_in=period)).year_supported):
         out["refusals"].append({"reason": f"tax year {tax_year} is outside the years the EITC rules cover "
                                           f"({', '.join(map(str, COVERAGE['eitc']))}) in rules version {RULES_VERSION}"})
-    if out["refusals"]:
+    if out["refusals"] or "taxpayers" not in d:
         return out
     try:
         out["eitc"] = {unit: _unit(h, d, period, unit, out) for unit in d["taxpayers"]}

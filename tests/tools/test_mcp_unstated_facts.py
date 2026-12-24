@@ -741,7 +741,7 @@ class UnsupportedIncomeTest(unittest.TestCase):
     """User decision 2026-12-22: refused income is never relabelled or dropped, and the user is told."""
 
     def test_refused_income_says_not_to_relabel_or_drop_it(self):
-        by_type = _home(filer={"income": {"wages": 15000, "pension": 2000}})
+        by_type = _home(filer={"income": {"wages": 15000, "alimony": 2000}})
         by_agi = _home(filer={"agi": 17000})
         for label, h in (("type", by_type), ("agi", by_agi)):
             with self.subTest(label=label):
