@@ -158,7 +158,7 @@ class NotRunError(RuntimeError):
 
 
 class StopRunError(NotRunError):
-    """Usage limit, daily quota or rejected key: every later call would fail too, so the run stops."""
+    """Usage limit, daily quota, no credit left (HTTP 402) or rejected key: every later call would fail too, so the run stops."""
 
 
 class ResponseFormatError(ValueError):
@@ -368,7 +368,7 @@ def _claude_stream(stdout: str, servers: list[str]) -> str:
     cached = used.get("cache_read_input_tokens", 0)
     log_answer(None, used.get("input_tokens", 0) + used.get("cache_creation_input_tokens", 0) + cached, cached,
                used.get("output_tokens", 0), requests=result.get("num_turns", 0))
-    if result.get("is_error") and result.get("api_error_status") == 429:
+    if result.get("is_error") and result.get("api_error_status") in (402, 429):
         raise StopRunError(f"claude-cli usage limit: {result.get('result')}")
     if result.get("subtype") == "error_max_turns":
         raise RuntimeError(f"claude-cli tool-calling loop exceeded {MAX_TOOL_TURNS} turns")
@@ -543,7 +543,7 @@ def _gemini_post(api_key: str, model: str, payload: dict[str, Any], timeout: int
             return data
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
-            if exc.code in (401, 403) or "API_KEY_INVALID" in detail or (exc.code == 429 and "PerDay" in detail):
+            if exc.code in (401, 402, 403) or "API_KEY_INVALID" in detail or (exc.code == 429 and "PerDay" in detail):
                 raise StopRunError(f"Gemini API HTTP {exc.code}: {detail}") from exc
             if exc.code not in (429, 503):
                 raise RuntimeError(f"Gemini API HTTP {exc.code}: {detail}") from exc

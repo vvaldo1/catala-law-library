@@ -270,6 +270,12 @@ class ClaudeCliNotRunTest(unittest.TestCase):
             parsed, _ = run_eval.call_claude_cli("alone", self.SCENARIOS[0], model="m")
         self.assertEqual(parsed, json.loads(ANSWER["result"]))
 
+    def test_http_402_stops_the_run(self):
+        bad = {"is_error": True, "api_error_status": 402, "result": "API Error: 402"}
+        with tempfile.TemporaryDirectory() as tmp:
+            scores, _, calls = self._run(Path(tmp) / "run.jsonl", ["alone"], [(1, _claude_events(result=bad))])
+        self.assertEqual((calls, scores["alone"]["not_run"]), (1, ["s1", "s2", "s3"]))
+
     def test_other_cli_errors_stay_crashes_and_do_not_stop_the_run(self):
         bad = {"is_error": True, "api_error_status": 400, "result": "API Error: 400"}
         with tempfile.TemporaryDirectory() as tmp:
@@ -1037,6 +1043,7 @@ class RetryAndToolCallTest(unittest.TestCase):
             "unauthenticated": _http_error(401, b"{}"),
             "forbidden": _http_error(403, b"{}"),
             "daily quota": _http_error(429, daily),
+            "prepaid credit used up": _http_error(402, b'{"error": {"code": 402, "status": "RESOURCE_EXHAUSTED"}}'),
         }
         for label, exc in cases.items():
             with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
@@ -1066,6 +1073,29 @@ class RetryAndToolCallTest(unittest.TestCase):
             )
         self.assertEqual(calls, ["s1"])
         self.assertEqual(scores["catala_mcp"]["not_run"], ["s1", "s2"])
+
+    def test_http_402_stops_every_arm_and_records_the_rest_as_not_run(self):
+        """User decision 2026-12-23. The tool arms raise it inside the MCP client, so wrapped in exception groups."""
+        for first in run_eval.ARMS:
+            arms = [first, *(a for a in run_eval.ARMS if a != first)]
+            calls = []
+
+            def call(arm, sc):
+                calls.append((arm, sc["id"]))
+                try:
+                    run_eval._gemini_post("fake-test-key-123", "m", {}, 5)
+                except run_eval.StopRunError as exc:
+                    raise exc if arm == "alone" else ExceptionGroup("client", [ExceptionGroup("task", [exc])])
+
+            with self.subTest(first=first), tempfile.TemporaryDirectory() as tmp, mock.patch("builtins.print"), \
+                    mock.patch("eval.run_eval.urllib.request.urlopen", side_effect=_http_error(402, b"{}")) as http, \
+                    mock.patch("eval.run_eval.time.sleep"):
+                scores = run_eval.run_live_with_checkpoint(
+                    arms=arms, scenarios=[SC, {**SC, "id": "s2"}], checkpoint_path=Path(tmp) / "run.jsonl",
+                    call_fn=call, backend="gemini-api", model="m")
+                self.assertEqual((calls, http.call_count), ([(first, "s1")], 1))
+                for arm in arms:
+                    self.assertEqual((scores[arm]["not_run"], scores[arm]["total"], scores[arm]["reasons"]), (["s1", "s2"], 0, {}))
 
     def test_error_text_never_holds_the_key(self):
         with mock.patch.dict("os.environ", {"GEMINI_API_KEY": "fake-test-key-123"}):
