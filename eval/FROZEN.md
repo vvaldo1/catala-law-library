@@ -348,6 +348,24 @@ missing fact, and the scorer had to find it there.
 All 979 stored practice rows re-scored: **no row changes**. They were answered without the field, so they are no test of the new prompt. No model
 has been run with it.
 
+## PolicyEngine tool: pension, disability pay and gambling (user decision 2026-12-23)
+
+Reason: fairness. Our tool describes these three incomes since rules 1.7.0; the PolicyEngine tool accepted them only for a model that knew
+PolicyEngine's own names, and two ways of entering them were left out of the credit without a word.
+
+- Schema: `taxable_private_pension_income`, `taxable_public_pension_income`, `disability_benefits`,
+  `disability_benefits_before_minimum_retirement_age` and `gambling_winnings`, described like ours.
+- PolicyEngine counts disability pay as earnings only if it stands in both disability fields, and it doesn't count a pension, interest or
+  retirement distribution entered as a total. The tool now says so in `not_final`, on top of the result, as our tool does.
+- An unknown income name is answered with the described field that fits ("annuity", "lottery_winnings", "disability_pension").
+- Docstring: for an unknown amount, call with several values, because the credit can be lowest or highest in between.
+- PolicyEngine gets the input as it was given and its results are returned unchanged. `eval/pe_mcp_integration_check.py` compares them with a
+  direct simulation for all four incomes.
+
+Both comparisons with PolicyEngine 2.239.12 were rerun on rules 1.8.0: every one of the 241 and 402 results is the same as before.
+What stays different, because it is what the tools are: ours works out a range, asks for missing facts and names conditions; PolicyEngine
+computes one case per call, supports more income types, and doesn't round to the EIC Table.
+
 ## What the hashes cover
 
 Not covered: the user prompt template, the parameter schemas of coverage and
@@ -362,7 +380,7 @@ required_facts, tool outputs and error messages.
 | mcp_server/server.py tool calculate docstring | `4740c70e400ec2504691e77b74aa449def14cbe618bcd3235e9f893349cb633f` |
 | mcp_server/server.py tool coverage docstring | `d48a0804d4e1c62d990c8eef5912284347e30192cdde06bf96e8be0d062fc9d6` |
 | mcp_server/server.py tool required_facts docstring | `d1e220dda26f0342c83fd47ece53fbec9b8539994a069f2180f5fe9eb388c5a7` |
-| eval/pe_mcp_server.py tool calculate docstring | `960635f3e419eb0d8d4fb5d41ee28dc802a2bd699380b437dcdcdef33085055a` |
+| eval/pe_mcp_server.py tool calculate docstring | `7d21c400f67984d5b46d733d1c5a5b6d075fd142767775ea5b9fbf8a75f9386a` |
 | mcp_server/schema.py calculate input schema | `0cb461b273ded6533f161e1b74c9f0950431c956ae6ceff69ddef0d800674807` |
-| eval/pe_mcp_server.py calculate input schema | `dd372a291d62feb50bf2edcd76fffd2f9f4f00804596c73dea7239af08d15c99` |
+| eval/pe_mcp_server.py calculate input schema | `fff51a87d0c5e331b669ed6b4f3382b5164493405dafcde71f7ea5cea46af446` |
 | eval/scenarios/heldout/scenarios.json | `1e44fa1c2f89622c344035051fbc7667f4271577fbb30632337afdc5812dd595` |

@@ -48,6 +48,21 @@ async def _run() -> None:
         assert out["results"]["eitc"] == [3400.0], out
         assert out["results"]["filing_status"] == ["HEAD_OF_HOUSEHOLD"], out
 
+        # The described inputs reach PolicyEngine unchanged: the tool's results are those of a direct simulation.
+        from policyengine_us import Simulation
+
+        for income in ({"taxable_private_pension_income": 12000}, {"taxable_public_pension_income": 12000}, {"gambling_winnings": 12000},
+                       {"disability_benefits": 5000, "disability_benefits_before_minimum_retirement_age": 5000}):
+            people = {"p": {"age": 50, "employment_income": 9000, **income}, "c": {"age": 8, "is_tax_unit_dependent": True}}
+            out = _payload(await client.call_tool("calculate", {"year": 2026, "situation": {
+                "people": [{"id": i, **p} for i, p in people.items()], "tax_units": [{"members": list(people)}]}}))
+            sim = Simulation(situation={"people": {i: {k: {2026: v} for k, v in p.items()} for i, p in people.items()},
+                                        "tax_units": {"t": {"members": list(people)}}})
+            for name in ("eitc", "eitc_earned_income", "adjusted_gross_income"):
+                assert out["results"][name] == sim.calculate(name, 2026).tolist(), (income, name, out)
+            assert out["results"]["adjusted_gross_income"] == [9000 + max(income.values())], out
+            assert out["results"]["eitc_earned_income"] == [14000 if "disability_benefits" in income else 9000], out
+
     print("PolicyEngine MCP stdio integration check: OK (list_tools, calculate)")
 
 

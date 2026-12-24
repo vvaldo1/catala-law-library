@@ -12,6 +12,8 @@ from eval.run_eval import _sanitize_gemini_schema
 
 VARIABLES = {n: SimpleNamespace(entity=SimpleNamespace(key=e)) for n, e in {
     "eitc": "tax_unit", "earned_income": "person", "pension_income": "person", "rent": "person", "state_name": "household",
+    "private_pension_income": "person", "public_pension_income": "person", "interest_income": "person", "retirement_distributions": "person",
+    "taxable_pension_income": "person", "taxable_ira_distributions": "person",
 }.items()}
 
 
@@ -85,6 +87,74 @@ class PeServerTest(unittest.TestCase):
         errors = self._errors({"people": {"ana": {"age": {"2025": "old"}}}, "tax_units": {"t": {"members": ["anna"]}}})
         self.assertEqual(errors["situation.people.ana.age"]["example"], {"ana": {"age": "<whole number>"}})
         self.assertEqual(errors["situation.tax_units.t.members[0]"]["example"], {"t": {"members": ["ana"]}})
+
+    def _income(self, **income):
+        s = _situation()
+        s["people"][0].update(income)
+        return s
+
+    def test_pension_disability_pay_and_gambling_are_described_inputs(self):
+        """Fairness (user decision 2026-12-23): the same three incomes as our own tool, under PolicyEngine's names."""
+        fields = pe.SITUATION_SCHEMA["properties"]["people"]["items"]["properties"]
+        for name, words in {
+            "taxable_private_pension_income": ("Taxable part", "annuities", "not of an IRA", "unknown"),
+            "taxable_public_pension_income": ("Taxable part", "government"),
+            "disability_benefits": ("employer's plan", "pension"),
+            "disability_benefits_before_minimum_retirement_age": ("minimum retirement age", "earned income", "disability_benefits"),
+            "gambling_winnings": ("in full", "lotteries", "losses"),
+        }.items():
+            with self.subTest(name=name):
+                for w in words:
+                    self.assertIn(w, fields[name]["description"])
+        given = self._income(taxable_private_pension_income=4100, disability_benefits=900, disability_benefits_before_minimum_retirement_age=900,
+                             gambling_winnings=350)
+        out, sent = self._run(given)
+        self.assertEqual(out["status"], "calculated")
+        self.assertEqual({k: v for k, v in sent["people"]["ana"].items() if k in given["people"][0]},
+                         {k: {2025: v} for k, v in given["people"][0].items() if k != "id"})
+
+    def _not_final(self, situation):
+        """The message on top of a result that leaves out an amount, or None; PolicyEngine gets the input as it is either way."""
+        out, sent = self._run(situation)
+        self.assertEqual((out["status"], out["results"]["eitc"]), ("calculated", ["eitc@2025"]))
+        self.assertIsNotNone(sent)
+        self.assertIn(list(out)[0], ("not_final", "status"))
+        return out.get("not_final")
+
+    def test_disability_pay_entered_once_is_flagged(self):
+        """PolicyEngine counts the smaller of the two inputs as earned income, so one alone has no effect."""
+        for income in ({}, {"disability_benefits": 300}):
+            with self.subTest(income=income):
+                said = self._not_final(self._income(disability_benefits_before_minimum_retirement_age=900, **income))
+                for words in ("ana", "disability_benefits", "both", "call calculate again"):
+                    self.assertIn(words, said)
+        self.assertIsNone(self._not_final(self._income(disability_benefits_before_minimum_retirement_age=900, disability_benefits=900)))
+        native = {"people": {"ana": {"age": {"2025": 44}, "disability_benefits_before_minimum_retirement_age": {"2025": 900}}},
+                  "tax_units": {"t": {"members": ["ana"]}}}
+        self.assertIn("both", self._not_final(native))
+
+    def test_a_total_that_policyengine_does_not_count_is_flagged(self):
+        for total, part in {"pension_income": "taxable_private_pension_income", "private_pension_income": "taxable_private_pension_income",
+                            "public_pension_income": "taxable_public_pension_income", "interest_income": "taxable_interest_income",
+                            "retirement_distributions": "taxable_ira_distributions"}.items():
+            with self.subTest(total=total):
+                said = self._not_final(self._income(**{total: 900}))
+                for words in (total, part, "several values", "call calculate again"):
+                    self.assertIn(words, said)
+                self.assertIsNone(self._not_final(self._income(**{total: 900, part: 400})))
+                self.assertIsNone(self._not_final(self._income(**{total: 0})))
+
+    def test_an_unknown_name_points_to_the_described_input(self):
+        for name, wanted in {"pension": "taxable_private_pension_income", "annuity": "taxable_private_pension_income", "total_pension": "taxable_private_pension_income",
+                             "disability_pension": "disability_benefits_before_minimum_retirement_age", "lottery_winnings": "gambling_winnings",
+                             "gambling": "gambling_winnings"}.items():
+            with self.subTest(name=name):
+                self.assertIn(wanted, self._errors(self._income(**{name: 5}))[f"situation.people[0].{name}"]["reason"])
+
+    def test_the_tool_says_how_to_handle_an_unknown_amount(self):
+        from tests.tools.test_eval_frozen import ROOT, _tool_docstrings
+        doc = " ".join(_tool_docstrings(ROOT / "eval/pe_mcp_server.py")["calculate"].split())
+        self.assertIn("For an unknown amount, call with several values across what it could be", doc)
 
     def test_person_in_two_units_of_one_kind(self):
         s = _situation()

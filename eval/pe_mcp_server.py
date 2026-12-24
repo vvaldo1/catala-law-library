@@ -67,6 +67,16 @@ _PERSON = _obj(
         "tax_exempt_interest_income": _amount(),
         "qualified_dividend_income": _amount(),
         "non_qualified_dividend_income": _amount(),
+        "taxable_private_pension_income": _amount(
+            "Taxable part of pensions and annuities, not of an IRA. If that part is unknown, call with several values from 0 to the total "
+            "paid. Disability pay from before the employer's minimum retirement age goes in disability_benefits instead."),
+        "taxable_public_pension_income": _amount("Taxable part of a pension from a government employer. Otherwise the same."),
+        "disability_benefits": _amount("Taxable disability retirement pay from an employer's plan, kept out of the pension fields."),
+        "disability_benefits_before_minimum_retirement_age": _amount(
+            "The part of disability_benefits paid before the employer's minimum retirement age: earned income for the EITC. Enter the "
+            "amount in disability_benefits too; alone it has no effect."),
+        "gambling_winnings": _amount("Winnings in full, lotteries too; losses are not subtracted from adjusted gross income. A gambling "
+                                     "business is self_employment_income."),
         "is_tax_unit_head": _bool("The filer."),
         "is_tax_unit_spouse": _bool("The filer's spouse on a joint return."),
         "is_tax_unit_dependent": _bool("Set true for each child or other dependent: without it, a member aged 18 or "
@@ -114,6 +124,15 @@ VARIABLES_SCHEMA = {
     "anyOf": [_arr({"type": "string"}), {"type": "null"}],
     "description": f"PolicyEngine variables to return. Default: {', '.join(DEFAULT_VARIABLES)}.",
 }
+# PolicyEngine adds these up from their parts and does not count an amount entered as the total: {total: its taxable parts}.
+_TOTALS = {
+    "pension_income": ("taxable_private_pension_income", "taxable_public_pension_income", "taxable_pension_income"),
+    "private_pension_income": ("taxable_private_pension_income", "taxable_pension_income"),
+    "public_pension_income": ("taxable_public_pension_income", "taxable_pension_income"),
+    "interest_income": ("taxable_interest_income", "tax_exempt_interest_income"),
+    "retirement_distributions": ("taxable_ira_distributions", "taxable_retirement_distributions"),
+}
+_DISABILITY, _BEFORE_MINIMUM_AGE = "disability_benefits", "disability_benefits_before_minimum_retirement_age"
 _PLURAL = {"person": "people", "tax_unit": "tax_units", "marital_unit": "marital_units", "family": "families",
            "household": "households", "spm_unit": "spm_units"}
 
@@ -213,7 +232,10 @@ class _SituationChecker(_Checker):
         """Why PolicyEngine cannot use this variable name here, or None."""
         known = self.variables()
         if name not in known:
-            near = difflib.get_close_matches(name, known, 3)
+            described = SITUATION_SCHEMA["properties"].get(kind, {}).get("items", {}).get("properties", {})
+            stems = {w[:6] for w in name.lower().split("_") if len(w) > 5 and w != "income"}  # "annuity" finds the field described with "annuities"
+            near = [f for f, node in described.items() if any(s in f"{f} {node.get('description', '')}".lower() for s in stems)]
+            near = list(dict.fromkeys([*near[:4], *difflib.get_close_matches(name, known, 3)]))
             return f"PolicyEngine has no variable {name!r}" + (f"; similar names: {', '.join(near)}" if near else "")
         owner = _PLURAL[known[name].entity.key]
         return f"{name!r} belongs on {owner}, not {kind}" if kind and owner != kind else None
@@ -224,6 +246,21 @@ class _SituationChecker(_Checker):
         placed = {m for _, _, e in self.entries["tax_units"] for m in e["members"]}
         return [f"{i} is in none of the tax_units given, so PolicyEngine puts {i} on a return of their own."
                 for i in self.ids if i not in placed]
+
+    def not_counted(self):
+        """A sentence for each amount that PolicyEngine leaves out of the credit without saying so."""
+        out = []
+        for _, _, entry in self.entries["people"]:
+            def amount(name):
+                value = entry.get(name)  # noqa: B023 - used only within this turn of the loop
+                return value if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+
+            out += [f"{total} of {entry['id']} is not counted when entered as a total. Enter its taxable part as {parts[0]}; if that part is "
+                    "unknown, call with several values from 0 to the total."
+                    for total, parts in _TOTALS.items() if amount(total) and not any(p in entry for p in parts)]
+            if amount(_BEFORE_MINIMUM_AGE) > amount(_DISABILITY):
+                out.append(f"{_BEFORE_MINIMUM_AGE} of {entry['id']} counts only up to {_DISABILITY}. Enter the amount in both.")
+        return out
 
     def standard(self):
         """The standard Situation: keyed by id, each plain value under the year."""
@@ -287,8 +324,10 @@ def calculate(
     except Exception as exc:  # noqa: BLE001 - return clean error JSON instead of UnexpectedToolError
         return _no_result("error", year, [], error=f"{type(exc).__name__}: {exc}")
 
-    notes = checker.notes()
+    notes, not_counted = checker.notes(), checker.not_counted()
     return {
+        **({"not_final": "This result is not final: it leaves out an amount. " + " ".join(not_counted) + " Then call calculate again."}
+           if not_counted else {}),
         "status": "calculated",
         "policyengine_us_version": pe_us_ver,
         "policyengine_core_version": pe_core_ver,
@@ -364,11 +403,14 @@ def main() -> None:
         - Each person is on one return. It does not decide who may claim a child whom
           several people could claim: call once per possible claimant to compare.
         - It does not ask for missing facts: what you leave out gets PolicyEngine's
-          default. For an unknown fact, call once per possible value.
+          default. For an unknown fact, call once per possible value. For an unknown
+          amount, call with several values across what it could be: the credit can be
+          lowest or highest somewhere in between.
         - It does not count months or nights lived together: use
           eitc_child_lived_with_taxpayer_more_than_half_year.
 
-        Read "status" first. "calculated": use the amounts as returned.
+        Read "status" first. "calculated": use the amounts as returned, unless "not_final"
+        says that an amount was left out; then correct the input and call again.
         "input_error": nothing was calculated; every error has its path and a corrected
         example in refusals; fix them all and call again. "error": PolicyEngine failed;
         nothing was calculated. Without a calculated result, state no credit from memory.
