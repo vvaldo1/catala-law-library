@@ -58,7 +58,8 @@ def perfect_answers(sc: dict[str, Any], own_ids: bool) -> list[dict[str, Any]]:
         if "branch_credits" in want:
             fact["branch_credits"] = {ids.get(want["unit"], want["unit"]): want["branch_credits"]}
         if "credit_range" in want:
-            fact["credit_range"] = {ids.get(want["unit"], want["unit"]): dict(zip(("lowest", "highest"), want["credit_range"]))}
+            unit, ends = ids.get(want["unit"], want["unit"]), want["credit_range"]
+            answer["credit_ranges"] = [{"fact": fact["fact"], "person": fact["person"], "lowest": {unit: ends[0]}, "highest": {unit: ends[1]}}]
         if "branch_winners" in want:
             fact["branch_winners"] = {ids.get(want["child"], want["child"]): _rename(want["branch_winners"], ids)}
         answer["missing_facts"].append(fact)

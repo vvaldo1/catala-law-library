@@ -88,6 +88,14 @@ Return ONE JSON object (optionally inside a ```json fenced block) matching this 
       "if_not": {"<filer_id>": 0}
     }
   ],
+  "credit_ranges": [
+    {
+      "fact": "<fact the credit depends on>",
+      "person": "<id of the person the fact is about, if any>",
+      "lowest": {"<filer_id>": 0},
+      "highest": {"<filer_id>": 0}
+    }
+  ],
   "refusals": [
     {"reason": "<reason if out of scope or unsupported>"}
   ]
@@ -99,6 +107,7 @@ Rules:
 - If a key fact is missing and changes the outcome, set "determined": false, do not guess a single final value, list the missing fact in "missing_facts", and list each possible outcome in "branch_credits" or "branch_winners".
 - "credit" may be null when the answer depends on a missing fact.
 - "conditions" is optional: list each fact the answer depends on, with the credit if it is true and the credit if it is not.
+- "credit_ranges" is optional: if the credit can be any amount between two limits, give the lowest and the highest credit and the fact it depends on.
 - If you cannot answer reliably from what you have, say so and name what is missing or unsupported.
 """
 

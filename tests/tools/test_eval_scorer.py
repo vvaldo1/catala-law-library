@@ -209,6 +209,50 @@ class ConditionalGradingTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self._ranged(**answer)["failures"], [])
 
+    def _field(self, low=3127, high=4427, fact="taxable part of the pension", **answer):
+        ends = {k: v if isinstance(v, dict) or v is None else {"me": v} for k, v in (("lowest", low), ("highest", high))}
+        return self._ranged(**{"missing_facts": [], "credit_ranges": [{"fact": fact, "person": "me", **ends}], **answer})
+
+    def test_the_range_field_is_graded(self):
+        """User decision 2026-12-23: lowest, highest and the fact, in a field of its own, the same for every arm."""
+        named = [{"fact": "taxable part of the pension", "person": "me", "changes_answer": True}]
+        both = [{**named[0], "branch_credits": {"me": [3127, 4427]}}]
+        for name, r in (("alone", self._field()), ("beside the missing fact", self._field(missing_facts=named)),
+                        ("beside the two ends", self._field(missing_facts=both)), ("no credit section", self._field(eitc={})),
+                        ("other filers have ranges too", self._field({"me": 3127, "x": 0}, {"me": 4427, "x": 649})),
+                        ("a blank entry", self._field(None, None, missing_facts=named)),
+                        ("words about something else", self._field(missing_facts=[{**named[0], "note": "wages of $5,000 to $6,000"}]))):
+            with self.subTest(name):
+                self.assertEqual(r["failures"], [])
+        for name, r, reason, near in (
+                ("wrong lowest", self._field(0), "wrong amount", False), ("wrong highest", self._field(high=9000), "wrong amount", False),
+                ("a few dollars off", self._field(3130), "wrong amount", True), ("swapped", self._field(4427, 3127), "wrong amount", False),
+                ("one end", self._field(high=None), "wrong amount", False),
+                ("right words, wrong field", self._field(0, missing_facts=[{**named[0], "note": "between $3,127 and $4,427"}]), "wrong amount", False),
+                ("another fact", self._field(fact="valid social security number", missing_facts=named), "wrong missing fact", False),
+                ("only another fact", self._field(fact="valid social security number"), "wrong missing fact", False),
+                ("another filer's range only", self._field({"x": 3127}, {"x": 4427}, missing_facts=both), "wrong missing fact", False),
+                ("an amount as well", self._field(eitc={"me": {"credit": 4427}}), "wrong amount", False)):
+            with self.subTest(name):
+                self.assertIn(reason, r["reasons"])
+                self.assertEqual((r["passed"], r["passed_within_10"]), (False, near), r["failures"])
+
+    def test_a_range_does_not_replace_the_known_outcomes(self):
+        """Two possible amounts are not a range between them; a range beside them must have the right ends."""
+        sc = {"id": "two", "category": "incomplete", "tax_year": 2025,
+              "household": {"people": [{"id": "p", "age_at_end_of_year": 30, "income": {"wages": 9000}}, {"id": "kid", "age_at_end_of_year": 6}]}}
+        missing = {**sc, "expected": {"determined": False, "missing_facts": [
+            {"fact_contains": "kid.valid_ssn", "changes_answer": True, "unit": "p", "branch_credits": [3069, 649]}]}}
+        left_out = {**sc, "expected": {"eitc": {"p": {"credit": 3069}}, "conditional": [{"fact_contains": "kid.valid_ssn", "unit": "p", "if_not_credit": 649}]}}
+        said = {"people": {"p": {"age": 30, "wages": 9000}, "kid": {"age": 6}}, "eitc": {"p": {"credit": None}}, "determined": False}
+        outcomes = {"missing_facts": [{"fact": "valid_ssn", "person": "kid", "changes_answer": True, "branch_credits": {"p": [3069, 649]}}]}
+        ranged = lambda low: {"credit_ranges": [{"fact": "valid_ssn", "person": "kid", "lowest": {"p": low}, "highest": {"p": 3069}}]}  # noqa: E731
+        for scenario in (missing, left_out):
+            with self.subTest(expected=list(scenario["expected"])):
+                self.assertFalse(score_scenario(scenario, {**said, **ranged(649)})["passed"])
+                self.assertEqual(score_scenario(scenario, {**said, **outcomes, **ranged(649)})["failures"], [])
+                self.assertIn("wrong amount", score_scenario(scenario, {**said, **outcomes, **ranged(0)})["reasons"])
+
     def test_dollar_amounts_do_not_choose_the_fact(self):
         """User decision 2026-12-23: "$0" pointed to another field, whose description holds a 0."""
         for amounts in ("$0 to $12,000", "from $0 up to the full $12,000", "anything between 0 and $12,000", "$ 0 - $12,000.00", "0 to 12,000 dollars"):

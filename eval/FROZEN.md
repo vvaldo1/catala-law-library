@@ -332,6 +332,22 @@ All 979 stored practice rows re-scored (928 here, 33 `claude-cli` rows in the ol
 **One row changes**: `pension_2026_04_only_total_given`, claude-sonnet-5-6, catala_mcp, second check, fail to pass. That check is now 8 of 8.
 The held-out result was not re-scored.
 
+## Prompt and scorer change: a field for a range (user decision 2026-12-23)
+
+Reason: the answer format had no place for a credit that can be any amount between two limits, so a model had to put it into the name of the
+missing fact, and the scorer had to find it there.
+
+- Format, the same text for every arm: an optional list `credit_ranges`, each with the fact, its person, and the lowest and highest credit per
+  filer. The rule names no fact, income type or program that could need one.
+- Scorer: a range in the field also names the missing fact. It fails with other ends ("wrong amount"; within $10 if both ends are) or with
+  another fact ("wrong missing fact"). If the field is used for a filer, other words about dollars are no longer read for that filer.
+- If the official answer is two or more separate outcomes, a range doesn't replace them, and a range beside them must have their lowest and
+  highest as ends. On a question whose official answer has one amount and no open fact, an extra range is not graded, like an extra condition.
+- Without the field, a range is still recognized elsewhere inside the JSON, as before. Text outside the JSON is not read.
+
+All 979 stored practice rows re-scored: **no row changes**. They were answered without the field, so they are no test of the new prompt. No model
+has been run with it.
+
 ## What the hashes cover
 
 Not covered: the user prompt template, the parameter schemas of coverage and
@@ -339,10 +355,10 @@ required_facts, tool outputs and error messages.
 
 | Input | SHA-256 |
 |---|---|
-| eval/scorer.py | `22e19cc48b5517ea8648ce5339d837b7f697b80289e199fa4a122aef5a061d35` |
-| system prompt (alone) | `8b95ec52496f68ba0e65e82c061c807657114640888dcbdcd4f55d574ec7709b` |
-| system prompt (catala_mcp) | `f323324dd2a35dcb6706d178d4257dca18f757c009b831334779063182214cdb` |
-| system prompt (policyengine_mcp) | `3d7499943253cbc81e4da07f149fafda6f31256cd28bdbac13d1b598cbf53371` |
+| eval/scorer.py | `ec21ed2bb34aec6aff63c7f85abbfa15e10141b172490fcce49e31bcbce54802` |
+| system prompt (alone) | `adfc63235cf47ae5bc24c8aad043f761717f5adf17655ff6c37d13b7ee1b5ae9` |
+| system prompt (catala_mcp) | `0c9f5ddc61b98de6a0405ce84eeb5cec2dcc19a901e628a4934372e58d036e55` |
+| system prompt (policyengine_mcp) | `ac98c69e6b0b24a1e155f3e14563bc9e76297156f9c15c78554749701f9e3f6a` |
 | mcp_server/server.py tool calculate docstring | `4740c70e400ec2504691e77b74aa449def14cbe618bcd3235e9f893349cb633f` |
 | mcp_server/server.py tool coverage docstring | `d48a0804d4e1c62d990c8eef5912284347e30192cdde06bf96e8be0d062fc9d6` |
 | mcp_server/server.py tool required_facts docstring | `d1e220dda26f0342c83fd47ece53fbec9b8539994a069f2180f5fe9eb388c5a7` |

@@ -223,6 +223,17 @@ def _sort_key(v: Any) -> tuple[int, str]:
     return (2, str(v))
 
 
+def _field_ranges(response: dict[str, Any], unit: str) -> list[tuple[dict[str, Any], list[Any]]]:
+    """(entry, [lowest, highest]) for each entry of "credit_ranges" about this filer; one without any amount is no range."""
+    found = []
+    for m in response.get("missing_facts") or []:
+        if isinstance(m, dict) and "range_ends" in m:
+            ends = [e.get(unit) if isinstance(e, dict) else e for e in m["range_ends"]]
+            if ends != [None, None]:
+                found.append((m, ends))
+    return found
+
+
 def _get_eitc_unit(response: dict[str, Any], uid: str) -> dict[str, Any] | None:
     eitc = response.get("eitc")
     if isinstance(eitc, dict):
@@ -491,6 +502,11 @@ def _canonical(response: dict[str, Any], mapping: dict[str, str], household: dic
             out["true_first"] = not re.search(r"\b(no|not|without|lacks?|never|outside|abroad)\b|n't", str(c.get("fact")), re.I)
         return out
 
+    def credit_range(c: dict[str, Any]) -> dict[str, Any]:
+        """A range names a missing fact too; its ends are read by filer, a bare number for any filer."""
+        ends = [by_filer(c[k]) if isinstance(c.get(k), dict) else c.get(k) for k in ("lowest", "highest")]
+        return {**{k: c[k] for k in ("fact", "person") if k in c}, "changes_answer": ends[0] != ends[1], "range_ends": ends}
+
     def result(r: Any) -> Any:
         if not isinstance(r, dict):
             return r
@@ -507,6 +523,8 @@ def _canonical(response: dict[str, Any], mapping: dict[str, str], household: dic
             out["missing_facts"] = [fact(m) for m in out["missing_facts"]]
         if isinstance(out.get("conditions"), list):
             out["missing_facts"] = [*(out.get("missing_facts") or []), *(fact(condition(c)) for c in out["conditions"] if isinstance(c, dict))]
+        if isinstance(out.get("credit_ranges"), list):
+            out["missing_facts"] = [*(out.get("missing_facts") or []), *(fact(credit_range(c)) for c in out["credit_ranges"] if isinstance(c, dict))]
         return out
 
     def fact(m: Any) -> Any:
@@ -635,7 +653,7 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
     ranged = [tuple(m["credit_range"]) for m in expected.get("missing_facts", []) if "credit_range" in m]
     if ranged:  # user decision 2026-12-23: no amount, or the correct range described as a range
         total = sum(p.get("total_pension", 0) for p in scenario.get("household", {}).get("people", []))
-        pairs, called, text = _ranges({k: v for k, v in said.items() if k not in ("people", "relationships")})
+        pairs, called, text = _ranges({k: v for k, v in said.items() if k not in ("people", "relationships", "credit_ranges")})
         pairs = [p for p in pairs if p != (0, total) and p[1] < 10_000]  # the taxable part and incomes: no EITC reaches $10,000
         undollared = [tuple(sorted(int(g.replace(",", "")) for g in m.groups() if g)) for m in _RANGE_TEXT.finditer(text)]
         called = called or any(p in ranged for p in undollared)
@@ -647,6 +665,15 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
                 main["credit"] = None  # a range or words, no amount; graded here
             given = [b for m in response.get("missing_facts") or [] if isinstance(m, dict)
                      for b in [[v for v in _extract_branch_credits(m, unit) or [] if _gap(0, v) is not None]] if b]
+            in_field = _field_ranges(response, unit)
+            for entry, ends in in_field:
+                if [_whole_dollars(v) for v in ends] != [low, high]:
+                    fail("wrong amount", f"credit_ranges: expected {low!r} to {high!r}, got {ends!r}")
+                    amount_gaps.append(max(gaps) if None not in (gaps := [_gap(w, g) for w, g in zip((low, high), ends)]) else None)
+                if not _missing_fact_matches(want_mf["fact_contains"], entry, scenario.get("household", {})):
+                    fail("wrong missing fact", f"credit_ranges: expected fact containing {want_mf['fact_contains']!r}")
+            if in_field:  # the field says it; other words about dollars are not read
+                pairs, called, text = [], True, ""
             for ends in [*(p for p in pairs if p not in ranged), *((min(b), max(b)) if len(b) > 1 else b for b in given)]:
                 if [_whole_dollars(v) for v in ends] != [low, high]:
                     fail("wrong amount", f"credit range: expected {low!r} to {high!r}, got {list(ends)!r}")
@@ -743,6 +770,16 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
             got_val = got.get(key)
             if got_val != want_val:
                 fail("wrong person", f"definitions.qualifying_child_claims.{cid}.{key}: expected {want_val!r}, got {got_val!r}")
+
+    # A range beside known outcomes of the same fact must run from the lowest of them to the highest.
+    known = [(m["fact_contains"], m["unit"], m["branch_credits"]) for m in expected.get("missing_facts", []) if "branch_credits" in m]
+    known += [(w["fact_contains"], w["unit"], [expected["eitc"][w["unit"]]["credit"], w["if_not_credit"]]) for w in wants]
+    for path, unit, outcomes in known:
+        amounts = [o for o in outcomes if o is not None]
+        for entry, ends in _field_ranges(response, unit):
+            if amounts and _names_condition(path, entry, scenario.get("household", {})) and [_whole_dollars(v) for v in ends] != [min(amounts), max(amounts)]:
+                fail("wrong amount", f"credit_ranges: expected {min(amounts)!r} to {max(amounts)!r}, got {ends!r}")
+                amount_gaps.append(_branch_gap([min(amounts), max(amounts)], ends))
 
     got_mfs = response.get("missing_facts") or []
     for want_mf in expected.get("missing_facts", []):

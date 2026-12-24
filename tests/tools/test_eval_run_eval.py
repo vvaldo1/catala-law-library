@@ -593,7 +593,8 @@ class SystemPromptTest(unittest.TestCase):
             prompt = run_eval.build_system_prompt(arm)
             with self.subTest(arm=arm):
                 self.assertTrue(prompt.startswith(run_eval._SYSTEM_BASE))
-                for part in ('"conditions": [', '"if_true": {"<filer_id>": 0}', '"if_not": {"<filer_id>": 0}', '"conditions" is optional'):
+                for part in ('"credit_ranges": [', '"lowest": {"<filer_id>": 0}', '"highest": {"<filer_id>": 0}', '"credit_ranges" is optional',
+                             '"conditions": [', '"if_true": {"<filer_id>": 0}', '"if_not": {"<filer_id>": 0}', '"conditions" is optional'):
                     self.assertIn(part, prompt)
                 for hint in ("ssn", "social security", "united states", "home", "abroad", "foreign", "assum"):
                     self.assertNotIn(hint, prompt.lower())
