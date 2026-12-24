@@ -433,7 +433,7 @@ the tool outputs and the error messages. Not covered: the version of Claude Code
 
 | Input | SHA-256 |
 |---|---|
-| eval/scorer.py | `8c47c41bc515e2cd7d0812c099a2d1abd78d4e412f252f576fd815b0fc7927bc` |
+| eval/scorer.py | `b0db1fc40e5859ae6013b4e4eb499234fafbeb9ba66f778eeb1c7bf73819b6b1` |
 | rules 1.8.0 and tool code: laws/, mcp_server/ (every file) | `26a08c2c43bc138ffa1b65a6a814fa4c6051b879169dd7c10ae0f378165852a7` |
 | eval/pe_mcp_server.py | `18d17dc651d1820789cc5d07ebe8ba0b576ef1cf9ce205c5272050d0b3920a88` |
 | eval/run_eval.py | `6852d3b4ffc819bff8583143d25de2c2671f0549df69e042f8645aee7c82af1d` |

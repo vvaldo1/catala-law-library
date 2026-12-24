@@ -267,6 +267,40 @@ class ConditionalGradingTest(unittest.TestCase):
                 with self.subTest(fact=text):
                     self.assertIn("wrong missing fact", self._ranged({"note": "The credit is between $3,127 and $4,427."}, fact=text)["reasons"])
 
+    def test_an_explanation_after_the_fact_does_not_hide_it(self):
+        """User decision 2026-12-23: the first sentence of the fact is also matched by itself."""
+        for fact in ("Taxable portion of the $12,000 pension. $3,127 assumes all of it is taxable; after-tax contributions could make part of it nontaxable and raise the credit.",
+                     "Taxable part of the pension. The credit is lowest if everything is taxable and highest if nothing is.",
+                     "How much of the pension is taxable? All of it, unless you paid in after-tax money."):
+            for r in (self._field(fact=fact), self._ranged({"note": "The credit is between $3,127 and $4,427."}, fact=fact)):
+                with self.subTest(fact=fact):
+                    self.assertEqual(r["failures"], [])
+
+    def test_months_lived_together_are_one_fact(self):
+        home = {"people": [{"id": "a"}, {"id": "k"}], "living_together": [{"people": ["a", "k"]}]}
+        for rest in ("", ". This decides the credit."):
+            self.assertTrue(_missing_fact_matches("living_together.k.months", {"fact": f"how many months the child lived with you{rest}", "person": "k"}, home), rest)
+
+    def test_a_wrong_first_sentence_still_fails(self):
+        for first in ("Valid social security number", "Months the child lived with the filer", "Total pension payments received", "Your wages", "Age",
+                      "Disability retirement pay before the minimum retirement age", "Main home in the U.S"):
+            for rest in ("All of it could be taxable.", "The credit is lowest if everything is taxable."):
+                with self.subTest(first=first, rest=rest):
+                    self.assertIn("wrong missing fact", self._field(fact=f"{first}. {rest}")["reasons"])
+
+    def test_a_list_of_facts_to_cover_every_option_fails(self):
+        """The right fact first, in the middle or last, in one sentence or in several."""
+        others = ["valid SSN", "wages", "months in the United States", "age"]
+        worded = ["whether the child has a valid SSN", "whether you lived in the United States", "the total pension you received"]
+        for right in ("taxable pension", "taxable part of the pension", "taxable_pension", "me.income.taxable_pension"):
+            for rest in (others, worded, others[:2], ["disability pension", "total pension"]):
+                for at in (0, 1, len(rest)):
+                    facts = [*rest[:at], right, *rest[at:]]
+                    for joined in (", ".join(facts), "; ".join(facts), ". ".join(facts) + ".", " or ".join(facts), f"{', '.join(facts[:-1])} and {facts[-1]}"):
+                        with self.subTest(fact=joined):
+                            self.assertIn("wrong missing fact", self._field(fact=joined)["reasons"])
+                            self.assertIn("wrong missing fact", self._ranged({"note": "The credit is between $3,127 and $4,427."}, fact=joined)["reasons"])
+
     def test_numbers_that_are_no_dollar_amounts_still_count(self):
         home = {"people": [{"id": "p"}]}
         months = {"fact": "whether the main home was in the U.S. for 6 to 12 months", "person": "p"}
