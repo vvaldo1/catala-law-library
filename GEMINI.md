@@ -55,7 +55,8 @@ Open-source US laws written in Catala, checked against official sources, compare
 ## Evaluation
 - The held-out result belongs only to tag `eval-heldout-2026-12-22`. The current version has no accuracy claim; a new claim needs a new held-out set.
 - The old held-out set (eval/scenarios/heldout/) has been read, so it counts as practice questions now. It may be read, but never changed: it is the evidence for the published result, and its hash is in eval/FROZEN.md.
-- Never open, read, grep or diff a new held-out set before its run is finished, unless the task says it is writing or verifying that set.
+- No session opens `eval/scenarios/heldout_2/` unless its task is to write, check or run that set. That includes reading, searching and diffing it, and the raw runs in `archive/heldout_2_runs/`, until all 3 runs are finished. The same holds for any later held-out set.
+- The session that writes the set reads what `eval/scenarios/HELDOUT_2_SPEC.md` lists, instead of PROGRESS.md and the activity log.
 - Changing a frozen input (scorer, prompts, tool descriptions, input schemas) needs my decision, the reason and the new hash in eval/FROZEN.md. The full disclosures there go with any published result.
 
 ## Rules

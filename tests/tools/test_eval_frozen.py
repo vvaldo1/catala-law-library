@@ -92,6 +92,12 @@ class FrozenTest(unittest.TestCase):
         ignored = "/eval/scenarios/heldout_2/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
         self.assertTrue(ignored or (ROOT / UNPUBLISHED).exists(), "take the folder out of .gitignore only together with publishing the questions")
 
+    def test_no_search_and_no_session_comes_across_the_questions(self):
+        """User decision 2026-12-24: searches skip the folder, and the instructions to every AI session say who may open it."""
+        self.assertIn("eval/scenarios/heldout_2/", (ROOT / ".ignore").read_text(encoding="utf-8").splitlines())
+        for name in ("CLAUDE.md", "GEMINI.md"):
+            self.assertIn("No session opens `eval/scenarios/heldout_2/` unless its task is to write, check or run that set.", (ROOT / name).read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
