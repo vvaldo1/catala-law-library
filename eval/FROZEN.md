@@ -436,11 +436,11 @@ the tool outputs and the error messages. Not covered: the version of Claude Code
 | eval/scorer.py | `8c47c41bc515e2cd7d0812c099a2d1abd78d4e412f252f576fd815b0fc7927bc` |
 | rules 1.8.0 and tool code: laws/, mcp_server/ (every file) | `26a08c2c43bc138ffa1b65a6a814fa4c6051b879169dd7c10ae0f378165852a7` |
 | eval/pe_mcp_server.py | `18d17dc651d1820789cc5d07ebe8ba0b576ef1cf9ce205c5272050d0b3920a88` |
-| eval/run_eval.py | `dbbc47bdbebaf0a933ae0535ca94c735e1eb43106b0ad7c9539ca606cdae0cb9` |
+| eval/run_eval.py | `6852d3b4ffc819bff8583143d25de2c2671f0549df69e042f8645aee7c82af1d` |
 | eval/requirements-pe-mcp.lock | `fbb3f5134f33d2d6a2caf1223fb04859935a8250cf9cf10ca370df665fece945` |
-| system prompt (alone) | `42b4a18b348d898ce963dfae54d81257864176fee17c942bd053b915e6938a21` |
-| system prompt (catala_mcp) | `50818ba3e05c0e27732ccc9f67140a544305398b89cdbc76e4fae5ba40be4b2c` |
-| system prompt (policyengine_mcp) | `bcf0d0ce3f97c7af74b120e5a9a2049bb78e5d809cb4cf14014c1661f73d7830` |
+| system prompt (alone) | `2af3482367cb610c53ce7ceef3f6a4400a28ac39fcc3a9759734641c46e233d2` |
+| system prompt (catala_mcp) | `93336e0b2a78ee7961112bb07ff182256adaa661cbf9ac42c677f6fbf2def05b` |
+| system prompt (policyengine_mcp) | `c2d7e96ad2f037d62e5d2369fe962c9e612a5b9b3b74eed6a15b90f1e0cafd9f` |
 | mcp_server/server.py tool calculate docstring | `4740c70e400ec2504691e77b74aa449def14cbe618bcd3235e9f893349cb633f` |
 | mcp_server/server.py tool coverage docstring | `d48a0804d4e1c62d990c8eef5912284347e30192cdde06bf96e8be0d062fc9d6` |
 | mcp_server/server.py tool required_facts docstring | `d1e220dda26f0342c83fd47ece53fbec9b8539994a069f2180f5fe9eb388c5a7` |

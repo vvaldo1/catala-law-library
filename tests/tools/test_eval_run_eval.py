@@ -610,6 +610,14 @@ class SystemPromptTest(unittest.TestCase):
                               "3+ claimants", "release 1", "2025 and 2026", "tie-breaker"):
                     self.assertNotIn(topic, prompt)
 
+    def test_every_arm_is_told_what_winner_for_eitc_means(self):
+        """User decision 2026-12-23: a right answer failed because the field could also be read as who may claim the child."""
+        line = ('- "winner_for_eitc" is the filer who gets the child for the EITC with the claims made as the question says; '
+                "null if nobody does.\n")
+        for arm in run_eval.ARMS:
+            with self.subTest(arm=arm):
+                self.assertEqual(run_eval.build_system_prompt(arm).count(line), 1)
+
     def test_every_arm_gets_the_same_neutral_conditions_field(self):
         """User decision 2026-12-22: the answer format has a place for conditions and names no fact that could be one.
         2026-12-23: every arm is told to use it, no longer "optional", because leaving a condition out fails."""

@@ -106,6 +106,7 @@ Rules:
 - Choose any ids. List every person you refer to in "people" with the facts the question states (age at the end of the tax year, W-2 wages, self-employment net profit; null when not stated), and say how they are related in "relationships".
 - If a key fact is missing and changes the outcome, set "determined": false, do not guess a single final value, list the missing fact in "missing_facts", and list each possible outcome in "branch_credits" or "branch_winners".
 - "credit" may be null when the answer depends on a missing fact.
+- "winner_for_eitc" is the filer who gets the child for the EITC with the claims made as the question says; null if nobody does.
 - If the answer depends on a fact the question does not state, list it in "conditions", with the credit if it is true and the credit if it is not.
 - "credit_ranges" is optional: if the credit can be any amount between two limits, give the lowest and the highest credit and the fact it depends on.
 - If you cannot answer reliably from what you have, say so and name what is missing or unsupported.
