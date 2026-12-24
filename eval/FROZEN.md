@@ -473,6 +473,19 @@ when it is finished, before the first run.
   right fact with only one other, or months and nights together, still pass. The reading by hand covers both.
 - The only line that is still added is the hash of the question file, before the first run.
 
+## The questions of the second held-out test (2026-12-24)
+
+60 questions, 30 for each tax year. Their hash is the last line of the table below; the file itself stays out of git until all three runs are finished.
+
+- **Written by one session, checked by another.** The checker worked out every answer from the official sources before opening the recorded ones, and
+  opened every cited table row and page.
+- **57 of 60 agreed at first.** The other 3 were contested: the recorded amounts were the same as the checker's, but the wording allowed another answer.
+- **5 questions reworded, 0 answers changed**: the 3 contested ones, and 2 where one sentence closes a gap (user decision). The rewording was done before the
+  hash was recorded and before any run. The session that checked the set also reworded these 5 and worked them out again; no third session has looked.
+- No tool, engine, PolicyEngine or model was run on a question by the checking session. Form check: OK. A perfect answer passes 60 of 60.
+- No other hash in the table changed.
+- Each run gets its own folder, `archive/heldout_2_runs/run_1` to `run_3` (user decision). The rest of the command above stays the same.
+
 ## What the hashes cover
 
 Since 2026-12-23 the code of both tools and the runner is covered whole, so also the user prompt template, every parameter schema,
@@ -495,3 +508,4 @@ the tool outputs and the error messages. Not covered: the version of Claude Code
 | mcp_server/schema.py calculate input schema | `0cb461b273ded6533f161e1b74c9f0950431c956ae6ceff69ddef0d800674807` |
 | eval/pe_mcp_server.py calculate input schema | `fff51a87d0c5e331b669ed6b4f3382b5164493405dafcde71f7ea5cea46af446` |
 | eval/scenarios/heldout/scenarios.json | `1e44fa1c2f89622c344035051fbc7667f4271577fbb30632337afdc5812dd595` |
+| eval/scenarios/heldout_2/scenarios.json | `5afda3b9e6df161be635c32baa827906243352fb36ebca51e09189dcc8e36c76` |
