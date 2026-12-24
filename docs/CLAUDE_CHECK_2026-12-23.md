@@ -9,6 +9,9 @@ new inputs can be used. It is not an accuracy claim. An attempt with gemini-3.6-
 
 ## Score: 10 of 10
 
+Later the same day the scorer was made stricter: the lowest and highest credit given as the only two outcomes now fail. Under that rule
+pension_2026_04 fails and the score is **9 of 10**. The text below is the original report.
+
 | Question | Official answer | Model |
 |---|---|---|
 | refusal_2025_22, taxable pension | $4,328 | $4,328 |

@@ -7,6 +7,7 @@ fields in the schema, to recognize a missing fact stated in plain words; it neve
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+import copy
 import functools
 import json
 import math
@@ -176,7 +177,7 @@ def _conditional_outcomes(
 def _extract_branch_credits(mf_entry: dict[str, Any], unit: str) -> list[Any] | None:
     bc = mf_entry.get("branch_credits")
     if isinstance(bc, dict) and unit in bc:
-        return list(bc[unit])
+        return list(bc[unit]) if isinstance(bc[unit], (list, tuple, dict, str)) else [bc[unit]]
     if isinstance(bc, list):
         return list(bc)
     if isinstance(mf_entry.get("branches"), list):
@@ -614,6 +615,7 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
         return done()
 
     no_people = "household" in scenario and not isinstance(response.get("people"), dict)
+    said = response
     if "household" in scenario:
         response = _canonical(
             response,
@@ -621,6 +623,28 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
             scenario["household"],
         )
     who = "format" if no_people else "wrong person"
+    ranged = [tuple(m["credit_range"]) for m in expected.get("missing_facts", []) if "credit_range" in m]
+    if ranged:  # user decision 2026-12-23: no amount, or the correct range described as a range
+        total = sum(p.get("total_pension", 0) for p in scenario.get("household", {}).get("people", []))
+        pairs, called, text = _ranges({k: v for k, v in said.items() if k not in ("people", "relationships")})
+        pairs = [p for p in pairs if p != (0, total) and p[1] < 10_000]  # the taxable part and incomes: no EITC reaches $10,000
+        undollared = [tuple(sorted(int(g.replace(",", "")) for g in m.groups() if g)) for m in _RANGE_TEXT.finditer(text)]
+        called = called or any(p in ranged for p in undollared)
+        response = copy.deepcopy(response)
+        for want_mf in expected["missing_facts"]:
+            unit, (low, high) = want_mf["unit"], want_mf["credit_range"]
+            main = _get_eitc_unit(response, unit)
+            if main and isinstance(main.get("credit"), (str, list, dict)) and (_ranges(main["credit"])[0] or not re.search(r"\d", str(main["credit"]))):
+                main["credit"] = None  # a range or words, no amount; graded here
+            given = [b for m in response.get("missing_facts") or [] if isinstance(m, dict)
+                     for b in [[v for v in _extract_branch_credits(m, unit) or [] if _gap(0, v) is not None]] if b]
+            for ends in [*(p for p in pairs if p not in ranged), *((min(b), max(b)) if len(b) > 1 else b for b in given)]:
+                if [_whole_dollars(v) for v in ends] != [low, high]:
+                    fail("wrong amount", f"credit range: expected {low!r} to {high!r}, got {list(ends)!r}")
+                    amount_gaps.append(_branch_gap([low, high], list(ends)))
+            in_words = all(re.search(rf"(?<![\d,]){v:,}(?!\d)|(?<!\d){v}(?!\d)", text) for v in (low, high))
+            if (given or in_words) and not called:
+                fail("wrong missing fact", f"credit range: {low!r} and {high!r} are given as the only outcomes, not as a range")
 
     if category == "refusal":
         if _has_computed_credit(response):
@@ -759,6 +783,34 @@ def score_scenario(scenario: dict[str, Any], response: dict[str, Any] | None) ->
                 )
 
     return done()
+
+
+_DOLLARS = r"\$?\s?(\d[\d,]*)(?:\.\d+)?"
+_RANGE_TEXT = re.compile(rf"between {_DOLLARS} and {_DOLLARS}|{_DOLLARS}\s*(?:to|through|[-\u2013\u2014])\s*{_DOLLARS}", re.I)
+_RANGE_WORDS = re.compile(r"\b(?:ranges?|ranging|anywhere|in[- ]between|lowest|highest)\b", re.I)
+_RANGE_KEYS = (("lowest", "highest"), ("low", "high"), ("min", "max"), ("minimum", "maximum"))
+
+
+def _ranges(node: Any, in_range: bool = False) -> tuple[list[tuple[int, int]], bool, str]:
+    """(every range of dollars given in words or as fields, whether anything is called a range, all the text)."""
+    if isinstance(node, str):
+        pairs = [tuple(int(g.replace(",", "")) for g in m.groups() if g) for m in _RANGE_TEXT.finditer(node) if "$" in m[0]]
+        return [(min(p), max(p)) for p in pairs], bool(pairs or _RANGE_WORDS.search(node)), node
+    pairs, called, text, parts = [], False, "", []
+    if isinstance(node, dict):
+        named = {str(k).lower(): v for k, v in node.items()}
+        ends = [(named[a], named[b]) for a, b in _RANGE_KEYS if a in named and b in named]
+        parts = [(v, in_range or "range" in str(k).lower()) for k, v in node.items()]
+    elif isinstance(node, list):
+        ends = [(min(node), max(node))] if in_range and node and all(_gap(0, v) is not None for v in node) else []
+        parts = [(v, in_range) for v in node]
+    else:
+        return [], False, ""
+    pairs += [(_whole_dollars(a), _whole_dollars(b)) for a, b in ends if _gap(a, b) is not None]
+    for part, inside in parts:
+        more, said, words = _ranges(part, inside)
+        pairs, called, text = pairs + more, called or said, f"{text} {words}"
+    return pairs, called or bool(pairs), text
 
 
 def _bucket(rows: list[dict[str, Any]]) -> dict[str, Any]:

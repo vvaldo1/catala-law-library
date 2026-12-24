@@ -8667,7 +8667,11 @@
           {
             "fact_contains": "you.income.taxable_pension",
             "changes_answer": true,
-            "unit": "you"
+            "unit": "you",
+            "credit_range": [
+              3127,
+              4427
+            ]
           }
         ]
       },

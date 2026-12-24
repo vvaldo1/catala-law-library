@@ -301,6 +301,25 @@ with hand-made answers before any model answered the question.
 All 961 stored practice rows re-scored (928 here, 33 `claude-cli` rows in the old private repository): **no row changes**, neither
 the verdict nor a reason. The held-out result was not re-scored.
 
+## Tool and scorer change: a credit range when only the total pension is known (user decision 2026-12-23)
+
+Reason: in the Claude check of 2026-12-23 the model tried "none taxable" and "all taxable" on practice question `pension_2026_04` and gave
+$4,427 and $3,127 as the only outcomes. The scorer passed it. The real credit can be any amount in between.
+
+- Tool (rules version 1.8.0): it returns the lowest and highest credit itself, says that the real amount can be anywhere between them, and
+  says if the taxable part also decides who claims a child or who qualifies. Tool outputs are not hashed; the docstrings, the input
+  schema and the system prompts are unchanged.
+- Scorer, the same for every arm: a right answer names the missing taxable part and gives either no amount or the correct range, described
+  as a range. The two ends as the only outcomes fail ("wrong missing fact"). A range with other ends, or one amount, fails ("wrong amount").
+- The official range is in the question's `credit_range`: the lowest and highest EIC Table row over every whole dollar of the taxable part.
+- How a range is recognized: "between $X and $Y", "$X to $Y", fields such as lowest/highest or min/max, a field with "range" in its name,
+  or the ends together with "range", "anywhere", "in between", "lowest" or "highest". Limit: it can't judge other wordings, and a dollar
+  range that reaches $10,000 or is $0 to the total pension is read as income, not as a credit.
+
+All 971 stored practice rows re-scored (928 here, 33 `claude-cli` rows in the old private repository, 10 from the Claude check).
+**One row changes**: `pension_2026_04_only_total_given`, claude-sonnet-5-6, catala_mcp, pass to fail. That check is now 9 of 10. The
+held-out result was not re-scored.
+
 ## What the hashes cover
 
 Not covered: the user prompt template, the parameter schemas of coverage and
@@ -308,7 +327,7 @@ required_facts, tool outputs and error messages.
 
 | Input | SHA-256 |
 |---|---|
-| eval/scorer.py | `8aa9cd831f6648fa8d94a0e4d26c524eaca0de61780928056541a1076d4bfca1` |
+| eval/scorer.py | `ff2004e5886143ee8444ff41558bcefe719624cbd701755c6a0034e2a4d35c20` |
 | system prompt (alone) | `8b95ec52496f68ba0e65e82c061c807657114640888dcbdcd4f55d574ec7709b` |
 | system prompt (catala_mcp) | `f323324dd2a35dcb6706d178d4257dca18f757c009b831334779063182214cdb` |
 | system prompt (policyengine_mcp) | `3d7499943253cbc81e4da07f149fafda6f31256cd28bdbac13d1b598cbf53371` |

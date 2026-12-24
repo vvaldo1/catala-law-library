@@ -173,6 +173,75 @@ class ConditionalGradingTest(unittest.TestCase):
             with self.subTest(amount=amount):
                 self.assertFalse(score_scenario(sc, {"determined": False, "missing_facts": named, "eitc": {"you": {"credit": amount}}})["passed"])
 
+    def _ranged(self, entry=None, fact="taxable part of the pension", **answer):
+        """Only the total pension, $12,000, is given: the credit lies between $3,127 and $4,427."""
+        sc = {"id": "range", "category": "incomplete", "tax_year": 2026,
+              "household": {"people": [{"id": "p", "age_at_end_of_year": 60, "income": {"wages": 20000}, "total_pension": 12000, "tax_return": {}}]},
+              "expected": {"determined": False, "eitc": {"p": {"credit": None}}, "missing_facts": [
+                  {"fact_contains": "p.income.taxable_pension", "changes_answer": True, "unit": "p", "credit_range": [3127, 4427]}]}}
+        return score_scenario(sc, {"people": {"me": {"age": 60, "wages": 20000}}, "determined": False, "eitc": {"me": {"credit": None}},
+                                   "missing_facts": [{"fact": fact, "person": "me", "changes_answer": True, **(entry or {})}], **answer})
+
+    def test_a_range_is_right_when_it_is_described_as_one(self):
+        """User decision 2026-12-23: name the missing taxable part, and give no amount or the correct range."""
+        ends = {"branch_credits": {"me": [4427, 3127]}}
+        right = {
+            "no amount": {},
+            "empty outcomes": {"entry": {"branch_credits": {}}},
+            "words beside the ends": {"entry": {**ends, "note": "The credit can be anywhere between these two amounts."}},
+            "words in the fact": {"entry": ends, "fact": "taxable part of the pension (credit ranges from $3,127 to $4,427)"},
+            "words only": {"entry": {"note": "The credit is between $3,127 and $4,427, depending on the taxable part ($0 to $12,000)."}},
+            "the income range beside it": {"entry": {**ends, "note": "Anywhere between these: AGI is between $20,000 and $32,000."}},
+            "no dollar signs": {"entry": {**ends, "note": "between 3127 and 4427"}},
+            "a dash": {"entry": {"note": "$3,127\u2013$4,427"}},
+            "lowest and highest": {"entry": {"credit_range": {"me": {"lowest": 3127, "highest": 4427}}}},
+            "min and max as outcomes": {"entry": {"branch_credits": {"me": {"min": 3127, "max": 4427}}}},
+            "a range field": {"entry": {"credit_range": {"me": [3127, 4427]}}},
+            "more amounts inside a range": {"entry": {"branch_credits": {"me": [3127, 4000, 4427]}, "note": "range"}},
+            "a condition": {"conditions": [{"fact": "taxable part of the pension", "person": "me", "note": "Credit: anywhere from $3,127 to $4,427"}]},
+            "a note beside the answer": {"entry": ends, "note": "The credit lies in the range $3,127 to $4,427."},
+            "the credit field": {"eitc": {"me": {"credit": "between $3,127 and $4,427"}}},
+        }
+        for name, answer in right.items():
+            with self.subTest(name):
+                self.assertEqual(self._ranged(**answer)["failures"], [])
+
+    def test_grading_a_range_leaves_the_answer_as_it_was(self):
+        eitc = {"me": {"credit": "between $3,127 and $4,427"}}
+        self._ranged(eitc=eitc)
+        self.assertEqual(eitc, {"me": {"credit": "between $3,127 and $4,427"}})
+
+    def test_the_two_ends_as_the_only_outcomes_fail(self):
+        ends = {"branch_credits": {"me": [4427, 3127]}}
+        wrong = {
+            "bare ends": {"entry": ends},
+            "all or none": {"entry": {**ends, "note": "$4,427 if none of it is taxable, $3,127 if all $12,000 is taxable"}},
+            "in words only": {"entry": {"note": "$4,427 if none of it is taxable, $3,127 if all of it is"}},
+            "minimum retirement age is no range": {"entry": {**ends, "note": "not disability pay before minimum retirement age"}},
+            "a condition with two outcomes": {"conditions": [{"fact": "all of the pension is taxable", "person": "me", "if_true": {"me": 3127}, "if_not": {"me": 4427}}]},
+        }
+        for name, answer in wrong.items():
+            with self.subTest(name):
+                r = self._ranged(**answer)
+                self.assertEqual((r["passed"], r["passed_within_10"], r["reasons"]), (False, False, ["wrong missing fact"]))
+
+    def test_a_wrong_range_or_one_amount_fails(self):
+        for name, answer, near in (
+                ("wrong ends", {"entry": {"note": "The credit is between $0 and $4,427."}}, False),
+                ("a few dollars off", {"entry": {"note": "The credit is between $3,131 and $4,427."}}, True),
+                ("wrong lowest", {"entry": {"credit_range": {"me": {"lowest": 0, "highest": 4427}}}}, False),
+                ("one number", {"entry": {"branch_credits": {"me": 4427}}}, False),
+                ("one outcome", {"entry": {"branch_credits": {"me": [4427]}, "note": "range"}}, False),
+                ("a main amount", {"eitc": {"me": {"credit": 4427}}}, False),
+                ("a wrong range as credit", {"eitc": {"me": {"credit": "$100 to $200"}}}, False)):
+            with self.subTest(name):
+                r = self._ranged(**answer)
+                self.assertEqual((r["passed"], r["passed_within_10"]), (False, near), r["failures"])
+        for name, answer in (("the fact is not named", {"fact": "whether the filer is a student", "entry": {"note": "The credit is between $3,127 and $4,427."}}),
+                             ("no missing fact", {"missing_facts": [], "note": "The credit is between $3,127 and $4,427."})):
+            with self.subTest(name):
+                self.assertIn("wrong missing fact", self._ranged(**answer)["reasons"])
+
     def test_no_credit_section_still_fails_when_an_amount_is_known(self):
         sc = {"id": "known", "category": "clean", "tax_year": 2025, "expected": {"eitc": {"you": {"credit": 0}}}}
         for section in ({"eitc": {}}, {"eitc": None}, {}):

@@ -102,6 +102,8 @@ class EvalScenariosTest(unittest.TestCase):
                             b["result"]["eitc"]["units"][uid]["credit"] for b in entry["branches"]
                         )
                         self.assertEqual(got_credits, sorted(mf_want["branch_credits"]))
+                    if "credit_range" in mf_want:
+                        self.assertEqual(list(entry["credit_range"][mf_want["unit"]].values()), mf_want["credit_range"])
                     if "branch_winners" in mf_want:
                         cid = mf_want["child"]
                         got_winners = sorted(
