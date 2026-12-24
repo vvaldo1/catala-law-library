@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 19:40:41 PST (UTC-0800)",
+  "updated_at": "2026-12-23 17:38:53 PST (UTC-0800)",
   "sources": [
     {
       "id": "irs_f1040sse_2024",
@@ -72,6 +72,20 @@
       "path": "irs/2025/p501--2025.pdf"
     },
     {
+      "id": "irs_p525_2025",
+      "title": "IRS Publication 525 (2025) - Taxable and Nontaxable Income (disability pensions; gambling winnings)",
+      "period": "2025",
+      "url": "https://www.irs.gov/pub/irs-prior/p525--2025.pdf",
+      "final_url": "https://www.irs.gov/pub/irs-prior/p525--2025.pdf",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "download_date": "2026-12-23",
+      "downloaded_at": "2026-12-23 17:38:53 PST (UTC-0800)",
+      "size_bytes": 1783977,
+      "sha256": "39b0fa5e04c5d159a34583da12a91326f396f69286f4b7a6f399d34cebc2c25b",
+      "path": "irs/2025/p525--2025.pdf"
+    },
+    {
       "id": "irs_i1040gi_2025",
       "title": "IRS 2025 Instructions for Form 1040 (contains 2025 EIC Table)",
       "period": "2025",
@@ -141,6 +155,21 @@
       "sha256": "70ef492029d9aebaed73411a80934f5e257d2a424bf7d41945da00f0b2da8d77",
       "path": "cfr/26_cfr_1.152-4.xml",
       "text_path": "cfr/26_cfr_1.152-4.txt"
+    },
+    {
+      "id": "26_cfr_1.32-2",
+      "title": "26 CFR \u00a7 1.32-2 - Earned income credit for taxable years beginning after December 31, 1978",
+      "period": "annual_edition_2025-04-01",
+      "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol1/xml/CFR-2025-title26-vol1-sec1-32-2.xml",
+      "final_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol1/xml/CFR-2025-title26-vol1-sec1-32-2.xml",
+      "http_status": 200,
+      "content_type": "application/xml",
+      "download_date": "2026-12-23",
+      "downloaded_at": "2026-12-23 17:38:53 PST (UTC-0800)",
+      "size_bytes": 4237,
+      "sha256": "78709ae90b2461511c0fdb0b5ca4e6a1aaff54bf80887e9d9f4b54783276e7a5",
+      "path": "cfr/26_cfr_1.32-2.xml",
+      "text_path": "cfr/26_cfr_1.32-2.txt"
     },
     {
       "id": "irs_rp_2023_34",
@@ -288,6 +317,81 @@
       "sha256": "c2ecd9e325512984b1b1f41206e50c7b401eeccf917bf1a020d1e117b9657395",
       "path": "usc/26_usc_164.html",
       "text_path": "usc/26_usc_164.txt"
+    },
+    {
+      "id": "26_usc_61_olrc",
+      "title": "26 U.S.C. \u00a7 61 - Office of the Law Revision Counsel",
+      "period": "current_as_of_download",
+      "url": "https://uscode.house.gov/us/usc/t26/s61/",
+      "final_url": "https://uscode.house.gov/us/usc/t26/s61/",
+      "http_status": 200,
+      "content_type": "text/html",
+      "download_date": "2026-12-23",
+      "downloaded_at": "2026-12-23 17:38:53 PST (UTC-0800)",
+      "size_bytes": 31754,
+      "sha256": "03f1ca4775e8bed6fd5c8939de1c474b22641e7739bf5d724992a76ca984788f",
+      "path": "usc/26_usc_61.html",
+      "text_path": "usc/26_usc_61.txt"
+    },
+    {
+      "id": "26_usc_62_olrc",
+      "title": "26 U.S.C. \u00a7 62 - Office of the Law Revision Counsel",
+      "period": "current_as_of_download",
+      "url": "https://uscode.house.gov/us/usc/t26/s62/",
+      "final_url": "https://uscode.house.gov/us/usc/t26/s62/",
+      "http_status": 200,
+      "content_type": "text/html",
+      "download_date": "2026-12-23",
+      "downloaded_at": "2026-12-23 17:38:53 PST (UTC-0800)",
+      "size_bytes": 83414,
+      "sha256": "3354251e10288f039a5eb86af8eaf3c59b4fe692f717ffc0ad4379b11f7fdae2",
+      "path": "usc/26_usc_62.html",
+      "text_path": "usc/26_usc_62.txt"
+    },
+    {
+      "id": "26_usc_72_olrc",
+      "title": "26 U.S.C. \u00a7 72 - Office of the Law Revision Counsel",
+      "period": "current_as_of_download",
+      "url": "https://uscode.house.gov/us/usc/t26/s72/",
+      "final_url": "https://uscode.house.gov/us/usc/t26/s72/",
+      "http_status": 200,
+      "content_type": "text/html",
+      "download_date": "2026-12-23",
+      "downloaded_at": "2026-12-23 17:38:53 PST (UTC-0800)",
+      "size_bytes": 272600,
+      "sha256": "09713ed30b63fba9ede3b121784e0f6dec64b5566cd927172af80333de89068f",
+      "path": "usc/26_usc_72.html",
+      "text_path": "usc/26_usc_72.txt"
+    },
+    {
+      "id": "26_usc_165_olrc",
+      "title": "26 U.S.C. \u00a7 165 - Office of the Law Revision Counsel",
+      "period": "current_as_of_download",
+      "url": "https://uscode.house.gov/us/usc/t26/s165/",
+      "final_url": "https://uscode.house.gov/us/usc/t26/s165/",
+      "http_status": 200,
+      "content_type": "text/html",
+      "download_date": "2026-12-23",
+      "downloaded_at": "2026-12-23 17:38:53 PST (UTC-0800)",
+      "size_bytes": 98683,
+      "sha256": "fbc2bc51bbd6657016cf72ef282dac26607316fc6b4e8832045fde099467fc7b",
+      "path": "usc/26_usc_165.html",
+      "text_path": "usc/26_usc_165.txt"
+    },
+    {
+      "id": "26_usc_402_olrc",
+      "title": "26 U.S.C. \u00a7 402 - Office of the Law Revision Counsel",
+      "period": "current_as_of_download",
+      "url": "https://uscode.house.gov/us/usc/t26/s402/",
+      "final_url": "https://uscode.house.gov/us/usc/t26/s402/",
+      "http_status": 200,
+      "content_type": "text/html",
+      "download_date": "2026-12-23",
+      "downloaded_at": "2026-12-23 17:38:53 PST (UTC-0800)",
+      "size_bytes": 198626,
+      "sha256": "0f0e2c2753ff1e7f13655e15dd159b870a14c174a1306d62ee9d7ad0bf356cf7",
+      "path": "usc/26_usc_402.html",
+      "text_path": "usc/26_usc_402.txt"
     }
   ]
 }

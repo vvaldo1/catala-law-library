@@ -1,6 +1,6 @@
 # Which versions the statute and regulation files reflect
 
-Checked 2026-12-20 (statutes) and 2026-12-22 (regulation).
+Checked 2026-12-20 (statutes) and 2026-12-22 (regulation); §§ 61, 62, 72, 165, 402 and 26 CFR § 1.32-2 on 2026-12-23.
 
 All files come from official government sites. Until 2026-12-22 the project also kept Cornell LII copies; they were replaced
 because Cornell's own additions are under a non-commercial license.
@@ -13,6 +13,12 @@ because Cornell's own additions are under a non-commercial license.
 | 26_usc_1401 | OLRC, downloaded 2026-12-20 | Pub. L. 113-295 (2014) | yes |
 | 26_usc_1402 | OLRC, downloaded 2026-12-20 | Pub. L. 115-141 (2018) | yes |
 | 26_usc_164 | OLRC, downloaded 2026-12-20 | Pub. L. 119-21 (Jul. 4, 2025) | yes; § 164(f) unchanged |
+| 26_usc_61 | OLRC, downloaded 2026-12-23 | Pub. L. 115-97 (2017) | yes |
+| 26_usc_62 | OLRC, downloaded 2026-12-23 | Pub. L. 119-111 (Sept. 18, 2026), only § 62(a)(2)(D) and (d) | yes for the rule used: no paragraph of § 62(a) allows wagering losses outside a trade or business |
+| 26_usc_72 | OLRC, downloaded 2026-12-23 | Pub. L. 117-328 (2022) | yes; only § 72(a)-(b) is used |
+| 26_usc_165 | OLRC, downloaded 2026-12-23 | Pub. L. 119-108 (2026), only § 165(h) | § 165(d), as amended by Pub. L. 119-21 (Jul. 4, 2025), is for tax years after 2025; the earlier text is in its amendment notes. Both allow a deduction only |
+| 26_usc_402 | OLRC, downloaded 2026-12-23 | Pub. L. 117-328 (2022) | yes; only § 402(a) is used |
+| ../cfr/26_cfr_1.32-2 | govinfo, CFR annual edition of April 1, 2025, downloaded 2026-12-23 | T.D. 9045 (Mar. 6, 2003) | yes; only the last sentence of (c)(2) is used |
 | ../cfr/26_cfr_1.152-4 | govinfo, CFR annual edition of April 1, 2025, downloaded 2026-12-22 | T.D. 9408 (July 2, 2008) | yes |
 
 OLRC is the Office of the Law Revision Counsel (https://uscode.house.gov/us/usc/t26/s2/, .../s152/, .../s32/, .../s1401/,
@@ -52,3 +58,9 @@ SHA-256 of the OLRC pages (pulled by scripts/fetch_lawtext.py on 2026-12-20): s2
   s1401 014e5f7f4781c89ccd79c28d4e125583fea17c77051cd60917a7975d65834d85,
   s1402 9a37ecc061324cefe0a637e9c4c8d5155ed0b69580bc9fb2124c7a3263c6459d,
   s164 c2ecd9e325512984b1b1f41206e50c7b401eeccf917bf1a020d1e117b9657395.
+
+Pulled on 2026-12-23: s61 03f1ca4775e8bed6fd5c8939de1c474b22641e7739bf5d724992a76ca984788f,
+  s62 3354251e10288f039a5eb86af8eaf3c59b4fe692f717ffc0ad4379b11f7fdae2,
+  s72 09713ed30b63fba9ede3b121784e0f6dec64b5566cd927172af80333de89068f,
+  s165 fbc2bc51bbd6657016cf72ef282dac26607316fc6b4e8832045fde099467fc7b,
+  s402 0f0e2c2753ff1e7f13655e15dd159b870a14c174a1306d62ee9d7ad0bf356cf7.

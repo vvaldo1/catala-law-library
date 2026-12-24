@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from scripts.fetch_lawtext import SOURCES
 
 ROOT = Path(__file__).resolve().parents[2]
-SECTIONS = ("2", "32", "152", "1401", "1402", "164")
+SECTIONS = ("2", "32", "152", "1401", "1402", "164", "61", "62", "72", "165", "402")
 
 
 class FetchLawtextOlrcTest(unittest.TestCase):

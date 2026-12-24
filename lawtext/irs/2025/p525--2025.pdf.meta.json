@@ -1,0 +1,14 @@
+{
+  "id": "irs_p525_2025",
+  "title": "IRS Publication 525 (2025) - Taxable and Nontaxable Income (disability pensions; gambling winnings)",
+  "period": "2025",
+  "url": "https://www.irs.gov/pub/irs-prior/p525--2025.pdf",
+  "final_url": "https://www.irs.gov/pub/irs-prior/p525--2025.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "download_date": "2026-12-23",
+  "downloaded_at": "2026-12-23 17:38:53 PST (UTC-0800)",
+  "size_bytes": 1783977,
+  "sha256": "39b0fa5e04c5d159a34583da12a91326f396f69286f4b7a6f399d34cebc2c25b",
+  "path": "irs/2025/p525--2025.pdf"
+}

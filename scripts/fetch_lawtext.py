@@ -62,6 +62,14 @@ SOURCES = [
         "path": "irs/2025/p501--2025.pdf",
     },
     {
+        "id": "irs_p525_2025",
+        "title": "IRS Publication 525 (2025) - Taxable and Nontaxable Income (disability pensions; gambling winnings)",
+        "period": "2025",
+        "kind": "pdf",
+        "url": "https://www.irs.gov/pub/irs-prior/p525--2025.pdf",
+        "path": "irs/2025/p525--2025.pdf",
+    },
+    {
         "id": "irs_i1040gi_2025",
         "title": "IRS 2025 Instructions for Form 1040 (contains 2025 EIC Table)",
         "period": "2025",
@@ -101,6 +109,15 @@ SOURCES = [
         "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol3/xml/CFR-2025-title26-vol3-sec1-152-4.xml",
         "path": "cfr/26_cfr_1.152-4.xml",
         "text_path": "cfr/26_cfr_1.152-4.txt",
+    },
+    {
+        "id": "26_cfr_1.32-2",
+        "title": "26 CFR § 1.32-2 - Earned income credit for taxable years beginning after December 31, 1978",
+        "period": "annual_edition_2025-04-01",
+        "kind": "xml",
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol1/xml/CFR-2025-title26-vol1-sec1-32-2.xml",
+        "path": "cfr/26_cfr_1.32-2.xml",
+        "text_path": "cfr/26_cfr_1.32-2.txt",
     },
     {
         "id": "irs_rp_2023_34",
@@ -147,7 +164,7 @@ SOURCES += [
         "path": f"usc/26_usc_{section}.html",
         "text_path": f"usc/26_usc_{section}.txt",
     }
-    for section in ("2", "32", "152", "1401", "1402", "164")
+    for section in ("2", "32", "152", "1401", "1402", "164", "61", "62", "72", "165", "402")
 ]
 
 
