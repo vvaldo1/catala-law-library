@@ -12,7 +12,7 @@ import re
 
 from laws import COVERAGE, RULES_VERSION
 from laws.federal.definitions import evaluate_definitions
-from laws.federal.eitc import evaluate_eitc
+from laws.federal.eitc import evaluate_eitc, no_credit_from
 from laws.household import DISABILITY_PENSION, INCOME_TYPES, HouseholdError
 
 from . import unstated
@@ -1229,12 +1229,21 @@ def calculate(
         missing_entries.insert(0, joint)
 
     if open_parts:
+        evaluate = lambda h: _eval_programs(h, req_programs, period)  # noqa: E731
+
         def probe(h):
-            result = _eval_programs(h, req_programs, period)
-            evaluate = lambda x: _eval_programs(x, req_programs, period)  # noqa: E731
-            return outcome(h)[0], [unstated.conditions(h, result, evaluate), unstated.claims_to_confirm(h, result, evaluate, True)]
+            result = evaluate(h)
+            if result["refusals"]:
+                return {"refusals": result["refusals"]}, {}
+            return _compact_outcome(result, req_programs), unstated._standing(result)
+
+        def extras(h):
+            result = evaluate(h)
+            return [unstated.conditions(h, result, evaluate), unstated.claims_to_confirm(h, result, evaluate, True)]
         others = [m for m in missing_entries if not m["fact"].endswith(".support_received")]
-        part_entries, part_results = unstated.taxable_parts(hh, open_parts, bool(others), probe)
+        part_entries, part_results = unstated.taxable_parts(
+            hh, open_parts, bool(others), probe, extras, {u: (v["agi"], v["earned_income"]) for u, v in raw.get("eitc", {}).items()},
+            no_credit_from(period) if "eitc" in req_programs else 0)
         if part_entries:
             determined = False
             if part_results is None:
@@ -1303,7 +1312,9 @@ def calculate(
     return {
         "not_final": f"This answer is not final: {len(facts)} fact(s) missing: {'; '.join(facts)}. If the question states any of "
                      "them, add them and call calculate again. If it does not, say what is missing and give every outcome "
-                     "listed in missing_facts; do not choose one.",
+                     "listed in missing_facts; do not choose one."
+                     + (" The credit is given as a range: pass it on as a range, not as one amount and not as two possible amounts."
+                        if any("credit_range" in m for m in missing_entries) else ""),
         "missing_facts": out.pop("missing_facts"),
         **opening,
         **out,

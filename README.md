@@ -17,8 +17,9 @@ Catala team.
   including head of household. These also work for 2024.
 - Self-employment tax, as far as the credit needs it.
 - Income from wages, self-employment, unemployment, interest and dividends.
-- Pensions and annuities, by their taxable part. If only the total is known, the tool asks for the taxable part. It also asks
-  whether the pension is disability pay from before the employer's minimum retirement age, because that counts as earned income.
+- Pensions and annuities, by their taxable part. If only the total is known, the tool asks for the taxable part and
+  gives the lowest and highest possible credit, never a single amount. It also asks whether the pension is disability pay from
+  before the employer's minimum retirement age, because that counts as earned income.
 - Gambling winnings, in full. Losses are never subtracted, because they don't reduce the income the credit looks at.
 
 When a missing fact would change the answer, the tool names the fact and gives the outcome for each case.

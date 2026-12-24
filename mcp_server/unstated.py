@@ -134,36 +134,137 @@ def _pension_kind_gap(p):
                {"people": [{"id": pid, "income": {"taxable_pension": "<amount>", DISABILITY_PENSION: "<amount; 0 if none>"}}]})
 
 
-def taxable_parts(hh, open_ids, others_open, probe):
+def _spread(parts, cents):
+    """The taxable amount laid over the pensions of one return: parts is [(person, income type, total in cents)] in order."""
+    def mutate(h):
+        left = cents
+        for pid, kind, total in parts:
+            taken, left = min(left, total), max(0, left - total)
+            _set(pid, "income", {kind: taken // 100 if taken % 100 == 0 else taken / 100})(h)
+    return mutate
+
+
+def _standing(raw):
+    """Who may claim whom, who qualifies and how each return files: all a taxable amount can change besides the credit."""
+    defs = raw.get("definitions", raw)
+    return {
+        **{("claim", c): v["winner_for_eitc"] for c, v in defs.get("qualifying_child_claims", {}).items()},
+        **{("claim but not for the EITC", c): v["winner"] for c, v in defs.get("qualifying_child_claims", {}).items()},
+        **{("dependent", u, p): x["dependent"]["can_claim_as_dependent"]
+           for u, t in defs.get("taxpayers", {}).items() for p, x in t["persons"].items()},
+        **{("status", u): t["filing_status"] for u, t in defs.get("taxpayers", {}).items()},
+        **{("qualifies", u): v["eligible"] for u, v in raw.get("eitc", {}).items()},
+    }
+
+
+_ROW = 5000  # cents: 26 U.S.C. § 32(f)(2)(B), the rows of the EIC Table are at most $50 wide
+
+
+def _whole_range(hh, parts, bases, top, probe):
+    """probe() at every amount from 0 to the total where its result can change.
+
+    A credit changes only where an income in bases (cents, without the pension) enters a row of the table, up to top. Anything
+    else is narrowed down to the cent, so that also two equal AGIs, a single amount, are found.
+    """
+    total, seen = sum(p[2] for p in parts), {}
+
+    def at(cents):
+        if cents not in seen:
+            seen[cents] = probe(_apply(hh, [_spread(parts, cents)]))
+        return seen[cents]
+    points = {0, total, *(total * n // MAX_COMBINATIONS for n in range(MAX_COMBINATIONS))}
+    points |= {row - base for base in bases for row in range(0, top + _ROW, _ROW) if 0 < row - base < total}
+    points = sorted(points)
+    for low, high in zip(points, points[1:]):
+        while at(low)[1] != at(high)[1]:
+            same, other = low, high
+            while other - same > 1:
+                middle = (same + other) // 2
+                same, other = (middle, other) if at(middle)[1] == at(low)[1] else (same, middle)
+            low = other
+    return [seen[cents] for cents in sorted(seen)]
+
+
+def _also_changes(standings, ranges):
+    """What the taxable part decides besides the amount, in words."""
+    values = {k: list(dict.fromkeys(s.get(k) for s in standings)) for s in standings for k in s}
+    open_ = {k: v for k, v in values.items() if len(v) > 1}
+    out = []
+    for (what, who, *of), found in open_.items():
+        names = _list([str(v or "nobody") for v in found], "or")
+        if what == "claim":
+            out.append(f"who can claim {who} for the EITC: {names}")
+        elif what == "claim but not for the EITC" and ("claim", who) not in open_:
+            out.append(f"who can claim {who}, though not for the EITC: {names}")
+        elif what == "dependent":
+            out.append(f"whether {of[0]} is a dependent of {who}")
+        elif what == "status":
+            out.append(f"the filing status of {who}: {names}")
+        elif what == "qualifies":
+            out.append(f"whether {who} qualifies for the EITC")
+    return out + [f"whether there is a credit: {u} may get no credit at all" for u, (low, _) in ranges.items() if low == 0]
+
+
+def taxable_parts(hh, open_ids, others_open, probe, extras, incomes, top):
     """(entries for missing_facts, results to mask by or None for all) for pensions of which only the total was given.
 
-    probe(household) -> (result, what else the answer says). No entry: no taxable part, of either kind, changes the answer.
+    probe(household) -> (result, _standing). extras(household): what else the answer says. incomes: {return: its AGI and earned
+    income without the pension}; top: the income from which there is no credit. No entry: no taxable part, of either kind,
+    changes the answer. For the pensions of one return the entry gives the lowest and highest credit over the whole range.
     """
-    choices = []
-    for pid in open_ids:
-        p = _person(hh, pid)
-        kinds = ["taxable_pension"] + ([DISABILITY_PENSION] if DISABILITY_PENSION not in p["income"] else [])
-        amounts = sorted({0, min(_PROBE_WAGES[0], p["total_pension"]), p["total_pension"] / 2, p["total_pension"]})
-        choices.append([_set(pid, "income", {k: a}) for k in kinds for a in amounts])
-    results = None
-    if not others_open and math.prod(map(len, choices)) <= MAX_COMBINATIONS:
-        found = [probe(_apply(hh, combo)) for combo in itertools.product(*choices)]
-        if all(f == found[0] for f in found):
-            return [], []
-        results = [result for result, _ in found]
+    units = _units(hh)
+    returns = {next((u for u, m in units.items() if pid in m), pid) for pid in open_ids}
+    cents = {pid: round(_person(hh, pid)["total_pension"] * 100) for pid in open_ids}
+    any_kind = [pid for pid in open_ids if DISABILITY_PENSION not in _person(hh, pid)["income"]]
+    ordinary = [(pid, "taxable_pension", cents[pid]) for pid in open_ids]
+    # Disability pay counts as earned income too. The credit rises with earned income, stays level, then falls, and AGI is
+    # never below it, so its lowest is without disability pay and its highest with as much as possible: mixtures lie between.
+    ways = [ordinary] + ([[(pid, DISABILITY_PENSION, cents[pid]) for pid in any_kind]
+                          + [p for p in ordinary if p[0] not in any_kind]] if any_kind else [])
+    results, ranges, also, no_range = None, {}, [], ""
+    if others_open:
+        no_range = " There is no range for the credit while other facts are missing too."
+    elif len(returns) > 1:
+        no_range = " There is no range for the credit while the pensions of more than one return or person are open."
+    else:
+        bases = [round(v * 100) for v in incomes.get(*returns, ())]
+        found = [f for n, parts in enumerate(ways) for f in _whole_range(hh, parts, bases[:1 + n], round(top * 100), probe)]
+        results = list({_as_json(r): r for r, _ in found}.values())
+        if len(results) == 1:
+            # shortcut: at most 200 amounts per kind here, so past $10,000 a change inside a condition could be missed
+            said = {_as_json(extras(_apply(hh, [_spread(parts, sum(p[2] for p in parts) * n // MAX_COMBINATIONS)])))
+                    for parts in ways for n in range(MAX_COMBINATIONS + 1)} if extras(hh) != [[], []] else {""}
+            if len(said) == 1:
+                return [], []
+            also = ["not the credit itself, only what it would be if a fact named in conditions or claims_to_confirm is otherwise"]
+        for unit in units:
+            credits = [r["eitc"]["units"][unit]["credit"] for r in results if "eitc" in r]
+            if len(set(credits)) > 1:
+                ranges[unit] = (min(credits), max(credits))
+        also += _also_changes([s for _, s in found], ranges)
     entries = []
     for pid in open_ids:
-        kind = DISABILITY_PENSION not in _person(hh, pid)["income"]
+        kind = pid in any_kind
         facts = [f"{pid}.income.taxable_pension", *([f"{pid}.income.{DISABILITY_PENSION}"] if kind else [])]
         entries.append({
             "fact": " and ".join(facts), "legal_test": TAXABLE_PART + (f"; {_PENSION_KIND}" if kind else ""),
             "changes_answer": True, "branches": [],
             "note": f"The taxable part of {pid}'s pension was not given. What the retiree paid in comes back untaxed, so never assume "
                     "that all or none of it is taxable. Ask for the taxable amount on Form 1099-R"
-                    + (", and whether it is disability pay before the employer's minimum retirement age." if kind else "."),
+                    + (", and whether it is disability pay before the employer's minimum retirement age." if kind else ".") + no_range,
             "how_to_supply": {"example": [{"people": [{"id": pid, "income": {
                 "taxable_pension": "<amount>", **({DISABILITY_PENSION: "<amount; 0 if none>"} if kind else {})}}]}]},
         })
+    if ranges:
+        whose, total = _list([f"{pid}'s pension" for pid in open_ids]), sum(cents.values())
+        ends = " ".join(f"The credit of {u} is between ${low:,} and ${high:,}." for u, (low, high) in ranges.items())
+        entries[0]["credit_range"] = {u: {"lowest": low, "highest": high} for u, (low, high) in ranges.items()}
+        entries[0]["range"] = (
+            f"{ends} The real amount depends on the taxable part of {whose}, which can be anything from $0 to "
+            f"${total // 100 if total % 100 == 0 else total / 100:,}" + (", and on what kind of pension it is" if any_kind else "")
+            + ". It can be anywhere between them: the lowest and the highest are not the only possible amounts.")
+    if also:
+        entries[0]["also_changes"] = also
     return entries, results
 
 

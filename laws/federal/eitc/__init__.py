@@ -70,6 +70,14 @@ def _person(p, tax_year):
         gambling_winnings=_money(inc["gambling_winnings"]))
 
 
+def no_credit_from(tax_year: int) -> float:
+    """The income from which no return has a credit, whatever its children and filing status: the largest completed phaseout amount."""
+    period = C.TaxPeriod(tax_year=Integer(tax_year), year_start=Date((tax_year, 1, 1)), year_end=Date((tax_year, 12, 31)))
+    return max(_dollars(C.eitc_parameters(C.EitcParametersIn(
+        period_in=period, children_in=Integer(n), joint_return_in=Bool(joint))).completed_phaseout_amount)
+        for n in range(4) for joint in (True, False))
+
+
 def evaluate_eitc(household: dict, tax_year: int) -> dict:
     """EITC results for every return in the household, with the definitions they rest on.
 

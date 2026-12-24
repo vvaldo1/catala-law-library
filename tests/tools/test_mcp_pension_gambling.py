@@ -3,9 +3,12 @@
 Every household here is constructed; amounts are rows of the 2025 EIC Table.
 """
 
+import copy
 import json
 import unittest
+from unittest import mock
 
+from laws.federal.eitc import evaluate_eitc
 from mcp_server.schema import HOUSEHOLD_SCHEMA
 from mcp_server.tools import calculate, coverage, required_facts
 from tests.boundary.test_eitc_boundaries import _table_credit
@@ -132,6 +135,121 @@ class TaxablePartTest(ToolTest):
         r = calculate(_ann({"taxable_pension": 900}, total_pension=800), ["eitc"], 2025)
         self.assertEqual(r["status"], "input_error")
         self.assertIn("total_pension", r["refusals"][0]["reason"])
+
+
+class CreditRangeTest(ToolTest):
+    """User decision 2026-12-23: only the total is known, so the tool gives the lowest and highest credit over every taxable part.
+
+    Expected ends: the IRS EIC Table row for every whole dollar of the pension, or the law code run for every whole dollar.
+    """
+
+    def ends(self, r, unit="ann"):
+        ranges = [m["credit_range"] for m in self.missing(r) if "credit_range" in m]
+        self.assertEqual(len(ranges), 1)
+        return tuple(ranges[0][unit][k] for k in ("lowest", "highest"))
+
+    def by_table(self, wages, total, kids, disability=False):
+        """Every whole dollar as an ordinary pension, and as disability pay too if the kind is open."""
+        found = set()
+        for x in range(total + 1):
+            agi = _table(wages + x, kids) if wages + x >= (23350 if kids else 10620) else None
+            found.add(min(c for c in (_table(wages, kids), agi) if c is not None))
+            if disability:
+                found.add(_table(wages + x, kids))
+        return min(found), max(found)
+
+    def test_the_ends_match_every_dollar_of_the_irs_table(self):
+        for wages, total, kids in ((10000, 9000, 0), (10000, 12345, 0), (20000, 12000, 1), (23349, 1, 1), (23300, 60, 1), (30000, 45000, 1), (18900, 300, 0)):
+            with self.subTest(wages=wages, total=total, kids=kids):
+                r, unit = self.ask(_ann({"wages": wages, DISABILITY: 0}, child=bool(kids), total_pension=total), False)
+                self.assertEqual((self.ends(r), unit["credit"]), (self.by_table(wages, total, kids), None))
+
+    def test_the_highest_can_lie_inside_the_range(self):
+        """Disability pay: nothing taxable gives the row of $5,000, everything taxable $0; $649 only lies in between."""
+        r, unit = self.ask(_ann({"wages": 5000}, total_pension=30000), False)
+        self.assertEqual((_table(5000), _table(35000)), (384, 0))
+        self.assertEqual((self.ends(r), self.by_table(5000, 30000, 0, disability=True)), ((0, 649), (0, 649)))
+        self.assertIsNone(unit["credit"])
+
+    def test_the_statement_is_plain_and_never_one_amount(self):
+        r, _ = self.ask(_ann({"wages": 20000, DISABILITY: 0}, child=True, total_pension=12000), False)
+        (m,) = self.missing(r)
+        low, high = self.ends(r)
+        for words in (f"between ${low:,} and ${high:,}", "anywhere between", "depends on the taxable part", "$0 to $12,000", "not the only possible"):
+            self.assertIn(words, m["range"])
+        self.assertIn("as a range", r["not_final"])
+        self.assertEqual(m["branches"], [])
+        self.assertNotRegex(json.dumps(r), r'"credit": \d')
+
+    def test_no_credit_at_all_is_said(self):
+        r, _ = self.ask(_ann({"wages": 15000, DISABILITY: 0}, total_pension=9000), False)
+        self.assertEqual(self.ends(r)[0], 0)
+        self.assertIn("may get no credit at all", " ".join(self.missing(r)[0]["also_changes"]))
+
+    def test_spouses_share_one_range(self):
+        h = _ann({"wages": 30000, DISABILITY: 0}, child=True, total_pension=2000)
+        h["people"][0]["tax_return"]["joint_with"] = "cy"
+        h["people"].append({"id": "cy", "age_at_end_of_year": 60, "valid_ssn": True, "income": {DISABILITY: 0}, "total_pension": 3000})
+        h["living_together"].append({"people": ["ann", "cy"], "months": 12})
+        r, _ = self.ask(h, False)
+        want = [min(_table_credit(2025, "mfj", 1, 30000), _table_credit(2025, "mfj", 1, 30000 + x)) for x in range(5001)]
+        self.assertEqual(self.ends(r), (min(want), max(want)))
+        self.assertEqual({m["fact"] for m in self.missing(r)}, {PART, "cy.income.taxable_pension"})
+
+    def two_parents(self, total, **di):
+        h = _ann({"wages": 10000, DISABILITY: 0}, child=True, total_pension=total)
+        h["people"].append({"id": "di", "age_at_end_of_year": 60, "valid_ssn": True, "income": {"wages": 10100},
+                            "tax_return": {"claims_as_qualifying_child": ["bo"]}, **di})
+        h["relationships"].append({"person": "bo", "is": "child", "of": "di"})
+        h["living_together"].append({"people": ["di", "bo"], "months": 12})
+        for t in h["living_together"]:
+            t["nights"] = 365
+        return h
+
+    def test_who_claims_the_child_is_said_and_every_dollar_was_covered(self):
+        """26 U.S.C. § 152(c)(4)(B)(ii): the higher AGI; at exactly equal AGI neither, one dollar of the whole range."""
+        h = self.two_parents(200)
+        r, unit = self.ask(h, False, BOTH)
+        credits, winners = {"ann": set(), "di": set()}, set()
+        for x in range(201):
+            one = copy.deepcopy(h)
+            one["people"][0]["income"]["taxable_pension"] = x
+            law = evaluate_eitc(one, 2025)
+            winners.add(law["definitions"]["qualifying_child_claims"]["bo"]["winner_for_eitc"])
+            for who, found in credits.items():
+                found.add(law["eitc"][who]["credit"])
+        self.assertEqual(winners, {"ann", "di", None})
+        for who, found in credits.items():
+            self.assertEqual(self.ends(r, who), (min(found), max(found)))
+        said = " ".join(self.missing(r)[0]["also_changes"])
+        self.assertIn("who can claim bo", said)
+        for who in ("ann", "di", "nobody"):
+            self.assertIn(who, said)
+        self.assertIsNone(unit["credit"])
+
+    def test_a_dependent_is_said(self):
+        """26 U.S.C. § 152(d)(1)(B)"""
+        h = _ann({"wages": 20000})
+        h["people"].append({"id": "mom", "age_at_end_of_year": 85, "income": {DISABILITY: 0}, "total_pension": 6000,
+                            "support_received": [{"provider": "ann", "amount": 20000}]})
+        h["relationships"] = [{"person": "mom", "is": "parent", "of": "ann"}]
+        (m,) = self.missing(self.ask(h, False, BOTH)[0])
+        self.assertIn("whether mom is a dependent of ann", " ".join(m["also_changes"]))
+        self.assertNotIn("credit_range", m)
+
+    def test_two_returns_with_an_open_pension_get_no_range(self):
+        h = self.two_parents(9000, total_pension=9000, income={"wages": 10100, DISABILITY: 0})
+        r, unit = self.ask(h, False, BOTH)
+        self.assertEqual({m["fact"] for m in self.missing(r)}, {PART, "di.income.taxable_pension"})
+        self.assertFalse([m for m in r["missing_facts"] if "credit_range" in m])
+        self.assertIn("no range", self.missing(r)[0]["note"])
+        self.assertIsNone(unit["credit"])
+
+    def test_a_large_pension_does_not_mean_more_work(self):
+        """No credit is left above the last row of the table, so the rows are not tried beyond it."""
+        with mock.patch("mcp_server.tools.evaluate_eitc", wraps=evaluate_eitc) as law:
+            self.ask(_ann({"wages": 20000}, child=True, total_pension=900000), False)
+        self.assertLess(law.call_count, 3500)
 
 
 class CountedTest(ToolTest):
